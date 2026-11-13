@@ -812,6 +812,24 @@ body.atlsite .rel{display:none!important}
 .atltoast{position:fixed;left:12px;right:12px;bottom:76px;z-index:60;background:#1d1d1f;color:#fff;border-radius:12px;padding:10px 14px;font-size:.9rem;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
 .atltoast.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.atltoast{transition:none}}
+/* import : grand cadre « Dépose ici » + dossier visé dans la liste */
+.atl .atldrop{position:absolute;inset:8px;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:3px dashed #0058c7;border-radius:18px;background:rgba(0,88,199,.08);pointer-events:none;color:#0058c7;font-size:1.05rem;text-align:center;padding:16px}
+.atl .atldrop.on{display:flex}.atl .atldrop span{font-size:.9rem}
+.atl[data-th=dark] .atldrop,.atl[data-th=night] .atldrop{color:#8ec5ff;border-color:#4da3ff;background:rgba(77,163,255,.1)}
+.atl .atltree .atlrow.atldropt{outline:2px solid #0058c7;outline-offset:-2px;border-radius:8px;background:rgba(0,88,199,.1)}
+.atlimpl{margin:0;padding-left:18px;font-size:.88rem;max-height:240px;overflow:auto}
+.atl .atlfh{flex-wrap:wrap;gap:6px}
+/* assistant : historique commun, actions, pièces jointes */
+.atlaihv{display:flex;flex-direction:column;gap:8px;padding:10px;overflow:auto;flex:1;min-height:0}
+.atlaihh{display:flex;align-items:center;gap:6px}.atlaihh b{flex:1}
+.atlaihv input[type=search]{font:inherit;padding:7px 9px;border-radius:10px;border:1px solid var(--line,#d2d2d7);background:var(--card,#fff);color:inherit}
+.atlaihl{display:flex;flex-direction:column;gap:4px}
+.atlaihi{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line,#e5e5ea);padding:4px 0}.atlaihi.cur{background:var(--h,#e8f1fd);border-radius:8px}
+.atlaiho{flex:1;min-width:0;text-align:left;border:0;background:transparent;color:inherit;font:inherit;padding:6px;cursor:pointer;border-radius:8px}.atlaiho span{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atlaiho small{color:var(--mute,#6e6e73);font-size:.8rem}
+.atlaihi .chip{min-width:34px;min-height:34px;padding:0 6px;justify-content:center}
+.atlacts{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}.atlacts .chip{font-size:.8rem;padding:4px 9px}
+.atlaitag{display:block;margin-top:4px;color:var(--mute,#6e6e73);font-size:.78rem}
+.atlaiat{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px}.atlaiat:empty{display:none}.atlaiat .chip{font-size:.82rem}
 </style></head><body>
 <script>(function(){var n=0;function show(m){if(n++>2)return;var d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;z-index:99999;left:8px;right:8px;top:8px;background:#7a1010;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:10px 12px;border-radius:10px;box-shadow:0 4px 18px #0008;user-select:text;-webkit-user-select:text';d.textContent='Erreur de l\'outil : '+m+'  (envoie-moi une capture de ce message)';var b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','Fermer');b.style.cssText='float:right;margin-left:8px;background:none;border:0;color:#fff;font-size:18px';b.onclick=function(){d.remove()};d.prepend(b);(document.body||document.documentElement).appendChild(d)}
 window.addEventListener('error',function(e){var m=String(e.message||'');if(/ResizeObserver/.test(m)||/codemirror/.test(String(e.filename||'')))return;show(m+(e.lineno?' [ligne '+e.lineno+(e.colno?':'+e.colno:'')+']':''))});
@@ -1522,6 +1540,49 @@ function showChk(){out.textContent='';
   toast('Exécution du code…');setTimeout(()=>{removeEventListener('message',onm);f.remove();render();if(!rt.length)toast('Aucune erreur à l\'exécution (les erreurs au clic n\'apparaissent pas ici)')},2000)};
  if(saved.trim())render()}
 
+/* Discussions avec l'IA, partagées entre le site et l'Atelier (localStorage « ai-chats »).
+   Chaque discussion : {id, t (titre), ts, cr, src:'site'|'atelier', m:[{r:'user'|'assistant', c (texte envoyé), v (texte affiché, facultatif), tag}]} */
+/* ---- discussions avec l'IA : fils mémorisés dans le navigateur (localStorage « ai-chats ») ---- */
+const CHATS={KEY:'ai-chats',MAXC:60,MAXM:300,d:null,err:false,
+ load(){if(CHATS.d)return CHATS.d;let o=null;try{o=JSON.parse(localStorage.getItem(CHATS.KEY)||'null')}catch(e){}
+  if(!o||typeof o!=='object'||!Array.isArray(o.items))o={cur:null,items:[]};
+  o.items=o.items.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.m)).map(c=>({id:c.id,t:String(c.t||'Discussion').slice(0,120),ts:+c.ts||0,cr:+c.cr||+c.ts||0,src:c.src==='atelier'?'atelier':'site',m:c.m.filter(x=>x&&(x.r==='user'||x.r==='assistant')&&typeof x.c==='string').slice(-CHATS.MAXM)}));
+  if(!o.items.some(c=>c.id===o.cur))o.cur=null;return CHATS.d=o},
+ save(){const o=CHATS.load();CHATS.err=false;
+  for(let n=0;n<8;n++){try{localStorage.setItem(CHATS.KEY,JSON.stringify(o));return true}catch(e){const old=[...o.items].sort((a,b)=>a.ts-b.ts).find(c=>c.id!==o.cur);if(!old){CHATS.err=true;return false}o.items=o.items.filter(c=>c!==old)}}
+  CHATS.err=true;return false},
+ merge(arr){if(!Array.isArray(arr))return 0;const o=CHATS.load();let n=0;
+  arr.forEach(c=>{if(!c||typeof c.id!=='string'||!Array.isArray(c.m)||o.items.some(x=>x.id===c.id))return;
+   const m=c.m.filter(x=>x&&(x.r==='user'||x.r==='assistant')&&typeof x.c==='string').slice(-CHATS.MAXM).map(x=>{const y={r:x.r,c:x.c.slice(0,20000)};if(typeof x.tag==='string')y.tag=x.tag.slice(0,200);if(typeof x.v==='string')y.v=x.v.slice(0,4000);return y});
+   if(!m.length)return;o.items.push({id:c.id.slice(0,40),t:String(c.t||'Discussion').slice(0,120),ts:+c.ts||0,cr:+c.cr||+c.ts||0,src:c.src==='atelier'?'atelier':'site',m});n++});
+  if(n){o.items.sort((x,y)=>y.ts-x.ts);o.items=o.items.slice(0,CHATS.MAXC);if(!o.items.some(c=>c.id===o.cur))o.cur=null;CHATS.save()}return n},
+ get(id){return CHATS.load().items.find(c=>c.id===id)||null},
+ cur(){const o=CHATS.load();return o.cur?CHATS.get(o.cur):null},
+ start(){CHATS.load().cur=null;CHATS.save()},
+ open(id){const o=CHATS.load();if(!CHATS.get(id))return false;o.cur=id;CHATS.save();return true},
+ title(t){t=String(t).replace(/\s+/g,' ').trim();return t.length>48?t.slice(0,47)+'…':(t||'Nouvelle discussion')},
+ add(r,c,tag){const o=CHATS.load();let ch=CHATS.cur();
+  if(!ch){ch={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:'Nouvelle discussion',ts:Date.now(),cr:Date.now(),m:[]};o.items.push(ch);o.cur=ch.id;
+   if(o.items.length>CHATS.MAXC){const old=[...o.items].sort((a,b)=>a.ts-b.ts).find(x=>x.id!==ch.id);o.items=o.items.filter(x=>x!==old)}}
+  const m={r,c:String(c).slice(0,30000)};if(tag)m.tag=String(tag).slice(0,200);ch.m.push(m);if(ch.m.length>CHATS.MAXM)ch.m.shift();ch.ts=Date.now();
+  if(r==='user'&&ch.t==='Nouvelle discussion')ch.t=CHATS.title(c);CHATS.save();return ch},
+ popLast(role){const ch=CHATS.cur();if(!ch||!ch.m.length)return;if(role&&ch.m[ch.m.length-1].r!==role)return;ch.m.pop();if(!ch.m.length){const o=CHATS.load();o.items=o.items.filter(x=>x!==ch);o.cur=null}CHATS.save()},
+ cutFrom(n){const ch=CHATS.cur();if(!ch||!(n>=0&&n<ch.m.length))return false;if(n===0){const o=CHATS.load();o.items=o.items.filter(x=>x!==ch);o.cur=null}else ch.m=ch.m.slice(0,n);CHATS.save();return true},
+ text(id){const ch=CHATS.get(id);if(!ch)return '';return '# '+ch.t+'\n(Outil de codage'+(ch.src==='atelier'?' · Atelier':'')+' · '+new Date(ch.ts).toLocaleString('fr-FR')+')\n\n'+ch.m.map(x=>(x.r==='user'?'Toi : ':'IA : ')+(x.v||x.c)).join('\n\n---\n\n')+'\n'},
+ rename(id,t){const ch=CHATS.get(id);if(ch&&String(t).trim()){ch.t=CHATS.title(t);CHATS.save()}},
+ remove(id){const o=CHATS.load();o.items=o.items.filter(c=>c.id!==id);if(o.cur===id)o.cur=null;CHATS.save()},
+ clear(){CHATS.d={cur:null,items:[]};CHATS.save()},
+ sorted(){return [...CHATS.load().items].sort((a,b)=>b.ts-a.ts)},
+ group(ts){const d=new Date(),s=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();if(ts>=s)return 'Aujourd\'hui';if(ts>=s-864e5)return 'Hier';if(ts>=s-6*864e5)return '7 derniers jours';if(ts>=s-29*864e5)return '30 derniers jours';return 'Plus ancien'},
+ /* historique envoyé à l'IA : les messages de même rôle qui se suivent sont fusionnés (certains services refusent deux « user » de suite) */
+ /* Atelier : sa propre discussion ouverte (clé « atl-ia-cur »), ajout dans une discussion précise */
+ acur(id){try{if(id===undefined)return localStorage.getItem('atl-ia-cur')||'';if(id)localStorage.setItem('atl-ia-cur',id);else localStorage.removeItem('atl-ia-cur')}catch(e){}return id||''},
+ push(id,r,c,tag,v,src){const o=CHATS.load();let ch=id?CHATS.get(id):null;if(!ch){ch={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:'Nouvelle discussion',ts:Date.now(),cr:Date.now(),src:src||'atelier',m:[]};o.items.push(ch);
+   if(o.items.length>CHATS.MAXC){const old=[...o.items].sort((a,b)=>a.ts-b.ts).find(x=>x.id!==ch.id&&x.id!==o.cur);o.items=o.items.filter(x=>x!==old)}}
+  const m={r,c:String(c).slice(0,30000)};if(tag)m.tag=String(tag).slice(0,200);if(v)m.v=String(v).slice(0,4000);ch.m.push(m);if(ch.m.length>CHATS.MAXM)ch.m.shift();ch.ts=Date.now();if(r==='user'&&ch.t==='Nouvelle discussion')ch.t=CHATS.title(String(v||c).split('\n')[0]);CHATS.save();return ch},
+ cut(id,n){const ch=CHATS.get(id);if(!ch)return;ch.m=ch.m.slice(0,Math.max(0,n));if(!ch.m.length){CHATS.remove(id);return}CHATS.save()},
+ hist(msgs){const out=[];msgs.slice(-14).forEach(m=>{const l=out[out.length-1];if(l&&l.role===m.role)l.content+='\n\n'+m.content;else out.push({role:m.role,content:m.content})});while(out.length&&out[0].role!=='user')out.shift();return out}};
+addEventListener('storage',e=>{if(e.key===CHATS.KEY)CHATS.d=null});
 /* ===== Assistant IA (clé API de l'utilisateur) ===== */
 // Dans l'application (.exe) : clés partagées avec l'Atelier (pont donné une seule fois au démarrage). Dans un navigateur : null.
 const ATLK=(()=>{try{return typeof atlKeysInit==='function'?atlKeysInit():null}catch(e){return null}})();
@@ -1552,8 +1613,8 @@ const AI={
  base(p){const c=AI.load();return p==='openai'?'https://api.openai.com/v1':(AI.P[p]?'':(AI.prov(p).base||'').replace(/\/+$/,''))},
  async http(url,opt){let r;try{r=await fetch(url,opt)}catch(e){if(e.name==='AbortError')throw e;throw new Error('NET')}let j=null;try{j=await r.json()}catch(e){}
   if(!r.ok){const m=(j&&(j.error&&(j.error.message||j.error)||j.message))||'';const e=new Error('HTTP'+r.status);e.status=r.status;e.detail=typeof m==='string'?m:JSON.stringify(m);throw e}return j},
- async callOne(p,model,sys,msgs,signal){const c=AI.load(),key=(c.keys[p]||'').trim();if(!key)throw new Error('NOKEY');if(!model)throw new Error('NOMODEL');let url,body;
-  if(p==='anthropic'){url='https://api.anthropic.com/v1/messages';body={model,max_tokens:1500,system:sys,messages:msgs}}
+ async callOne(p,model,sys,msgs,signal,max){const c=AI.load(),key=(c.keys[p]||'').trim();if(!key)throw new Error('NOKEY');if(!model)throw new Error('NOMODEL');let url,body;
+  if(p==='anthropic'){url='https://api.anthropic.com/v1/messages';body={model,max_tokens:max||1500,system:sys,messages:msgs}}
   else if(p==='gemini'){url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';body={systemInstruction:{parts:[{text:sys}]},contents:msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}))}}
   else{url=AI.base(p)+'/chat/completions';body={model,messages:[{role:'system',content:sys}].concat(msgs)}}
   const j=await AI.http(url,{method:'POST',headers:AI.hdrs(p,key),body:JSON.stringify(body),signal});
@@ -1563,11 +1624,11 @@ const AI={
  chain(){const c=AI.load();let ch=c.chain.filter(x=>x.on!==false&&!c.hidden.includes(x.p)&&(c.keys[x.p]||'').trim()&&x.m);if(!ch.length){ch=Object.keys(AI.P).filter(p=>!c.hidden.includes(p)&&(c.keys[p]||'').trim()&&AI.P[p].model).map(p=>({p,m:AI.P[p].model}))}return ch},
  lab(x){return AI.prov(x.p).n.split(' (')[0]+' · '+x.m},
  kind(e){if(e.message==='NET')return 'net';if(e.status===401)return 'auth';if(e.status||e.message==='EMPTY')return 'switch';return 'stop'},
- async call(sys,msgs,signal,onSwitch,pref,onTry){let ch=AI.chain();const c0=AI.load();if(pref){const i=ch.findIndex(x=>x.p+'|'+x.m===pref);if(i>0)ch.unshift(ch.splice(i,1)[0])}if(c0.fb===false)ch=ch.slice(0,1);if(!ch.length)throw new Error((AI.load().keys[AI.load().p]||'').trim()?'NOMODEL':'NOKEY');
+ async call(sys,msgs,signal,onSwitch,pref,onTry,max){let ch=AI.chain();const c0=AI.load();if(pref){const i=ch.findIndex(x=>x.p+'|'+x.m===pref);if(i>0)ch.unshift(ch.splice(i,1)[0])}if(c0.fb===false)ch=ch.slice(0,1);if(!ch.length)throw new Error((AI.load().keys[AI.load().p]||'').trim()?'NOMODEL':'NOKEY');
   const now=Date.now();let todo=ch.filter((x,i)=>!(AI.dead[x.p+'|'+x.m]>now)||(pref&&i===0));if(!todo.length){AI.dead={};todo=ch}
   const fails=[],badProv=new Set();
   for(let i=0;i<todo.length;i++){const x=todo[i];if(badProv.has(x.p))continue;
-   try{if(onTry)onTry(x);const t=await AI.callOne(x.p,x.m,sys,msgs,signal);return {text:t,p:x.p,m:x.m,fails,cut:AI.cut}}
+   try{if(onTry)onTry(x);const t=await AI.callOne(x.p,x.m,sys,msgs,signal,max);return {text:t,p:x.p,m:x.m,fails,cut:AI.cut}}
    catch(e){if(e.name==='AbortError')throw e;const k=AI.kind(e);const why=AI.err(e).split(' Détail')[0];fails.push({p:x.p,m:x.m,why,e});
     if(k==='switch')AI.dead[x.p+'|'+x.m]=Date.now()+10*60*1000;
     if(k==='auth'||k==='net')badProv.add(x.p);
@@ -1594,45 +1655,15 @@ const AI={
 };
 function aiMd(text){const f=document.createDocumentFragment();const parts=text.split(/```/);
  const inl=(p,s)=>{s.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/).forEach(x=>{if(!x)return;if(x[0]==='`'&&x.length>2)p.append(el('code',null,x.slice(1,-1)));else if(x.startsWith('**')&&x.length>4)p.append(el('b',null,x.slice(2,-2)));else p.append(document.createTextNode(x))})};
- parts.forEach((seg,i)=>{if(i%2){const nl=seg.indexOf('\n');const code=(nl>=0&&/^[\w+#.-]*\s*$/.test(seg.slice(0,nl))?seg.slice(nl+1):seg).replace(/\n$/,'');const w=el('div','aicode');const pre=el('pre');pre.append(el('code',null,code));const b=el('button','chip','Copier');b.onclick=()=>{try{navigator.clipboard.writeText(code).then(()=>toast('Code copié'),()=>toast('Copie impossible'))}catch(e){toast('Copie impossible')}};w.append(b,pre);f.append(w)}
+ parts.forEach((seg,i)=>{if(i%2){const nl=seg.indexOf('\n');const code=(nl>=0&&/^[\w+#.-]*\s*$/.test(seg.slice(0,nl))?seg.slice(nl+1):seg).replace(/\n$/,'');const w=el('div','aicode');const pre=el('pre');pre.append(el('code',null,code));const b=el('button','chip','Copier');b.onclick=()=>{try{navigator.clipboard.writeText(code).then(()=>toast('Code copié'),()=>toast('Copie impossible'))}catch(e){toast('Copie impossible')}};w.append(b);
+   // ▶ Essayer dans l'Atelier : le bon fichier selon la langue du bloc (ou devinée)
+   if(typeof atlTry==='function'){const lg=(nl>=0?seg.slice(0,nl):'').trim().toLowerCase(),file=/^css$/.test(lg)?'style.css':/^(js|javascript)$/.test(lg)?'script.js':/^html?$/.test(lg)?'index.html':(/^\s*[<]/.test(code)?'index.html':/^[^{}<]*\{[^}]*:[^}]*;/.test(code)&&!/\b(function|const|let|=>)\b/.test(code)?'style.css':'script.js');
+    const t=el('button','chip','▶ Essayer dans l\'Atelier');t.type='button';t.title='Mettre ce code dans 🧩 Essais ('+file+')';t.onclick=()=>{const o={title:'Code de l\'assistant',file,code};if(document.body.classList.contains('atlsite')&&window.parent!==window){window.parent.postMessage({atltry:o},'*');return}atlTry(o)};w.append(t)}
+   w.append(pre);f.append(w)}
   else seg.split(/\n{2,}/).forEach(par=>{par=par.replace(/^\n+|\n+$/g,'');if(!par)return;const lines=par.split('\n');if(lines.every(l=>/^\s*([-*]|\d+[.)])\s+/.test(l))){const ul=el(/^\s*\d/.test(lines[0])?'ol':'ul');lines.forEach(l=>{const li=el('li');inl(li,l.replace(/^\s*([-*]|\d+[.)])\s+/,''));ul.append(li)});f.append(ul)}else{const p=el('p');lines.forEach((l,k)=>{if(k)p.append(el('br'));inl(p,l.replace(/^#{1,4}\s+/,''))});if(/^#{1,4}\s/.test(par))p.style.fontWeight='700';f.append(p)}})});return f}
 
 
-/* ---- discussions avec l'IA : fils mémorisés dans le navigateur (localStorage « ai-chats ») ---- */
-const CHATS={KEY:'ai-chats',MAXC:60,MAXM:300,d:null,err:false,
- load(){if(CHATS.d)return CHATS.d;let o=null;try{o=JSON.parse(localStorage.getItem(CHATS.KEY)||'null')}catch(e){}
-  if(!o||typeof o!=='object'||!Array.isArray(o.items))o={cur:null,items:[]};
-  o.items=o.items.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.m)).map(c=>({id:c.id,t:String(c.t||'Discussion').slice(0,120),ts:+c.ts||0,cr:+c.cr||+c.ts||0,m:c.m.filter(x=>x&&(x.r==='user'||x.r==='assistant')&&typeof x.c==='string').slice(-CHATS.MAXM)}));
-  if(!o.items.some(c=>c.id===o.cur))o.cur=null;return CHATS.d=o},
- save(){const o=CHATS.load();CHATS.err=false;
-  for(let n=0;n<8;n++){try{localStorage.setItem(CHATS.KEY,JSON.stringify(o));return true}catch(e){const old=[...o.items].sort((a,b)=>a.ts-b.ts).find(c=>c.id!==o.cur);if(!old){CHATS.err=true;return false}o.items=o.items.filter(c=>c!==old)}}
-  CHATS.err=true;return false},
- merge(arr){if(!Array.isArray(arr))return 0;const o=CHATS.load();let n=0;
-  arr.forEach(c=>{if(!c||typeof c.id!=='string'||!Array.isArray(c.m)||o.items.some(x=>x.id===c.id))return;
-   const m=c.m.filter(x=>x&&(x.r==='user'||x.r==='assistant')&&typeof x.c==='string').slice(-CHATS.MAXM).map(x=>{const y={r:x.r,c:x.c.slice(0,20000)};if(typeof x.tag==='string')y.tag=x.tag.slice(0,200);return y});
-   if(!m.length)return;o.items.push({id:c.id.slice(0,40),t:String(c.t||'Discussion').slice(0,120),ts:+c.ts||0,cr:+c.cr||+c.ts||0,m});n++});
-  if(n){o.items.sort((x,y)=>y.ts-x.ts);o.items=o.items.slice(0,CHATS.MAXC);if(!o.items.some(c=>c.id===o.cur))o.cur=null;CHATS.save()}return n},
- get(id){return CHATS.load().items.find(c=>c.id===id)||null},
- cur(){const o=CHATS.load();return o.cur?CHATS.get(o.cur):null},
- start(){CHATS.load().cur=null;CHATS.save()},
- open(id){const o=CHATS.load();if(!CHATS.get(id))return false;o.cur=id;CHATS.save();return true},
- title(t){t=String(t).replace(/\s+/g,' ').trim();return t.length>48?t.slice(0,47)+'…':(t||'Nouvelle discussion')},
- add(r,c,tag){const o=CHATS.load();let ch=CHATS.cur();
-  if(!ch){ch={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:'Nouvelle discussion',ts:Date.now(),cr:Date.now(),m:[]};o.items.push(ch);o.cur=ch.id;
-   if(o.items.length>CHATS.MAXC){const old=[...o.items].sort((a,b)=>a.ts-b.ts).find(x=>x.id!==ch.id);o.items=o.items.filter(x=>x!==old)}}
-  const m={r,c:String(c).slice(0,30000)};if(tag)m.tag=String(tag).slice(0,200);ch.m.push(m);if(ch.m.length>CHATS.MAXM)ch.m.shift();ch.ts=Date.now();
-  if(r==='user'&&ch.t==='Nouvelle discussion')ch.t=CHATS.title(c);CHATS.save();return ch},
- popLast(role){const ch=CHATS.cur();if(!ch||!ch.m.length)return;if(role&&ch.m[ch.m.length-1].r!==role)return;ch.m.pop();if(!ch.m.length){const o=CHATS.load();o.items=o.items.filter(x=>x!==ch);o.cur=null}CHATS.save()},
- cutFrom(n){const ch=CHATS.cur();if(!ch||!(n>=0&&n<ch.m.length))return false;if(n===0){const o=CHATS.load();o.items=o.items.filter(x=>x!==ch);o.cur=null}else ch.m=ch.m.slice(0,n);CHATS.save();return true},
- text(id){const ch=CHATS.get(id);if(!ch)return '';return '# '+ch.t+'\n(Outil de codage · '+new Date(ch.ts).toLocaleString('fr-FR')+')\n\n'+ch.m.map(x=>(x.r==='user'?'Toi : ':'IA : ')+x.c).join('\n\n---\n\n')+'\n'},
- rename(id,t){const ch=CHATS.get(id);if(ch&&String(t).trim()){ch.t=CHATS.title(t);CHATS.save()}},
- remove(id){const o=CHATS.load();o.items=o.items.filter(c=>c.id!==id);if(o.cur===id)o.cur=null;CHATS.save()},
- clear(){CHATS.d={cur:null,items:[]};CHATS.save()},
- sorted(){return [...CHATS.load().items].sort((a,b)=>b.ts-a.ts)},
- group(ts){const d=new Date(),s=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();if(ts>=s)return 'Aujourd\'hui';if(ts>=s-864e5)return 'Hier';if(ts>=s-6*864e5)return '7 derniers jours';if(ts>=s-29*864e5)return '30 derniers jours';return 'Plus ancien'},
- /* historique envoyé à l'IA : les messages de même rôle qui se suivent sont fusionnés (certains services refusent deux « user » de suite) */
- hist(msgs){const out=[];msgs.slice(-14).forEach(m=>{const l=out[out.length-1];if(l&&l.role===m.role)l.content+='\n\n'+m.content;else out.push({role:m.role,content:m.content})});while(out.length&&out[0].role!=='user')out.shift();return out}};
-addEventListener('storage',e=>{if(e.key===CHATS.KEY)CHATS.d=null});
+/* ---- discussions : voir src/atelier/ia-commun.js (partagé avec l'Atelier) ---- */
 /* ---- page Réglages (onglet) ---- */
 /* confirmation dans la page (confirm() est bloqué dans certains affichages) */
 // Boîte de confirmation (oui / non) ; renvoie une promesse.
@@ -1787,10 +1818,10 @@ function aiInit(){
  // Affiche le message d'accueil d'une discussion vide.
  function intro(){msgs.textContent='';const d=el('div','aim ai');d.append(el('p',null,'Que veux-tu comprendre sur cet onglet ?'));msgs.append(d);msgs.append(el('p','aiwarn','Je peux me tromper : vérifie avant d\'agir.'))}
  // Affiche les questions suggérées.
- function drawSug(){sug.textContent='';[['Explique simplement','Explique cet onglet simplement'],['Un exemple','Donne-moi un exemple pas à pas'],['Erreurs à éviter','Quelles erreurs de débutante éviter ici ?'],['Teste-moi','Pose-moi 3 questions pour tester ma compréhension'],['Et ensuite ?','Quelle est la suite logique ?']].forEach(([l,t])=>{const b=el('button','chip',l);b.type='button';b.title=t;b.onclick=()=>send(t);sug.append(b)})}
+ function drawSug(){sug.textContent='';[['Explique simplement','Explique cet onglet simplement'],['Un exemple','Donne-moi un exemple pas à pas'],['Erreurs à éviter','Quelles erreurs de débutante éviter ici ?'],['Teste-moi','Pose-moi 3 questions pour tester ma compréhension'],['Un exercice','Donne-moi un petit exercice pratique sur ce sujet : la consigne et un code de départ, sans la solution. Je te montrerai mon essai.'],['Et ensuite ?','Quelle est la suite logique ?']].forEach(([l,t])=>{const b=el('button','chip',l);b.type='button';b.title=t;b.onclick=()=>send(t);sug.append(b)})}
  // Redessine toute la discussion en cours à partir de la sauvegarde.
  function renderChat(){const ch=CHATS.cur();AI.msgs=ch?ch.m.map(x=>({role:x.r==='user'?'user':'assistant',content:x.c})):[];msgs.textContent='';
-  if(!ch||!ch.m.length)intro();else ch.m.forEach(x=>addMsg(x.r==='user'?'user':'ai',x.c,{keep:x.r!=='user',tag:x.tag,edit:x.r==='user'}));
+  if(!ch||!ch.m.length)intro();else ch.m.forEach(x=>addMsg(x.r==='user'?'user':'ai',x.r==='user'&&x.v?x.v:x.c,{keep:x.r!=='user',tag:x.tag,edit:x.r==='user'}));
   sugShow(false);ttl.textContent=ch&&ch.m.length?ch.t:'Assistant IA';markLast();msgs.scrollTop=msgs.scrollHeight;
   if(CHATS.err)addMsg('sys','⚠ Le navigateur n\'a plus de place pour garder cette discussion. Supprime d\'anciennes discussions dans l\'historique.')}
  // Envoie la question à l'IA, affiche la réponse et sauvegarde.
@@ -1841,7 +1872,7 @@ function aiInit(){
  function drawHist(keepFocus){const q=fold(hs.value.trim());hl.textContent='';const cur=CHATS.load().cur;let last='',n=0;
   CHATS.sorted().filter(c=>!q||fold(c.t+' '+c.m.map(x=>x.c).join(' ')).includes(q)).forEach(c=>{n++;const g=CHATS.group(c.ts);if(g!==last){last=g;const h=el('h3',null,g);hl.append(h)}
    const row=el('div','ahrow'+(c.id===cur?' cur':''));const o=el('button','ahopen');o.type='button';const t=el('span','aht',c.t);const lastA=[...c.m].reverse().find(x=>x.r==='assistant'),pv=(lastA?lastA.c:(c.m[0]||{c:''}).c).replace(/[*_`#>]/g,'').replace(/\s+/g,' ').trim().slice(0,70);
-   o.append(t,el('small',null,when(c.ts)+' · '+c.m.length+' message'+(c.m.length>1?'s':'')+(pv?' · '+pv:'')));if(c.id===cur)o.setAttribute('aria-current','true');
+   o.append(t,el('small',null,(c.src==='atelier'?'🛠 Atelier · ':'🌐 Site · ')+when(c.ts)+' · '+c.m.length+' message'+(c.m.length>1?'s':'')+(pv?' · '+pv:'')));if(c.id===cur)o.setAttribute('aria-current','true');
    o.onclick=()=>{if(AI.busy)AI.busy.abort();CHATS.open(c.id);AI.manual=false;showHist(false);renderChat();refreshCtx();ta.focus()};
    const ex=IC('aihbtn','⬇','Exporter la discussion « '+c.t+' » en fichier texte');ex.onclick=()=>dlText(c);
    const rn=IC('aihbtn','✎','Renommer la discussion « '+c.t+' »'),dl=IC('aihbtn aidel','🗑','Supprimer la discussion « '+c.t+' »');
@@ -2293,9 +2324,10 @@ function atlIaPlan(files,edits){const cur=Object.assign({},files),res=[];
   let src=cur[e.file],why='';for(const q of e.pairs){const r=atlIaReplace(src,q.a,q.b);if(r.err){why=r.err;break}src=r.src}
   if(why)res.push({file:e.file,kind:'patch',ok:false,why,pairs:e.pairs});else{res.push({file:e.file,kind:'patch',ok:true,before:cur[e.file],after:src,pairs:e.pairs});cur[e.file]=src}});
  return res}
-function atlIaLoad(){let c={};try{c=JSON.parse(localStorage.getItem('atl-ia')||'{}')||{}}catch(e){c={}}const sh=atlIaShared();c.p=ATL_IA_P[c.p]?c.p:'anthropic';c.keys=c.keys&&typeof c.keys==='object'?c.keys:{};c.models=c.models&&typeof c.models==='object'?c.models:{};c.mode=ATL_IA_MODES[c.mode]?c.mode:'souple';c.edit=ATL_IA_EDIT[c.edit]?c.edit:'ask';if(sh){const g=sh.get()||{};sh.names.forEach(k=>{const v=(g.keys||{})[k];if(v)c.keys[k]=v;const m=(g.models||{})[k];if(m)c.models[k]=m});
+function atlIaLoad(){let c={};try{c=JSON.parse(localStorage.getItem('atl-ia')||'{}')||{}}catch(e){c={}}const sh=atlIaShared();c.p=ATL_IA_P[c.p]?c.p:'anthropic';c.keys=c.keys&&typeof c.keys==='object'?c.keys:{};c.models=c.models&&typeof c.models==='object'?c.models:{};c.mode=ATL_IA_MODES[c.mode]?c.mode:'souple';c.edit=ATL_IA_EDIT[c.edit]?c.edit:'ask';if(sh){const g=sh.get()||{};sh.names.forEach(k=>{const v=(g.keys||{})[k];if(v&&!(sh.ro&&(c.keys[k]||'').trim()))c.keys[k]=v;const m=(g.models||{})[k];if(m&&!(sh.ro&&c.models[k]))c.models[k]=m});
   // sur le site : l'Atelier utilise le même service que le robot du site
-  if(g.p&&ATL_IA_P[g.p])c.p=g.p}
+  if(g.p&&ATL_IA_P[g.p]&&!(sh.ro&&(c.keys[c.p]||'').trim()))c.p=g.p;if(!sh.ro&&g.mode&&ATL_IA_MODES[g.mode])c.mode=g.mode;if(!sh.ro&&typeof g.extra==='string')c.extra=g.extra}
+ if(typeof c.extra!=='string')c.extra='';
  // pas de clé pour ce service mais une clé pour un autre : on prend celui-là (au lieu de redemander une clé)
  if(!(c.keys[c.p]||'').trim()){const o=Object.keys(ATL_IA_P).find(k=>(c.keys[k]||'').trim());if(o)c.p=o}
  return c}
@@ -2303,25 +2335,29 @@ function atlIaLoad(){let c={};try{c=JSON.parse(localStorage.getItem('atl-ia')||'
 let ATL_KEYS=null;const atlIaBridge=k=>{ATL_KEYS=k||null};
 const ATL_IA_SHARE=['anthropic','openai','gemini','openrouter'];
 // Services du site → services de l'Atelier. OpenRouter du site = OpenRouter de l'Atelier ; les autres services perso du site (Mistral, Groq…) apparaissent dans l'Atelier « (du site) ».
-function atlIaSiteMap(){const s=AI.load(),M={anthropic:'anthropic',openai:'openai',gemini:'gemini'};let or=false;
+function atlIaSiteCfg(){if(typeof AI!=='undefined'&&AI&&typeof AI.load==='function')return AI.load();try{const s=JSON.parse(localStorage.getItem('ai-cfg')||'null');return s&&typeof s==='object'?s:null}catch(e){return null}}
+function atlIaSiteMap(){const s=atlIaSiteCfg()||{},M={anthropic:'anthropic',openai:'openai',gemini:'gemini'};let or=false;
  Object.keys(ATL_IA_P).forEach(k=>{if(ATL_IA_P[k].site)delete ATL_IA_P[k]});
  (Array.isArray(s.custom)?s.custom:[]).forEach(x=>{if(!x||!x.id)return;if(!or&&/openrouter\.ai/i.test(x.base||'')){M[x.id]='openrouter';or=true;return}
   const k='site-'+x.id;M[x.id]=k;ATL_IA_P[k]={n:(x.n||'Service')+' (du site)',model:'',base:String(x.base||'').replace(/\/+$/,''),url:x.url||'',site:true}});return M}
 function atlIaShared(){
- if(typeof AI!=='undefined'&&AI&&typeof AI.load==='function'){const M=atlIaSiteMap(),R={};Object.keys(M).forEach(k=>{R[M[k]]=k});
-  return {names:Object.values(M),get:()=>{const s=AI.load(),o={keys:{},models:{},p:M[s.p]||''};Object.keys(M).forEach(k=>{if((s.keys||{})[k])o.keys[M[k]]=s.keys[k];if((s.models||{})[k])o.models[M[k]]=s.models[k]});return o},
-   set:o=>{const s=AI.load();Object.keys(o.keys).forEach(k=>{if(R[k])s.keys[R[k]]=o.keys[k]});Object.keys(o.models).forEach(k=>{if(R[k])s.models[R[k]]=o.models[k]});if(o.p&&R[o.p])s.p=R[o.p];AI.save()}}}
+ const site=typeof AI!=='undefined'&&AI&&typeof AI.load==='function';
+ // Atelier ouvert seul dans le même navigateur que le site : on lit aussi les clés du site (lecture seule)
+ if(!site&&!ATL_KEYS&&atlIaSiteCfg()){const M=atlIaSiteMap();return {names:Object.values(M),ro:true,get:()=>{const s=atlIaSiteCfg()||{},o={keys:{},models:{},p:M[s.p]||''};Object.keys(M).forEach(k=>{if((s.keys||{})[k])o.keys[M[k]]=s.keys[k];if((s.models||{})[k])o.models[M[k]]=s.models[k]});return o},set:()=>{}}}
+ if(site){const M=atlIaSiteMap(),R={};Object.keys(M).forEach(k=>{R[M[k]]=k});
+  return {names:Object.values(M),get:()=>{const s=AI.load(),o={keys:{},models:{},p:M[s.p]||'',mode:s.mode||'',extra:typeof s.extra==='string'?s.extra:null};Object.keys(M).forEach(k=>{if((s.keys||{})[k])o.keys[M[k]]=s.keys[k];if((s.models||{})[k])o.models[M[k]]=s.models[k]});return o},
+   set:o=>{const s=AI.load();if(o.mode&&ATL_IA_MODES[o.mode])s.mode=o.mode;if(typeof o.extra==='string')s.extra=o.extra.slice(0,1500);Object.keys(o.keys).forEach(k=>{if(R[k])s.keys[R[k]]=o.keys[k]});Object.keys(o.models).forEach(k=>{if(R[k])s.models[R[k]]=o.models[k]});if(o.p&&R[o.p])s.p=R[o.p];AI.save()}}}
  if(ATL_KEYS)return {names:ATL_IA_SHARE,get:()=>{try{return ATL_KEYS.get()||{keys:{},models:{}}}catch(e){return {keys:{},models:{}}}},set:o=>{try{ATL_KEYS.set(o)}catch(e){}}};
  return null}
 function atlIaSave(c){let ok=false;try{localStorage.setItem('atl-ia',JSON.stringify(c));ok=true}catch(e){}
- const sh=atlIaShared();if(sh){const o={keys:{},models:{},p:c.p};sh.names.forEach(k=>{o.keys[k]=c.keys[k]||'';o.models[k]=c.models[k]||''});sh.set(o);ok=true}return ok}
-function atlIaSystem(c){return ATL_IA_ROLE.base+'\n\n'+ATL_IA_ROLE[c.mode]+(atlIaEditOk(c)?ATL_IA_PROTO:'')}
+ const sh=atlIaShared();if(sh){const o={keys:{},models:{},p:c.p,mode:c.mode,extra:c.extra};sh.names.forEach(k=>{o.keys[k]=c.keys[k]||'';o.models[k]=c.models[k]||''});sh.set(o);ok=true}return ok}
+function atlIaSystem(c){return ATL_IA_ROLE.base+'\n\n'+ATL_IA_ROLE[c.mode]+(atlIaEditOk(c)?ATL_IA_PROTO:'')+(c.extra&&c.extra.trim()?'\n\nConsignes supplémentaires de l\'utilisatrice :\n'+c.extra.trim().slice(0,1500):'')}
 // Reprend les clés d'une configuration du site (texte JSON de « ai-cfg ») ; renvoie le nombre de clés reprises.
 function atlIaImport(raw,c){let s;try{s=typeof raw==='string'?JSON.parse(raw):raw}catch(e){return 0}if(!s||typeof s!=='object')return 0;let n=0;
  Object.keys(ATL_IA_P).forEach(p=>{const k=s.keys&&typeof s.keys[p]==='string'?s.keys[p].trim():'';if(k){c.keys[p]=k;n++;if(s.models&&typeof s.models[p]==='string'&&s.models[p])c.models[p]=s.models[p]}});
  if(n&&ATL_IA_P[s.p]&&c.keys[s.p])c.p=s.p;return n}
-function atlIaErr(e){const m=e&&e.message||String(e);if(m==='NOKEY')return 'Il manque ta clé API : ouvre ⚙ Réglages et colle-la.';if(e&&e.name==='AbortError')return 'Arrêté.';if(m==='NET')return 'Pas de connexion au service d\'IA (réseau, ou le navigateur bloque la demande).';
- if(e&&(e.status===401||e.status===403))return 'Clé refusée (401/403) : vérifie qu\'elle est complète et valide.';if(e&&e.status===429)return 'Trop de demandes ou plus de crédit (429). Réessaie plus tard ou vérifie ton compte.';if(e&&e.status)return 'Erreur du service ('+e.status+')'+(e.detail?' : '+String(e.detail).slice(0,200):'');return m}
+function atlIaErr(e){const m=e&&e.message||String(e);if(m==='ALLFAIL'&&e.fails)return 'Aucun service n\'a pu répondre :\n'+e.fails.map(f=>'• '+(typeof f==='string'?f:(f.p+' · '+f.m+' : '+f.why))).join('\n');if(m==='NOKEY')return 'Il manque ta clé API : ouvre ⚙ Réglages et colle-la.';if(e&&e.name==='AbortError')return 'Arrêté.';if(m==='NET')return 'Pas de connexion au service d\'IA (réseau, ou le navigateur bloque la demande).';
+ if(e&&e.svc&&(e.status===401||e.status===403))return 'Clé refusée par '+e.svc+' ('+e.status+') : vérifie qu\'elle est complète, valide, et que ce service est activé sur ton compte.';if(e&&(e.status===401||e.status===403))return 'Clé refusée (401/403) : vérifie qu\'elle est complète et valide.';if(e&&e.status===429)return 'Trop de demandes ou plus de crédit (429). Réessaie plus tard ou vérifie ton compte.';if(e&&e.status)return 'Erreur du service ('+e.status+')'+(e.detail?' : '+String(e.detail).slice(0,200):'');return m}
 // Envoie la conversation ; renvoie le texte de la réponse. nat = pont de l'application Windows (facultatif).
 async function atlIaCall(c,sys,msgs,signal,nat){const p=c.p,key=(c.keys[p]||'').trim();if(!key)throw new Error('NOKEY');const pr=ATL_IA_P[p],model=(c.models[p]||pr.model||'').trim();let url,body,h={'content-type':'application/json'};
  if(p==='anthropic'){url='https://api.anthropic.com/v1/messages';body={model,max_tokens:2000,system:sys,messages:msgs};h['x-api-key']=key;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true'}
@@ -2330,18 +2366,29 @@ async function atlIaCall(c,sys,msgs,signal,nat){const p=c.p,key=(c.keys[p]||'').
  let st,tx;if(nat&&nat.http){const r=await nat.http(url,{method:'POST',headers:h,body:JSON.stringify(body)});st=r.status;tx=r.text}
  else{let r;try{r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify(body),signal})}catch(e){if(e&&e.name==='AbortError')throw e;throw new Error('NET')}st=r.status;tx=await r.text()}
  let j=null;try{j=JSON.parse(tx)}catch(e){}
- if(st<200||st>=300){const m=j&&(j.error&&(j.error.message||j.error)||j.message)||'';const e=new Error('HTTP'+st);e.status=st;e.detail=typeof m==='string'?m:JSON.stringify(m);throw e}
+ if(st<200||st>=300){const m=j&&(j.error&&(j.error.message||j.error)||j.message)||'';const e=new Error('HTTP'+st);e.status=st;e.svc=pr.n;e.detail=typeof m==='string'?m:JSON.stringify(m);throw e}
  let t='';if(j){if(p==='anthropic')t=(j.content||[]).map(b=>b.text||'').join('');else if(p==='gemini')t=(((j.candidates||[])[0]||{}).content&&j.candidates[0].content.parts||[]).map(x=>x.text||'').join('');else t=(((j.choices||[])[0]||{}).message||{}).content||''}
  if(!t)throw new Error('La réponse est vide : essaie un autre modèle dans ⚙ Réglages.');return t}
+// Envoie avec relais. Dans le site : exactement le moteur du robot du site (mêmes services, modèles, relais).
+// Seul : le service choisi d'abord, puis les autres services qui ont une clé si celui-ci refuse (clé, quota, réseau, modèle).
+async function atlIaAsk(c,sys,msgs,signal,nat){
+ if(!nat&&typeof AI!=='undefined'&&AI&&typeof AI.call==='function'&&AI.chain().length&&(()=>{const M=atlIaSiteMap();return Object.keys(M).some(k=>M[k]===c.p&&(AI.load().keys[k]||'').trim())})()){const M=atlIaSiteMap(),sp=Object.keys(M).find(k=>M[k]===c.p),ent=sp?AI.chain().find(x=>x.p===sp):null;const r=await AI.call(sys,msgs,signal,null,ent?ent.p+'|'+ent.m:null,null,4000);
+  return {text:r.text,svc:(AI.prov(r.p).n||r.p)+' · '+r.m,fails:(r.fails||[]).map(f=>(AI.prov(f.p).n||f.p)+' : '+f.why)}}
+ const order=[c.p].concat(Object.keys(ATL_IA_P).filter(p=>p!==c.p&&(c.keys[p]||'').trim()));const fails=[];
+ for(const p of order){if(!(c.keys[p]||'').trim())continue;try{const t=await atlIaCall(Object.assign({},c,{p}),sys,msgs,signal,nat);return {text:t,svc:ATL_IA_P[p].n,fails}}
+  catch(e){if(e&&e.name==='AbortError')throw e;fails.push(ATL_IA_P[p].n+' : '+atlIaErr(e));if(e&&e.status&&e.status!==401&&e.status!==403&&e.status!==404&&e.status!==429&&e.status<500)throw e}}
+ if(!fails.length)throw new Error('NOKEY');const er=new Error('ALLFAIL');er.fails=fails;throw er}
 // Panneau de discussion. ctx = {nat, file(): {name,text,problems[]}|null, replace(src), insert(txt), msg(t), sure(m,label)->Promise}
 function atlIaPanel(ctx){const root=atlEl('aside','atlai');root.hidden=true;root.setAttribute('aria-label','Assistant IA');
- const head=atlEl('div','atlaih'),ttl=atlEl('b',null,'🤖 Assistant IA'),bFl=atlEl('button','chip','⇱'),bWn=atlEl('button','chip','⧉'),bUn=atlEl('button','chip','↶'),bSet=atlEl('button','chip','⚙'),bX=atlEl('button','chip','✕');[bFl,bWn,bUn,bSet,bX].forEach(b=>b.type='button');bWn.title='Fenêtre séparée : à poser à côté du navigateur ou sur un 2e écran';bWn.setAttribute('aria-label',bWn.title);bWn.onclick=()=>{if(ctx.onWin)ctx.onWin()};bUn.hidden=true;bUn.setAttribute('aria-label','Annuler la dernière modification faite par l\'IA');bSet.title='Réglages : clé API, modèle, mode tuteur';bSet.setAttribute('aria-label','Réglages de l\'assistant');bSet.setAttribute('aria-expanded','false');bX.title='Fermer';bX.setAttribute('aria-label','Fermer l\'assistant');bFl.onclick=()=>{if(ctx.onFloat)ctx.onFloat()};
- const paintFl=(fl,win)=>{const small=!!(window.matchMedia&&matchMedia('(max-width:700px)').matches);bWn.hidden=!ctx.onWin||small||(!!ctx.nat&&!win);bWn.textContent=win?'⇲':'⧉';if(win){bWn.title='Remettre l\'assistant dans l\'Atelier';bWn.setAttribute('aria-label',bWn.title)}bFl.hidden=!ctx.onFloat||!!win;bFl.textContent=fl?'⇲':'⇱';bFl.title=fl?'Ancrer l\'assistant dans un onglet':'Détacher l\'assistant en fenêtre flottante';bFl.setAttribute('aria-label',bFl.title)};paintFl(false);head.append(ttl,bFl,bWn,bUn,bSet,bX);
+ const head=atlEl('div','atlaih'),bHi=atlEl('button','chip','🕘'),ttl=atlEl('b',null,'🤖 Assistant IA'),bFl=atlEl('button','chip','⇱'),bWn=atlEl('button','chip','⧉'),bUn=atlEl('button','chip','↶'),bSet=atlEl('button','chip','⚙'),bX=atlEl('button','chip','✕');[bFl,bWn,bUn,bSet,bX].forEach(b=>b.type='button');bWn.title='Fenêtre séparée : à poser à côté du navigateur ou sur un 2e écran';bWn.setAttribute('aria-label',bWn.title);bWn.onclick=()=>{if(ctx.onWin)ctx.onWin()};bUn.hidden=true;bUn.setAttribute('aria-label','Annuler la dernière modification faite par l\'IA');bSet.title='Réglages : clé API, modèle, mode tuteur';bSet.setAttribute('aria-label','Réglages de l\'assistant');bSet.setAttribute('aria-expanded','false');bX.title='Fermer';bX.setAttribute('aria-label','Fermer l\'assistant');bFl.onclick=()=>{if(ctx.onFloat)ctx.onFloat()};
+ const paintFl=(fl,win)=>{const small=!!(window.matchMedia&&matchMedia('(max-width:700px)').matches);bWn.hidden=!ctx.onWin||small||(!!ctx.nat&&!win);bWn.textContent=win?'⇲':'⧉';if(win){bWn.title='Remettre l\'assistant dans l\'Atelier';bWn.setAttribute('aria-label',bWn.title)}bFl.hidden=!ctx.onFloat||!!win;bFl.textContent=fl?'⇲':'⇱';bFl.title=fl?'Ancrer l\'assistant dans un onglet':'Détacher l\'assistant en fenêtre flottante';bFl.setAttribute('aria-label',bFl.title)};paintFl(false);bHi.type='button';bHi.title='Mes discussions (site et Atelier)';bHi.setAttribute('aria-label',bHi.title);bHi.setAttribute('aria-expanded','false');head.append(bHi,ttl,bFl,bWn,bUn,bSet,bX);
  const set=atlEl('div','atlais');set.hidden=true;const log=atlEl('div','atlaim');log.setAttribute('aria-live','polite');log.setAttribute('role','log');
  const qa=atlEl('div','atlaiq'),form=atlEl('form','atlaif'),ta=atlEl('textarea');ta.rows=2;ta.placeholder='Pose ta question (Entrée = envoyer, Maj+Entrée = ligne)';ta.setAttribute('aria-label','Ta question');
  const jo=atlEl('label','atlaij'),sc=atlEl('select');sc.setAttribute('aria-label','Ce qui est envoyé avec ta question');[['file','Joindre le fichier ouvert'],['all','Joindre tout le projet'],['none','Ne rien joindre']].forEach(([v,t])=>{const o=atlEl('option',null,t);o.value=v;sc.append(o)});jo.append(sc);const bGo=atlEl('button','chip on','Envoyer'),bStop=atlEl('button','chip','■ Stop');bGo.type='submit';bStop.type='button';bStop.hidden=true;
- form.append(ta,jo,bGo,bStop);root.append(head,set,log,qa,form);
- let c=atlIaLoad(),hist=[],ctl=null;
+ const bAt=atlEl('button','chip','📎'),fiA=atlEl('input'),atBox=atlEl('div','atlaiat');bAt.type='button';bAt.title='Joindre un fichier de ton appareil (4 maximum, texte)';bAt.setAttribute('aria-label',bAt.title);fiA.type='file';fiA.multiple=true;fiA.hidden=true;fiA.accept='.html,.htm,.css,.js,.json,.txt,.md,.svg,.xml,.csv,text/*';
+ form.append(ta,jo,bAt,fiA,bGo,bStop);const hv=atlEl('div','atlaihv');hv.hidden=true;root.append(head,set,hv,log,qa,atBox,form);
+ let c=atlIaLoad(),ctl=null,atts=[],chatId=(()=>{const id=CHATS.acur();return id&&CHATS.get(id)?id:''})();
+ const msgsOf=()=>{const ch=chatId&&CHATS.get(chatId);return ch?ch.m:[]};
  const note=t=>{const p=atlEl('p','atlain',t);log.append(p);log.scrollTop=log.scrollHeight;return p};
  const code=(txt)=>{const w=atlEl('div','atlaic'),pre=atlEl('pre'),cd=atlEl('code',null,txt);pre.append(cd);pre.tabIndex=0;pre.setAttribute('aria-label','Code proposé');const bar=atlEl('div','atlaib');
   const mk=(t,tt,fn)=>{const b=atlEl('button','chip',t);b.type='button';b.title=tt;b.setAttribute('aria-label',tt);b.onclick=fn;bar.append(b)};
@@ -2349,8 +2396,31 @@ function atlIaPanel(ctx){const root=atlEl('aside','atlai');root.hidden=true;root
   mk('↧ Insérer','Insérer ce code à l\'endroit du curseur',()=>ctx.insert(txt));
   mk('⤓ Remplacer le fichier','Remplacer tout le fichier ouvert par ce code',()=>{const f=ctx.file();if(!f){ctx.msg('Ouvre un fichier d\'abord.');return}ctx.sure('Remplacer tout le contenu de « '+f.name+' » par ce code ? (tu peux annuler avec ↶)','Remplacer').then(y=>{if(y)ctx.replace(txt)})});
   w.append(pre,bar);return w};
- const say=(role,text)=>{const d=atlEl('div','atlaib2 '+role);d.append(atlEl('b',null,role==='user'?'Toi':'Assistant'));
-  text.split(/```/).forEach((part,i)=>{if(i%2===0){if(part.trim())d.append(atlEl('p',null,part.trim()))}else{d.append(code(part.replace(/^[\w+-]*\n/,'').replace(/\n$/,'')))}});log.append(d);log.scrollTop=log.scrollHeight};
+ const say=(role,text,tag)=>{const d=atlEl('div','atlaib2 '+role);d.append(atlEl('b',null,role==='user'?'Toi':'Assistant'));if(role!=='user'){const pr=atlIaParse(text);if(pr.edits.length)text=(pr.text||'Voici ce que je propose.')+'\n\n(✎ '+pr.edits.length+' modification'+(pr.edits.length>1?'s':'')+' proposée'+(pr.edits.length>1?'s':'')+')'}
+  text.split(/```/).forEach((part,i)=>{if(i%2===0){if(part.trim())d.append(atlEl('p',null,part.trim()))}else{d.append(code(part.replace(/^[\w+-]*\n/,'').replace(/\n$/,'')))}});if(tag)d.append(atlEl('small','atlaitag',tag));log.append(d);log.scrollTop=log.scrollHeight;return d};
+ // ✎ Modifier (dernière question) et 🔄 Régénérer (dernière réponse)
+ const marks=()=>{log.querySelectorAll('.atlacts').forEach(x=>x.remove());const m=msgsOf();if(!m.length)return;const bs=[...log.querySelectorAll('.atlaib2')];const lu=[...bs].reverse().find(x=>x.classList.contains('user')),la=bs[bs.length-1];
+  if(lu){const a=atlEl('div','atlacts'),b=atlEl('button','chip','✎ Modifier');b.type='button';b.setAttribute('aria-label','Modifier ta dernière question et la renvoyer');b.onclick=()=>{if(ctl)return;const mm=msgsOf();let i=mm.length-1;while(i>=0&&mm[i].r!=='user')i--;if(i<0)return;ta.value=mm[i].v||mm[i].c;CHATS.cut(chatId,i);if(!CHATS.get(chatId)){chatId='';CHATS.acur('')}drawLog();ta.focus()};a.append(b);lu.append(a)}
+  if(la&&!la.classList.contains('user')&&m[m.length-1].r==='assistant'){const a=atlEl('div','atlacts'),b=atlEl('button','chip','🔄 Régénérer');b.type='button';b.setAttribute('aria-label','Demander une autre réponse');b.onclick=()=>{if(ctl)return;CHATS.cut(chatId,msgsOf().length-1);la.remove();send('',{regen:true})};a.append(b);la.append(a)}};
+ const drawLog=()=>{log.textContent='';const m=msgsOf();if(!m.length){note('Bonjour ! Pose une question, ou choisis une action ci-dessous. Le fichier ouvert est joint par défaut.');return}const ch=CHATS.get(chatId);if(ch&&ch.src!=='atelier')note('🌐 Discussion commencée sur le site : tu peux la continuer ici.');m.forEach(x=>say(x.r==='user'?'user':'assistant',x.r==='user'?(x.v||x.c):x.c,x.tag));marks()};
+ // 🕘 historique commun (site + Atelier)
+ const drawHist=()=>{hv.textContent='';const top=atlEl('div','atlaihh'),bN=atlEl('button','chip on','＋ Nouvelle'),bB=atlEl('button','chip','‹ Retour'),sr=atlEl('input');[bN,bB].forEach(b=>b.type='button');sr.type='search';sr.placeholder='Rechercher…';sr.setAttribute('aria-label','Rechercher dans les discussions');top.append(atlEl('b',null,'Mes discussions'),bN,bB);hv.append(top,sr);const ul=atlEl('div','atlaihl');hv.append(ul);
+  const fold=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const fill=()=>{ul.textContent='';const q=fold(sr.value.trim());const L=CHATS.sorted().filter(x=>!q||fold(x.t+' '+x.m.map(y=>y.v||y.c).join(' ')).includes(q));if(!L.length){ul.append(atlEl('p','none',q?'Aucune discussion ne correspond.':'Pas encore de discussion.'));return}
+   L.forEach(x=>{const r=atlEl('div','atlaihi'+(x.id===chatId?' cur':'')),o=atlEl('button','atlaiho');o.type='button';o.append(atlEl('span',null,x.t),atlEl('small',null,(x.src==='atelier'?'🛠 Atelier':'🌐 Site')+' · '+new Date(x.ts).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+x.m.length+' message'+(x.m.length>1?'s':'')));if(x.id===chatId)o.setAttribute('aria-current','true');
+    o.onclick=()=>{chatId=x.id;CHATS.acur(x.id);showHist(false);drawLog();ta.focus()};
+    const bR=atlEl('button','chip','✎'),bE=atlEl('button','chip','⬇'),bD=atlEl('button','chip','🗑');[bR,bE,bD].forEach(b=>b.type='button');bR.setAttribute('aria-label','Renommer '+x.t);bE.setAttribute('aria-label','Exporter '+x.t+' en fichier texte');bD.setAttribute('aria-label','Supprimer '+x.t);
+    bR.onclick=()=>{const i=atlEl('input');i.value=x.t;i.setAttribute('aria-label','Nouveau nom');o.replaceWith(i);i.focus();i.select();const ok=()=>{CHATS.rename(x.id,i.value);fill()};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}else if(e.key==='Escape'){e.stopPropagation();fill()}};i.onblur=ok};
+    bE.onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([CHATS.text(x.id)],{type:'text/plain'}));a.download='discussion-'+(x.t.replace(/[^\w\u00C0-\u017F-]+/g,'-').slice(0,40)||'ia')+'.txt';document.body.append(a);a.click();a.remove();ctx.msg('⬇ Discussion exportée')}catch(e){ctx.msg('Export impossible')}};
+    bD.onclick=()=>ctx.sure('Supprimer la discussion « '+x.t+' » ? (site et Atelier)','Supprimer').then(y=>{if(!y)return;CHATS.remove(x.id);if(chatId===x.id){chatId='';CHATS.acur('');drawLog()}fill()});
+    r.append(o,bR,bE,bD);ul.append(r)})};
+  sr.oninput=fill;bN.onclick=()=>{chatId='';CHATS.acur('');showHist(false);drawLog();ta.focus()};bB.onclick=()=>{showHist(false);ta.focus()};fill();sr.focus()};
+ // l'historique prend toute la place (la discussion revient en le fermant)
+ function showHist(on){hv.hidden=!on;log.hidden=on;qa.hidden=on;bHi.setAttribute('aria-expanded',String(on))}
+ bHi.onclick=()=>{const on=hv.hidden;showHist(on);if(on){set.hidden=true;bSet.setAttribute('aria-expanded','false');drawHist()}else ta.focus()};
+ // 📎 fichiers joints (texte, 4 maximum, 100 Ko chacun)
+ const drawAtt=()=>{atBox.textContent='';atts.forEach((a,k)=>{const ch=atlEl('span','chip','📎 '+a.n+' ');const x=atlEl('button','atlmini','✕');x.type='button';x.setAttribute('aria-label','Retirer '+a.n);x.onclick=()=>{atts.splice(k,1);drawAtt()};ch.append(x);atBox.append(ch)})};
+ bAt.onclick=()=>fiA.click();fiA.onchange=async()=>{for(const f of [...fiA.files]){if(atts.length>=4){ctx.msg('4 fichiers maximum par message.');break}if(f.size>100000){ctx.msg('« '+f.name+' » est trop gros (100 Ko maximum).');continue}let t='';try{t=await f.text()}catch(e){continue}if(/\u0000/.test(t.slice(0,2000))){ctx.msg('« '+f.name+' » n\'est pas un fichier texte.');continue}atts.push({n:f.name,t})}fiA.value='';drawAtt()};
 
  // ---- modifications proposées par l'IA
  const diffPre=x=>{const pre=atlEl('pre','atlaid');pre.tabIndex=0;pre.setAttribute('aria-label','Avant / après pour '+x.file);const add=(cls,t)=>{const lines=String(t).split('\n');lines.slice(0,24).forEach(l=>pre.append(atlEl('span',cls,(cls==='del'?'− ':'+ ')+l+'\n')));if(lines.length>24)pre.append(atlEl('span','more','… ('+(lines.length-24)+' lignes de plus)\n'))};
@@ -2369,14 +2439,17 @@ function atlIaPanel(ctx){const root=atlEl('aside','atlai');root.hidden=true;root
   if(good.length){const ok=atlEl('button','chip on',plan.some(x=>!x.ok)?'Appliquer ce qui est possible':'✓ Appliquer'),no=atlEl('button','chip','Refuser');ok.type='button';no.type='button';ok.onclick=doApply;no.onclick=()=>{head.textContent='Modifications refusées';box.querySelectorAll('.atlaid').forEach(e=>e.remove());done()};bar.append(ok,no)}
   box.append(bar);log.append(box);log.scrollTop=log.scrollHeight;
   if(c.edit==='auto'&&!(ctx.isDisk&&ctx.isDisk())&&good.length&&good.length===plan.length&&!good.some(x=>x.kind==='create'))doApply()}
- const send=async(q)=>{q=String(q||'').trim();if(!q||ctl)return;c=atlIaLoad();if(!(c.keys[c.p]||'').trim()){set.hidden=false;bSet.setAttribute('aria-expanded','true');drawSet();note('Colle d\'abord ta clé API dans les réglages ci-dessus.');return}
-  const f=sc.value==='file'?ctx.file():null;let full=q;if(f){full+='\n\n[Fichier ouvert : '+f.name+(f.text.length>20000?' — début seulement':'')+']\n```\n'+f.text.slice(0,20000)+'\n```';if(f.problems&&f.problems.length)full+='\nProblèmes détectés :\n'+f.problems.slice(0,8).map(x=>'- '+(x.line?'ligne '+x.line+' : ':'')+x.msg).join('\n')}
-  const fl=ctx.files?ctx.files():null;if(sc.value==='all'&&fl){let budget=60000;const act=ctx.file()&&ctx.file().name;Object.keys(fl).sort((a,b)=>(a===act?-1:b===act?1:0)).forEach(n=>{if(budget<=0)return;const t=fl[n].slice(0,Math.min(budget,20000));budget-=t.length;full+='\n\n[Fichier : '+n+(t.length<fl[n].length?' — début seulement':'')+']\n```\n'+t+'\n```'})}
-  if(fl&&atlIaEditOk(c))full+='\n\n[Fichiers du projet : '+Object.keys(fl).join(', ')+']';
-  say('user',q+(f?'\n(avec '+f.name+')':sc.value==='all'?'\n(avec tout le projet)':''));hist.push({role:'user',content:full});if(hist.length>14)hist=hist.slice(-14);
-  ctl=new AbortController();bGo.disabled=true;bStop.hidden=false;const w=note('… réponse en cours');
-  try{const t=await atlIaCall(c,atlIaSystem(c),hist,ctl.signal,ctx.nat);w.remove();hist.push({role:'assistant',content:t});const pr=atlIaParse(t);say('assistant',pr.edits.length?pr.text||'Voici ce que je propose.':t);if(pr.edits.length)handleEdits(pr.edits)}
-  catch(e){w.remove();hist.pop();note('⚠ '+atlIaErr(e))}finally{ctl=null;bGo.disabled=false;bStop.hidden=true}};
+ const send=async(q,opt)=>{const regen=!!(opt&&opt.regen);q=String(q||'').trim();if((!q&&!regen)||ctl)return;c=atlIaLoad();if(!(c.keys[c.p]||'').trim()&&!(typeof AI!=='undefined'&&AI&&AI.chain&&AI.chain().length)){set.hidden=false;bSet.setAttribute('aria-expanded','true');drawSet();note('Colle d\'abord ta clé API dans les réglages ci-dessus.');return}
+  let ub=null;if(!regen){const f=sc.value==='file'?ctx.file():null;let full=q;if(f){full+='\n\n[Fichier ouvert : '+f.name+(f.text.length>20000?' — début seulement':'')+']\n```\n'+f.text.slice(0,20000)+'\n```';if(f.problems&&f.problems.length)full+='\nProblèmes détectés :\n'+f.problems.slice(0,8).map(x=>'- '+(x.line?'ligne '+x.line+' : ':'')+x.msg).join('\n')}
+   const fl=ctx.files?ctx.files():null;if(sc.value==='all'&&fl){let budget=60000;const act=ctx.file()&&ctx.file().name;Object.keys(fl).sort((a,b)=>(a===act?-1:b===act?1:0)).forEach(n=>{if(budget<=0)return;const t=fl[n].slice(0,Math.min(budget,20000));budget-=t.length;full+='\n\n[Fichier : '+n+(t.length<fl[n].length?' — début seulement':'')+']\n```\n'+t+'\n```'})}
+   atts.forEach(a=>{full+='\n\n[Fichier joint : '+a.n+']\n```\n'+a.t.slice(0,100000)+'\n```'});
+   if(fl&&atlIaEditOk(c))full+='\n\n[Fichiers du projet : '+Object.keys(fl).join(', ')+']';
+   const vis=q+(f?'\n(avec '+f.name+')':sc.value==='all'?'\n(avec tout le projet)':'')+(atts.length?'\n(📎 '+atts.map(a=>a.n).join(', ')+')':'');
+   const ch=CHATS.push(chatId,'user',full,null,vis,'atelier');if(!chatId&&log.querySelector('.atlain')&&!log.querySelector('.atlaib2'))log.textContent='';chatId=ch.id;CHATS.acur(chatId);ub=say('user',vis);atts=[];drawAtt()}
+  const hist=CHATS.hist(msgsOf().map(x=>({role:x.r==='user'?'user':'assistant',content:x.c})));
+  ctl=new AbortController();bGo.disabled=true;bStop.hidden=false;log.querySelectorAll('.atlacts').forEach(x=>x.remove());const w=note('… réponse en cours');
+  try{const r=await atlIaAsk(c,atlIaSystem(c),hist,ctl.signal,ctx.nat),t=r.text;w.remove();if(r.fails&&r.fails.length)note('ℹ Réponse donnée par '+r.svc+'. Avant : '+r.fails.join(' ; '));const tag='Réponse de '+r.svc;CHATS.push(chatId,'assistant',t,tag);const pr=atlIaParse(t);say('assistant',t,tag);if(pr.edits.length)handleEdits(pr.edits)}
+  catch(e){w.remove();if(!regen){const n=msgsOf().length;if(n&&msgsOf()[n-1].r==='user'){CHATS.cut(chatId,n-1);if(!CHATS.get(chatId)){chatId='';CHATS.acur('')}}if(ub)ub.remove()}note('⚠ '+(!ctx.nat&&typeof AI!=='undefined'&&AI&&typeof AI.err==='function'&&e&&e.message!=='NET'&&!e.svc?AI.err(e):atlIaErr(e)))}finally{ctl=null;bGo.disabled=false;bStop.hidden=true;marks()}};
  form.onsubmit=e=>{e.preventDefault();const q=ta.value;ta.value='';send(q)};ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}};bStop.onclick=()=>{if(ctl)ctl.abort()};
  [['Explique ce fichier','Explique-moi simplement ce fichier, étape par étape, comme à un débutant.'],['Corrige les erreurs','Cherche les erreurs dans ce fichier et explique comment les corriger.'],['Améliore','Que pourrais-je améliorer dans ce fichier (lisibilité, bonnes pratiques) ? Reste simple.']].forEach(([t,q])=>{const b=atlEl('button','chip',t);b.type='button';b.onclick=()=>{if(sc.value==='none')sc.value='file';send(q)};qa.append(b)});
  function drawSet(){set.textContent='';c=atlIaLoad();const row=(lab,el)=>{const l=atlEl('label',null,lab+' ');l.append(el);set.append(l);return el};
@@ -2384,16 +2457,17 @@ function atlIaPanel(ctx){const root=atlEl('aside','atlai');root.hidden=true;root
   const ki=atlEl('input');ki.type='password';ki.autocomplete='off';ki.spellcheck=false;ki.setAttribute('aria-label','Clé API');row('Clé API',ki);
   const mi=atlEl('input');mi.spellcheck=false;mi.setAttribute('aria-label','Modèle');row('Modèle',mi);
   const sm=atlEl('select');sm.setAttribute('aria-label','Mode tuteur');Object.keys(ATL_IA_MODES).forEach(m=>{const o=atlEl('option',null,ATL_IA_MODES[m]);o.value=m;sm.append(o)});sm.value=c.mode;row('Mode',sm);
+  const tx=atlEl('textarea');tx.rows=2;tx.maxLength=1500;tx.value=c.extra||'';tx.placeholder='Ex. : réponds toujours avec un petit exemple.';tx.setAttribute('aria-label','Consignes supplémentaires');row('Consignes supplémentaires (aussi pour le robot du site)',tx);
   const se=atlEl('select');se.setAttribute('aria-label','Modifier le code');Object.keys(ATL_IA_EDIT).forEach(m=>{const o=atlEl('option',null,ATL_IA_EDIT[m]);o.value=m;se.append(o)});se.value=c.edit;row('Modifier le code',se);const sn=atlEl('p','none','');set.append(sn);
   const strictNote=()=>{const st=sm.value==='strict';se.disabled=st;sn.textContent=st?'Mode tuteur strict : l\'IA explique et guide, elle ne modifie pas ton code. Passe en « souple » ou « libre » pour l\'autoriser.':''};sm.addEventListener('change',strictNote);strictNote();
   const fill=()=>{ki.value=c.keys[sp.value]||'';mi.value=c.models[sp.value]||'';mi.placeholder=ATL_IA_P[sp.value].model+' (par défaut)'};fill();sp.onchange=()=>{c.keys[c.p]=ki.value.trim();c.models[c.p]=mi.value.trim();c.p=sp.value;fill()};
   const rw=atlEl('div','atlaiq'),sv=atlEl('button','chip on','Enregistrer'),lk=atlEl('a','chip','Obtenir une clé ↗');sv.type='button';lk.target='_blank';lk.rel='noopener noreferrer';const lkr=()=>{lk.href=ATL_IA_P[sp.value].url};lkr();sp.addEventListener('change',lkr);
-  sv.onclick=()=>{c.p=sp.value;c.keys[c.p]=ki.value.trim();c.models[c.p]=mi.value.trim();c.mode=sm.value;c.edit=se.value;atlIaSave(c);set.hidden=true;bSet.setAttribute('aria-expanded','false');ctx.msg('Réglages de l\'assistant enregistrés')};rw.append(sv,lk);
+  sv.onclick=()=>{c.p=sp.value;c.keys[c.p]=ki.value.trim();c.models[c.p]=mi.value.trim();c.mode=sm.value;c.edit=se.value;c.extra=tx.value.trim();atlIaSave(c);set.hidden=true;bSet.setAttribute('aria-expanded','false');ctx.msg('Réglages de l\'assistant enregistrés')};rw.append(sv,lk);
   let site=null;try{site=localStorage.getItem('ai-cfg')}catch(e){}
   const canSite=ctx.nat&&ctx.nat.importSite||(site&&atlIaImport(site,{keys:{},models:{}})>0);
   if(canSite){const bi=atlEl('button','chip','↻ Reprendre les clés du site');bi.type='button';bi.onclick=()=>{Promise.resolve(ctx.nat&&ctx.nat.importSite?ctx.nat.importSite():site).then(raw=>{const n=raw?atlIaImport(raw,c):0;if(n){atlIaSave(c);drawSet();ctx.msg(n+' clé'+(n>1?'s':'')+' reprise'+(n>1?'s':'')+' du site')}else ctx.msg('Aucune clé trouvée dans le site.')},()=>ctx.msg('Impossible de lire les clés du site.'))};rw.append(bi)}
   set.append(rw);set.append(atlEl('p','none','Ta clé reste dans ce navigateur (jamais envoyée ailleurs qu\'au service choisi). Un service d\'IA peut être payant : vérifie les conditions de ton compte.'))}
- const open=()=>{root.hidden=false;c=atlIaLoad();if(!(c.keys[c.p]||'').trim()){set.hidden=false;bSet.setAttribute('aria-expanded','true');drawSet()}if(!log.childNodes.length)note('Bonjour ! Pose une question, ou choisis une action ci-dessous. Le fichier ouvert est joint par défaut.');ta.focus()};
+ const open=()=>{root.hidden=false;c=atlIaLoad();if(!(c.keys[c.p]||'').trim()){set.hidden=false;bSet.setAttribute('aria-expanded','true');drawSet()}if(!log.childNodes.length)drawLog();ta.focus()};
  const close=()=>{if(ctx.onClose)ctx.onClose();else root.hidden=true};bX.onclick=close;bSet.onclick=()=>{set.hidden=!set.hidden;bSet.setAttribute('aria-expanded',String(!set.hidden));if(!set.hidden)drawSet()};
  root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
  return {el:root,open,close,paintFl,refreshUndo,ask:q=>{open();if(sc.value==='none')sc.value='file';return send(q)}}}
@@ -2762,7 +2836,7 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  [bNp,bRp,bDp,bZ].forEach(b=>b.type='button');const bPm=atlEl('button','chip atlpm','☰ Projet');bPm.type='button';bPm.setAttribute('aria-haspopup','dialog');bPm.title='Nouveau projet, renommer, supprimer, zip, dossier…';const bSv=atlEl('button','chip atlsv','💾');bSv.type='button';top.append(bX,sel,bSv);let bDir=null;if(NAT){bDir=atlEl('button','chip','📂 Dossier');bDir.type='button';bDir.title='Ouvrir un dossier de ton ordinateur : les fichiers sont lus et enregistrés pour de vrai'}top.append(st);
  // explorateur
  const fx=atlEl('div','atlfx');fx.setAttribute('role','region');fx.setAttribute('aria-label','Fichiers du projet');
- const fh=atlEl('div','atlfh');fh.append(atlEl('b',null,'FICHIERS'));const bNf=atlEl('button','chip','＋ Fichier'),bUp=atlEl('button','chip','⬆ Importer'),bNw=atlEl('button','chip on atlnew','＋ Nouveau');[bNf,bUp,bNw].forEach(b=>b.type='button');bNw.setAttribute('aria-haspopup','dialog');fh.append(bNw);const fi=atlEl('input');fi.type='file';fi.multiple=true;fi.hidden=true;fi.accept='.zip,.html,.htm,.css,.js,.json,.txt,.md,.svg,.xml,.png,.jpg,.jpeg,.gif,.webp,.ico,text/*,image/*';fx.append(fh,fi);const tree=atlEl('div','atltree');fx.append(tree);
+ const fh=atlEl('div','atlfh');fh.append(atlEl('b',null,'FICHIERS'));const bNf=atlEl('button','chip','＋ Fichier'),bUp=atlEl('button','chip','⬆ Importer'),bNw=atlEl('button','chip on atlnew','＋ Nouveau');[bNf,bUp,bNw].forEach(b=>b.type='button');bNw.setAttribute('aria-haspopup','dialog');bUp.setAttribute('aria-haspopup','dialog');bUp.title='Importer des fichiers ou un dossier (ou glisse-les dans l\'Atelier)';fh.append(bUp,bNw);const fi=atlEl('input');fi.type='file';fi.multiple=true;fi.hidden=true;fi.accept='.zip,.html,.htm,.css,.js,.json,.txt,.md,.svg,.xml,.png,.jpg,.jpeg,.gif,.webp,.ico,text/*,image/*';fx.append(fh,fi);const tree=atlEl('div','atltree');fx.append(tree);
  // éditeur
  const ed=atlEl('div','atled');const tabs=atlEl('div','atltabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Fichiers ouverts');const host=atlEl('div','atlhost');const hint=atlEl('p','atlhint');
  const sym=atlEl('div','atlsym');sym.setAttribute('role','toolbar');sym.setAttribute('aria-label','Symboles rapides');
@@ -2812,7 +2886,7 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  const render=()=>{const p=P();let f=p.prev;const hs=htmls();if(!hs.includes(f))f=p.prev=hs.includes('index.html')?'index.html':(hs[0]||'');ps.textContent='';hs.forEach(h=>{const o=atlEl('option',null,h);o.value=h;ps.append(o)});ps.value=f;fr.srcdoc=atlBuild(p.files,f);fit()};
  const sendWeb=open=>{const p=P();return NAT.preview(p.dir||null,p.dir?null:p.files,p.prev||'index.html',!!open)};const later=()=>{clearTimeout(tp);tp=setTimeout(()=>{render();if(webOpen&&NAT&&NAT.preview&&!P().dir)sendWeb(false).catch(()=>{})},450)};
  const drawSel=()=>{sel.textContent='';Object.keys(S.projects).forEach(id=>{const o=atlEl('option',null,(S.projects[id].dir?'📂 ':'')+S.projects[id].name);o.value=id;sel.append(o)});sel.value=S.cur};
- const validName=n=>{n=String(n||'').trim().replace(/\\/g,'/').replace(/^\/+/,'');if(!n||n.length>80||/(^|\/)\.\.?(\/|$)|[<>:"|?*\u0000-\u001f]|\/$/.test(n))return '';return n};
+ const validName=n=>{n=String(n||'').trim().replace(/\\/g,'/').replace(/^\/+/,'');if(!n||n.length>160||/(^|\/)\.\.?(\/|$)|[<>:"|?*\u0000-\u001f]|\/$/.test(n))return '';return n};
  // arbre des fichiers
  const openFile=f=>{const p=P();if(!p.open.includes(f))p.open.push(f);p.active=f;save();drawTabs();drawTree();mount();if(root.dataset.v==='files'){root.dataset.v='code';sync()}};
  const closeFile=f=>{delete states[S.cur+'|'+f];const p=P();p.open=p.open.filter(x=>x!==f);if(p.active===f)p.active=p.open[p.open.length-1]||'';save();drawTabs();drawTree();mount()};
@@ -2820,8 +2894,8 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  const drawTree=()=>{tree.textContent='';const p=P(),names=Object.keys(p.files).sort((a,b)=>a.localeCompare(b,'fr'));
   const walk=(prefix,depth)=>{const kids=new Map();names.filter(n=>n.startsWith(prefix)).forEach(n=>{const rest=n.slice(prefix.length),i=rest.indexOf('/');if(rest===ATL_KEEP)return;const k=i<0?rest:rest.slice(0,i+1);if(!kids.has(k))kids.set(k,i<0)});
    [...kids.keys()].sort((a,b)=>(kids.get(a)===kids.get(b))?a.localeCompare(b,'fr'):(kids.get(a)?1:-1)).forEach(k=>{const isF=kids.get(k),full=prefix+k;const row=atlEl('div','atlrow');row.style.paddingLeft=(8+depth*14)+'px';
-    if(isF){const b=atlEl('button','atlfile',(atlIsBin(k)?'🖼️ ':/\.css$/i.test(k)?'🎨 ':/\.js$/i.test(k)?'⚙️ ':/\.html?$/i.test(k)?'📄 ':'📃 ')+k);b.type='button';if(P().active===full)b.setAttribute('aria-current','true');b.onclick=()=>openFile(full);const mn=atlEl('button','atlmini','⋯');mn.type='button';mn.title='Actions';mn.setAttribute('aria-label','Actions pour '+full);mn.onclick=()=>rowMenu(full,false);row.append(b,mn);tree.append(row)}
-    else{const b=atlEl('button','atlfile atldir',(fold[full]?'▸ 📁 ':'▾ 📁 ')+k.replace(/\/$/,''));b.type='button';b.setAttribute('aria-expanded',String(!fold[full]));b.onclick=()=>{fold[full]=!fold[full];drawTree()};const mn=atlEl('button','atlmini','⋯');mn.type='button';mn.title='Actions';mn.setAttribute('aria-label','Actions pour le dossier '+full);mn.onclick=()=>rowMenu(full,true);row.append(b,mn);tree.append(row);if(!fold[full])walk(full,depth+1)}})};
+    if(isF){const b=atlEl('button','atlfile',(atlIsBin(k)?'🖼️ ':/\.css$/i.test(k)?'🎨 ':/\.js$/i.test(k)?'⚙️ ':/\.html?$/i.test(k)?'📄 ':'📃 ')+k);b.type='button';if(P().active===full)b.setAttribute('aria-current','true');b.onclick=()=>openFile(full);const mn=atlEl('button','atlmini','⋯');mn.type='button';mn.title='Actions';mn.setAttribute('aria-label','Actions pour '+full);mn.onclick=()=>rowMenu(full,false);row.dataset.dir=prefix;row.append(b,mn);tree.append(row)}
+    else{const b=atlEl('button','atlfile atldir',(fold[full]?'▸ 📁 ':'▾ 📁 ')+k.replace(/\/$/,''));b.type='button';b.setAttribute('aria-expanded',String(!fold[full]));b.onclick=()=>{fold[full]=!fold[full];drawTree()};const mn=atlEl('button','atlmini','⋯');mn.type='button';mn.title='Actions';mn.setAttribute('aria-label','Actions pour le dossier '+full);mn.onclick=()=>rowMenu(full,true);row.dataset.dir=full;row.append(b,mn);tree.append(row);if(!fold[full])walk(full,depth+1)}})};
   walk('',0);if(!names.length)tree.append(atlEl('p','atlempty','Aucun fichier. Clique sur « ＋ Nouveau ».'))};
  const drawTabs=()=>{tabs.textContent='';const p=P();p.open.forEach(f=>{const w=atlEl('span','atltab');if(f===p.active)w.setAttribute('aria-current','true');const b=atlEl('button',null,f.split('/').pop());b.type='button';b.title=f;b.onclick=()=>openFile(f);const x=atlEl('button','atlx','✕');x.type='button';x.setAttribute('aria-label','Fermer '+f);x.onclick=()=>closeFile(f);w.draggable=true;w.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/atl-tab',f);e.dataTransfer.effectAllowed='move'});
   w.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('text/atl-tab')){e.preventDefault();w.classList.add('dropz')}});w.addEventListener('dragleave',()=>w.classList.remove('dropz'));
@@ -2951,8 +3025,8 @@ const row=(lab,inp)=>{const l=atlEl('label',null,lab+' ');l.append(inp);g.append
  const movePath=(path,isDir)=>{const base=isDir?path.replace(/\/$/,'').split('/').pop()+'/':path.split('/').pop(),here=path.slice(0,path.length-base.length);menuModal('Déplacer « '+path+' » dans…',[['📁 (racine du projet)','',()=>mv('')]].concat(atlDirs(P().files).filter(d=>d!==here&&!(isDir&&d.startsWith(path))).map(d=>['📁 '+d,'',()=>mv(d)])));
   function mv(d){const pl=atlRemapPlan(P().files,path,isDir,d+base);if(pl.err){tell(pl.err);return}applyPlan(pl.pairs)}};
  const dlFile=f=>{const a=document.createElement('a'),v=P().files[f];a.href=atlIsBin(f)?v:URL.createObjectURL(new Blob([v],{type:'text/plain;charset=utf-8'}));a.download=f.split('/').pop();document.body.append(a);a.click();a.remove();setTimeout(()=>{if(!atlIsBin(f))URL.revokeObjectURL(a.href)},5000)};
- const rowMenu=(path,isDir)=>{const it=[];if(isDir)it.push(['📄 Nouveau fichier ici','',()=>newFile(path)],['📁 Nouveau sous-dossier','',()=>newDir(path)]);it.push(['✎ Renommer','',()=>renamePath(path,isDir)],['⧉ Dupliquer',isDir?'Copie du dossier et de son contenu':'Crée '+atlDupName(P().files,path,false),()=>dupPath(path,isDir)],['📂 Déplacer dans un dossier…','',()=>movePath(path,isDir)]);if(!isDir)it.push(['⬇ Télécharger ce fichier','',()=>dlFile(path)]);it.push([isDir?'🗑 Supprimer le dossier':'🗑 Supprimer','Définitif',()=>delPath(path,isDir)]);menuModal(path.replace(/\/$/,''),it)};
- bNw.onclick=()=>menuModal('Ajouter au projet',[['📄 Nouveau fichier','',()=>newFile('')],['📁 Nouveau dossier','Un dossier vide est gardé par un petit fichier caché',()=>newDir('')],['⬆ Importer des fichiers ou un .zip','Depuis ton appareil',()=>bUp.click()]]);
+ const rowMenu=(path,isDir)=>{const it=[];if(isDir)it.push(['📄 Nouveau fichier ici','',()=>newFile(path)],['📁 Nouveau sous-dossier','',()=>newDir(path)],['⬆ Importer ici','Des fichiers ou un dossier de ton appareil, dans ce dossier',()=>impOpen(path)]);it.push(['✎ Renommer','',()=>renamePath(path,isDir)],['⧉ Dupliquer',isDir?'Copie du dossier et de son contenu':'Crée '+atlDupName(P().files,path,false),()=>dupPath(path,isDir)],['📂 Déplacer dans un dossier…','',()=>movePath(path,isDir)]);if(!isDir)it.push(['⬇ Télécharger ce fichier','',()=>dlFile(path)]);it.push([isDir?'🗑 Supprimer le dossier':'🗑 Supprimer','Va dans la corbeille (7 jours)',()=>delPath(path,isDir)]);menuModal(path.replace(/\/$/,''),it)};
+ bNw.onclick=()=>menuModal('Ajouter au projet',[['📄 Nouveau fichier','',()=>newFile('')],['📁 Nouveau dossier','Un dossier vide est gardé par un petit fichier caché',()=>newDir('')],['⬆ Importer des fichiers, un dossier ou un .zip','Depuis ton appareil (ou glisse-les dans l\'Atelier)',()=>impOpen('')]]);
 
  // sélection d'un élément : aperçu + code en surbrillance + calques
  let markR=null;
@@ -3248,8 +3322,52 @@ const row=(lab,inp)=>{const l=atlEl('label',null,lab+' ');l.append(inp);g.append
  const addFiles=async fl=>{const p=P();let k=0;for(const f of [...fl]){if(ATL_IMG.test(f.name)){const n=validName(f.name);if(!n)continue;if(f.size>ATL_MAX_IMG){msg('« '+f.name+' » dépasse 1,5 Mo : réduis-la avant de l\'ajouter.');continue}p.files[n]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).replace(/^data:[^;,]*/,'data:'+atlMime(f.name)));r.readAsDataURL(f)});k++;continue}if(/\.zip$/i.test(f.name)){try{const z=await atlUnzip(await f.arrayBuffer());const ks=Object.keys(z);if(!ks.length){msg('Zip vide ou sans fichier texte.');continue}const id='p'+Date.now().toString(36);S.projects[id]={name:f.name.replace(/\.zip$/i,'').slice(0,40),files:z,open:[ks.includes('index.html')?'index.html':ks[0]],active:ks.includes('index.html')?'index.html':ks[0],prev:'index.html'};S.cur=id;save();drawSel();drawTabs();drawTree();mount();render();msg('Zip importé : '+ks.length+' fichier'+(ks.length>1?'s':'')+' ')}catch(e){msg('Zip non lu : '+e.message)}return}
 if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|docx?|xlsx?|mp[34]|woff2?)$/i.test(f.name)){msg('« '+f.name+' » ignoré : seuls les fichiers texte sont acceptés.');continue}const n=validName(f.name);if(!n)continue;let t='';try{t=await f.text()}catch(e){continue}if(/\u0000/.test(t.slice(0,2000)))continue;p.files[n]=t;k++}
   if(k){save();drawTree();render();msg(k+' fichier'+(k>1?'s':'')+' ajouté'+(k>1?'s':''))}};
- bUp.onclick=()=>fi.click();fi.onchange=()=>{addFiles(fi.files);fi.value=''};
- fx.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});fx.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files.length){e.preventDefault();addFiles(e.dataTransfer.files)}});
+ // ===== ⬆ Importer : des fichiers, un dossier entier (sous-dossiers gardés), glisser-déposer n'importe où, « Importer ici » =====
+ const IMP_SKIP=/(^|\/)(node_modules|\.git|\.DS_Store|Thumbs\.db|__MACOSX|desktop\.ini)(\/|$)/i,IMP_MAX=500,IMP_TXT=2000000;let impDest='';
+ const fdir=atlEl('input');fdir.type='file';fdir.multiple=true;fdir.hidden=true;fdir.setAttribute('webkitdirectory','');fdir.setAttribute('aria-label','Choisir un dossier à importer');fh.append(fdir);
+ const canDir=()=>'webkitdirectory' in fdir&&!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const impOpen=dest=>{impDest=dest||'';const where=impDest?' dans « '+impDest.replace(/\/$/,'')+' »':'';const it=[['📄 Des fichiers','HTML, CSS, JS, images… (ou un .zip = nouveau projet)'+where,()=>fi.click()]];
+  it.push(canDir()?['📁 Un dossier entier','Avec ses sous-dossiers'+where,()=>fdir.click()]:['📁 Un dossier entier','Pas possible sur iPhone / iPad : dans l\'app Fichiers, appui long sur le dossier → Compresser, puis importe le .zip',()=>fi.click()]);
+  menuModal('⬆ Importer'+where,it)};
+ // demande une seule fois quoi faire des fichiers qui existent déjà
+ const impAsk=names=>new Promise(ok=>{let done=false;modal('Ces fichiers existent déjà',(bd,shut)=>{bd.append(atlEl('p',null,names.length+' fichier'+(names.length>1?'s existent':' existe')+' déjà : '+names.slice(0,6).join(', ')+(names.length>6?'…':'')));
+   const r=atlEl('div','atlrow');[['replace','Remplacer'],['both','Garder les deux'],['skip','Ne pas importer ceux-là']].forEach(([v,t])=>{const b=atlEl('button','chip'+(v==='both'?' on':''),t);b.type='button';b.onclick=()=>{done=true;ok(v);shut()};r.append(b)});bd.append(r)},()=>{if(!done)ok(null)})});
+ const impReport=(k,skipped,dest)=>{msg((k?'⬆ '+k+' fichier'+(k>1?'s':'')+' ajouté'+(k>1?'s':''):'Rien n\'a été ajouté')+(dest?' dans '+dest.replace(/\/$/,''):'')+(skipped.length?' · '+skipped.length+' ignoré'+(skipped.length>1?'s':''):'')+'.');
+  if(skipped.length)modal('Fichiers non importés',bd=>{bd.append(atlEl('p',null,skipped.length+' fichier'+(skipped.length>1?'s n\'ont':' n\'a')+' pas été importé'+(skipped.length>1?'s':'')+' :'));const ul=atlEl('ul','atlimpl');skipped.slice(0,60).forEach(([n,w])=>ul.append(atlEl('li',null,n+' — '+w)));bd.append(ul);if(skipped.length>60)bd.append(atlEl('p','none','… et '+(skipped.length-60)+' autres.'))})};
+ // items = [{path:'dossier/a.css', file:File}] ; dest = dossier du projet où les mettre
+ const importItems=async(items,dest)=>{const p=P();dest=dest?dest.replace(/\/?$/,'/'):'';const skipped=[],add=[];
+  if(!items.length)return;
+  if(items.length===1&&/\.zip$/i.test(items[0].file.name)&&!dest){await addFiles([items[0].file]);return}
+  for(const it of items){const rel=String(it.path||it.file.name).replace(/\\/g,'/').replace(/^\/+/,'');if(IMP_SKIP.test(rel))continue;const f=it.file;
+   if(add.length>=IMP_MAX){skipped.push([rel,'plus de '+IMP_MAX+' fichiers d\'un coup']);continue}
+   const n=validName(dest+rel);if(!n){skipped.push([rel,'nom refusé (trop long ou caractères interdits)']);continue}
+   if(ATL_IMG.test(f.name)){if(f.size>ATL_MAX_IMG){skipped.push([rel,'image de plus de 1,5 Mo : réduis-la']);continue}add.push({n,f,img:true});continue}
+   if(/\.zip$/i.test(f.name)){skipped.push([rel,'un .zip s\'importe seul (il devient un projet)']);continue}
+   if(/^(video|audio)\//.test(f.type)||/\.(pdf|docx?|xlsx?|pptx?|odt|mp[34]|mov|avi|mkv|wav|woff2?|ttf|otf|eot|exe|dll|heic|psd|ai|sketch|fig|rar|7z)$/i.test(f.name)){skipped.push([rel,'format non pris en charge']);continue}
+   if(f.size>IMP_TXT){skipped.push([rel,'fichier texte trop gros (plus de 2 Mo)']);continue}
+   add.push({n,f})}
+  if(!add.length){impReport(0,skipped,dest);return}
+  const clash=add.filter(x=>p.files[x.n]!=null).map(x=>x.n);let pol='replace';if(clash.length){pol=await impAsk(clash);if(!pol){msg('Import annulé.');return}}
+  try{await snap(true,'avant un import')}catch(e){}
+  let k=0;for(const x of add){let n=x.n;if(p.files[n]!=null){if(pol==='skip'){skipped.push([n,'existe déjà']);continue}if(pol==='both')n=atlDupName(p.files,n,false)}
+   if(x.img)p.files[n]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).replace(/^data:[^;,]*/,'data:'+atlMime(x.f.name)));r.onerror=()=>ok(null);r.readAsDataURL(x.f)});
+   else{let t=null;try{t=await x.f.text()}catch(e){}if(t==null){skipped.push([n,'illisible']);continue}if(/\u0000/.test(t.slice(0,2000))){skipped.push([n,'ce n\'est pas un fichier texte']);continue}p.files[n]=t}
+   if(p.files[n]==null){delete p.files[n];skipped.push([n,'illisible']);continue}k++}
+  if(k){if(dest)fold[dest]=false;save();drawTree();render()}impReport(k,skipped,dest)};
+ bUp.onclick=()=>impOpen('');fi.onchange=()=>{const fl=[...fi.files].map(f=>({path:f.name,file:f}));fi.value='';importItems(fl,impDest)};fdir.onchange=()=>{const fl=[...fdir.files].map(f=>({path:f.webkitRelativePath||f.name,file:f}));fdir.value='';importItems(fl,impDest)};
+ // glisser-déposer : partout dans l'Atelier ; sur un dossier de la liste → dans ce dossier ; les dossiers gardent leurs sous-dossiers
+ const readEntry=(en,base,out)=>new Promise(res=>{if(en.isFile){en.file(f=>{out.push({path:base+en.name,file:f});res()},()=>res())}else if(en.isDirectory){if(IMP_SKIP.test(base+en.name+'/')){res();return}const rd=en.createReader(),all=[];const step=()=>rd.readEntries(es=>{if(!es.length){(async()=>{for(const e of all)await readEntry(e,base+en.name+'/',out);res()})()}else{all.push(...es);step()}},()=>res());step()}else res()});
+ const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
+ const dz=atlEl('div','atldrop');dz.setAttribute('aria-hidden','true');dz.append(atlEl('b',null,'📥 Dépose tes fichiers ou dossiers'),atlEl('span',null,'sur un dossier de la liste pour les mettre dedans'));let dzN=0,dzRow=null;
+ const dzOff=()=>{dzN=0;dz.classList.remove('on');if(dzRow){dzRow.classList.remove('atldropt');dzRow=null}};
+ root.addEventListener('dragenter',e=>{if(!hasFiles(e))return;dzN++;dz.classList.add('on')});
+ root.addEventListener('dragleave',e=>{if(!hasFiles(e))return;dzN=Math.max(0,dzN-1);if(!dzN)dzOff()});
+ root.addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();const r=e.target&&e.target.closest?e.target.closest('.atltree .atlrow'):null;if(r!==dzRow){if(dzRow)dzRow.classList.remove('atldropt');dzRow=r;if(r)r.classList.add('atldropt')}});
+ root.addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();const r=e.target&&e.target.closest?e.target.closest('.atltree .atlrow'):null,dest=r&&r.dataset.dir||'';
+  const dt=e.dataTransfer,ens=[...(dt.items||[])].map(i=>i.webkitGetAsEntry?i.webkitGetAsEntry():null).filter(Boolean),files=[...dt.files];dzOff();
+  (async()=>{const out=[];if(ens.length){for(const en of ens)await readEntry(en,'',out)}else files.forEach(f=>out.push({path:f.name,file:f}));importItems(out,dest)})()});
+ root.append(dz);
+
  bZ.onclick=()=>{P().zipAt=Date.now();save();const a=document.createElement('a');a.href=URL.createObjectURL(atlZip(P().files));a.download=(P().name.replace(/[^\w.-]+/g,'-')||'projet')+'.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
  ps.onchange=()=>{P().prev=ps.value;save();render();if(!lay.hidden){sel0=-1;lundo=[];drawLay()}};bR.onclick=render;bS.onclick=()=>{pick=!pick;bS.setAttribute('aria-pressed',String(pick));bS.classList.toggle('on',pick);tellSel();msg(pick?'Édition : clique un élément de l\'aperçu':'');if(pick&&lay.hidden&&layFile())bL.click();if(!pick&&!lay.hidden)bL.click()};
  bO.onclick=()=>{const u=URL.createObjectURL(new Blob([atlBuild(P().files,P().prev)],{type:'text/html'}));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)};
@@ -3444,6 +3562,7 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|doc
   {id:'site',ic:'📖',t:'Site',tip:'Le site d\'apprentissage : dictionnaire, références, exemples (afficher / masquer)',fn:()=>pToggle('site'),set:(b,tel)=>{if(!tel)RB.site=b}},
   {id:'term',ic:'⌨',t:'Terminal',tip:'Terminal et console JavaScript (afficher / masquer)',tipT:'Terminal (sous le code)',fn:()=>pToggle('term'),set:(b,tel)=>{if(tel)PN.term.vb=b;else RB.term=b}},
   {id:'git',ic:'🌿',t:'Git',tip:'Versions de ton projet (Git)',fn:()=>exeGit&&exeGit.click(),only:()=>!!exeGit},
+  {id:'importer',ic:'⬆',t:'Importer',tip:'Importer des fichiers ou un dossier (ou glisse-les dans l\'Atelier)',fn:()=>impOpen('')},
   {id:'biblio',n:'Bibliothèques',ic:'📚',t:'Biblio.',tip:'Ajouter une bibliothèque (Bootstrap, icônes, graphiques…)',fn:()=>libOpen()},
   {id:'verif',n:'Vérifier ma page',ic:'✅',t:'Vérifier',tip:'Vérifier ma page (images, titres, contraste…)',fn:()=>checkOpen()},
   {id:'histo',n:'Versions précédentes',ic:'🕘',t:'Versions',tip:'Versions précédentes du projet',fn:()=>histOpen()},
