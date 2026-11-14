@@ -285,6 +285,13 @@ html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:16px/1.45 system-ui,-ap
 .atlaitag{display:block;margin-top:4px;color:var(--mute,#6e6e73);font-size:.78rem}
 .atlaiat{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px}.atlaiat:empty{display:none}.atlaiat .chip{font-size:.82rem}
 
+.atlghq{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:var(--bg);color:var(--ink);margin:4px 0 8px}
+.atlghl{display:flex;flex-direction:column;max-height:55vh;overflow-y:auto}
+.atlghr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.atlghi{flex:1;min-width:140px;display:flex;flex-direction:column}.atlghi small{color:var(--mute);font-size:.8rem}
+.atlghst{color:var(--mute);font-size:.82rem}
+.atlghok{font-weight:600}
+
 </style>
 </head>
 <body>
@@ -1525,22 +1532,53 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|doc
   p.zipAt=Date.now();save();tell(n+' fichier(s) copié(s) dans le dossier « '+dir.name+' ».'+(ko?' '+ko+' fichier(s) n\'ont pas pu être écrits.':'')+' Refais-le quand tu veux mettre la copie à jour.')};
  // ---- sauvegarde GitHub (invisible tant que la connexion GitHub n'est pas activée : voir github.js)
  let ghBusy=false;
- const ghSync=async(mode,silent)=>{if(ghBusy||!atlGh.token())return;ghBusy=true;const p=P(),dir='projets/'+atlGh.slug(p.name)+'/';const say=t=>{if(!silent)msg(t)};
+ // message de validation (seulement quand c'est toi qui as cliqué ; l'envoi automatique reste discret)
+ const ghDone=(ok,t)=>{msg('');modal(ok?'✓ GitHub':'GitHub',(bd,shut)=>{const p=atlEl('p',ok?'atlghok':null,t);bd.append(p);const b=atlEl('button','chip on atlok','OK');b.type='button';b.onclick=()=>shut();bd.append(b);setTimeout(()=>{try{b.focus()}catch(e){}},30)})};
+ const ghNb=fl=>Object.keys(fl).filter(f=>!f.endsWith(ATL_KEEP)).length;
+ const ghPull=async(c,items,dir,p,name)=>{const fl=await atlGh.read(c,items,dir);if(p){await snap(true,'avant une récupération GitHub');p.files=fl;p.open=p.open.filter(f=>fl[f]!=null)}
+  else{const id='p'+Date.now().toString(36);p=S.projects[id]={name:name,made:Date.now(),files:fl,open:[]};S.cur=id}
+  const first=fl['index.html']!=null?'index.html':Object.keys(fl).filter(f=>!f.endsWith(ATL_KEEP))[0]||'';if(!p.open.length&&first)p.open=[first];if(!fl[p.active])p.active=p.open[0]||first;p.prev=p.active;
+  p.ghSha=atlGh.dirSha(items,dir);p.ghDir=dir;p.ghAt=Date.now();p.editAt=p.ghAt;save();drawSel();drawTabs();drawTree();mount();render();return p};
+ const ghSync=async(mode,silent)=>{if(ghBusy||!atlGh.token())return;ghBusy=true;const p=P(),dir=p.ghDir||'projets/'+atlGh.slug(p.name)+'/';const say=t=>{if(!silent)msg(t)};
   try{say('☁ GitHub : connexion…');const c=await atlGh.ensure(),h=await atlGh.head(c);let items=await atlGh.list(c,h.tree);const remote=atlGh.dirSha(items,dir),changed=(p.editAt||0)>(p.ghAt||0);
-   let act=mode==='pull'?(remote?'pull':'none'):mode==='push'?'push':atlGh.plan(p.ghSha||'',remote,changed);
+   let act=mode==='push'?'push':atlGh.plan(p.ghSha||'',remote,changed);
    if(mode!=='pull'&&act==='push'&&p.ghSha&&remote&&remote!==p.ghSha)act='conflict';
    if(act==='conflict'){if(silent){say('');ghBusy=false;return}
     const ch=await new Promise(res=>{let v='';modal('Deux versions différentes',(bd,shut)=>{bd.append(atlEl('p',null,'Le projet « '+p.name+' » a changé ici ET sur GitHub (par exemple sur ton autre appareil). Laquelle garder ?'));const r=atlEl('div','atlrow');[['mine','💻 Garder celle d\'ici (remplace GitHub)'],['theirs','☁ Prendre celle de GitHub (remplace ici)'],['','Annuler']].forEach(([k,t])=>{const b=atlEl('button','chip'+(k==='mine'?' on':''),t);b.type='button';b.onclick=()=>{v=k;shut()};r.append(b)});bd.append(r)},()=>res(v))});
     if(!ch){say('');ghBusy=false;return}act=ch==='mine'?'push':'pull'}
    if(act==='push'){const loc={},cur=new Set();Object.keys(p.files).forEach(f=>{loc[dir+f]=p.files[f];cur.add(dir+f)});const old=items.filter(x=>x.type==='blob'&&x.path.startsWith(dir)&&!cur.has(x.path)).map(x=>x.path);
-    loc['progression.json']=JSON.stringify({quand:new Date().toISOString(),site:atlGh.progress()},null,1);
-    items=await atlGh.commit(c,loc,old,'Atelier : '+p.name+' ('+new Date().toLocaleString('fr-FR')+')');p.ghSha=atlGh.dirSha(items,dir);p.ghAt=Date.now();save();say('☁ Envoyé sur GitHub ('+c.owner+'/'+c.repo+')')}
-   else if(act==='pull'){const fl=await atlGh.read(c,items,dir);p.files=fl;p.open=p.open.filter(f=>fl[f]!=null);if(!fl[p.active])p.active=p.open[0]||Object.keys(fl)[0]||'';p.ghSha=remote;p.ghAt=Date.now();p.editAt=p.ghAt;save();drawTabs();drawTree();mount();render();say('☁ Récupéré depuis GitHub')}
-   else if(act==='same')say('☁ Déjà à jour sur GitHub');else say('Ce projet n\'est pas encore sur GitHub.')}
-  catch(e){say('⚠ GitHub : '+e.message)}ghBusy=false};
- const ghPanel=()=>modal('Sauvegarde sur GitHub',(bd,shut)=>{if(!atlGh.token()){bd.append(atlEl('p',null,'Tes projets et ta progression sont copiés dans un dépôt PRIVÉ de ton compte GitHub (« '+atlGh.repo()+' »). Tu les retrouves sur tous tes appareils.'));const b=atlEl('button','chip on','Se connecter avec GitHub');b.type='button';b.onclick=()=>{location.href=atlGh.loginUrl()+(atlGh.loginUrl().includes('?')?'&':'?')+'retour='+encodeURIComponent(location.href.split('#')[0])};bd.append(b);return}
+    let idx={};const ix=items.find(x=>x.type==='blob'&&x.path==='projets.json');if(ix){try{idx=JSON.parse((await atlGh.read(c,[ix],''))['projets.json'])||{}}catch(e){idx={}}}
+    idx[dir.slice(8,-1)]={nom:p.name,quand:new Date().toISOString(),fichiers:ghNb(p.files)};loc['projets.json']=JSON.stringify(idx,null,1);
+    if(items.some(x=>x.path==='progression.json'))old.push('progression.json');
+    items=await atlGh.commit(c,loc,old,'Atelier : '+p.name+' ('+new Date().toLocaleString('fr-FR')+')');p.ghSha=atlGh.dirSha(items,dir);p.ghDir=dir;p.ghAt=Date.now();save();
+    if(silent)say('');else ghDone(true,'Projet « '+p.name+' » envoyé sur GitHub ('+ghNb(p.files)+' fichier(s)), dans ton dépôt privé '+c.owner+'/'+c.repo+'.')}
+   else if(act==='pull'){await ghPull(c,items,dir,p);if(!silent)ghDone(true,'Projet « '+p.name+' » récupéré depuis GitHub ('+ghNb(p.files)+' fichier(s)).')}
+   else if(act==='same'){if(silent)say('');else ghDone(true,'« '+p.name+' » est déjà à jour sur GitHub : rien à envoyer.')}
+   else say('')}
+  catch(e){if(silent)say('');else ghDone(false,'⚠ '+e.message)}ghBusy=false};
+ // ⬇ Récupérer mes projets : la liste de tout ce qui est sur GitHub
+ const ghList=async()=>{if(ghBusy||!atlGh.token())return;ghBusy=true;msg('☁ GitHub : connexion…');let c,items,idx={};
+  try{c=await atlGh.ensure();const h=await atlGh.head(c);items=await atlGh.list(c,h.tree);const ix=items.find(x=>x.type==='blob'&&x.path==='projets.json');if(ix){try{idx=JSON.parse((await atlGh.read(c,[ix],''))['projets.json'])||{}}catch(e){idx={}}}}
+  catch(e){ghBusy=false;ghDone(false,'⚠ '+e.message);return}ghBusy=false;msg('');
+  const dirs=items.filter(x=>x.type==='tree'&&/^projets\/[^/]+$/.test(x.path)).map(x=>{const sl=x.path.slice(8),m=idx[sl]||{};return {sl,sha:x.sha,nom:m.nom||sl,quand:m.quand||'',n:m.fichiers||items.filter(y=>y.type==='blob'&&y.path.startsWith(x.path+'/')&&!y.path.endsWith(ATL_KEEP)).length}}).sort((a,b)=>(b.quand||'').localeCompare(a.quand||''));
+  const local=sl=>{const ks=Object.keys(S.projects).filter(k=>!S.projects[k].dir),id=ks.find(k=>S.projects[k].ghDir==='projets/'+sl+'/')||ks.find(k=>!S.projects[k].ghDir&&atlGh.slug(S.projects[k].name)===sl);return id?S.projects[id]:null};
+  const when=q=>{if(!q)return '';const d=new Date(q);if(isNaN(d))return '';return 'envoyé le '+d.toLocaleDateString('fr-FR')+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+  modal('Récupérer mes projets',(bd,shut)=>{if(!dirs.length){bd.append(atlEl('p','none','Aucun projet sur GitHub pour l\'instant. Ouvre un projet puis « ☁ Envoyer ce projet ».'));return}
+   bd.append(atlEl('p','none','Tes projets envoyés sur GitHub (dépôt privé '+c.owner+'/'+c.repo+').'));
+   const q=atlEl('input');q.type='search';q.placeholder='🔎 Rechercher…';q.setAttribute('aria-label','Rechercher un projet');q.className='atlghq';bd.append(q);const ul=atlEl('div','atlghl');bd.append(ul);
+   const draw=()=>{ul.textContent='';const t=q.value.trim().toLowerCase();dirs.filter(d=>!t||d.nom.toLowerCase().includes(t)).forEach(d=>{const row=atlEl('div','atlghr'),lp=local(d.sl);
+     const info=atlEl('span','atlghi');info.append(atlEl('b',null,d.nom),atlEl('small',null,[d.n+' fichier(s)',when(d.quand)].filter(Boolean).join(' · ')));row.append(info);
+     const st=lp?(lp.ghSha===d.sha?((lp.editAt||0)>(lp.ghAt||0)?'mod':'same'):'diff'):'new';
+     if(st==='same'){row.append(atlEl('span','atlghst','✓ Déjà ici, à jour'))}
+     else{const b=atlEl('button','chip on',st==='new'?'⬇ Récupérer':'⬇ Remplacer ici');b.type='button';b.setAttribute('aria-label',(st==='new'?'Récupérer ':'Remplacer ici par la version GitHub de ')+d.nom);
+      if(st!=='new')row.append(atlEl('span','atlghst',st==='mod'?'Modifié ici depuis l\'envoi':'Version différente ici'));
+      b.onclick=async()=>{if(st!=='new'){const ok=await new Promise(res=>{let v=false;modal('Remplacer « '+lp.name+' » ?',(bd2,shut2)=>{bd2.append(atlEl('p',null,'Ta version d\'ici sera remplacée par celle de GitHub. Une copie est gardée dans 🕘 Versions précédentes.'));const r=atlEl('div','atlrow');const y=atlEl('button','chip on','⬇ Remplacer');y.type='button';y.onclick=()=>{v=true;shut2()};const n=atlEl('button','chip','Annuler');n.type='button';n.onclick=()=>shut2();r.append(y,n);bd2.append(r)},()=>res(v))});if(!ok)return}
+       shut();ghBusy=true;msg('☁ GitHub : récupération…');try{if(lp&&S.cur!==Object.keys(S.projects).find(k=>S.projects[k]===lp)){S.cur=Object.keys(S.projects).find(k=>S.projects[k]===lp)}
+        const p=await ghPull(c,items,'projets/'+d.sl+'/',lp,d.nom);ghDone(true,'Projet « '+p.name+' » récupéré depuis GitHub ('+ghNb(p.files)+' fichier(s)). Il est ouvert.')}catch(e){ghDone(false,'⚠ '+e.message)}ghBusy=false};row.append(b)}
+     ul.append(row)})};q.oninput=draw;draw()})};
+ const ghPanel=()=>modal('Sauvegarde sur GitHub',(bd,shut)=>{if(!atlGh.token()){bd.append(atlEl('p',null,'Tes projets de l\'Atelier sont copiés dans un dépôt PRIVÉ de ton compte GitHub (« '+atlGh.repo()+' »). Tu les retrouves sur tous tes appareils.'));const b=atlEl('button','chip on','Se connecter avec GitHub');b.type='button';b.onclick=()=>{location.href=atlGh.loginUrl()+(atlGh.loginUrl().includes('?')?'&':'?')+'retour='+encodeURIComponent(location.href.split('#')[0])};bd.append(b);return}
   bd.append(atlEl('p',null,'Dépôt privé « '+atlGh.repo()+' ». Envoi automatique toutes les 10 minutes s\'il y a eu des changements, et quand tu fermes l\'Atelier.'));const r=atlEl('div','atlrow');
-  [['☁ Envoyer ce projet',()=>ghSync('push')],['⬇ Récupérer depuis GitHub',()=>ghSync('pull')],['⬇ Récupérer ma progression du site',async()=>{try{msg('☁ GitHub : connexion…');const c=await atlGh.ensure(),h=await atlGh.head(c),it=await atlGh.list(c,h.tree);const f=await atlGh.read(c,it.filter(x=>x.path==='progression.json'),'');if(!f['progression.json']){msg('Pas encore de progression sur GitHub.');return}atlGh.restoreProgress((JSON.parse(f['progression.json'])||{}).site);msg('');tell('Progression récupérée. Recharge la page du site pour la voir.')}catch(e){msg('⚠ GitHub : '+e.message)}}],['Se déconnecter',()=>{atlGh.setToken('');msg('GitHub : déconnecté')}]].forEach(([t,fn])=>{const b=atlEl('button','chip',t);b.type='button';b.onclick=()=>{shut();fn()};r.append(b)});bd.append(r)});
+  [['☁ Envoyer ce projet',()=>ghSync('push')],['⬇ Récupérer mes projets',()=>ghList()],['Se déconnecter',()=>{atlGh.setToken('');ghDone(true,'Tu es déconnectée de GitHub. Tes projets restent dans ton dépôt.')}]].forEach(([t,fn])=>{const b=atlEl('button','chip',t);b.type='button';b.onclick=()=>{shut();fn()};r.append(b)});bd.append(r)});
  const ghTick=setInterval(()=>{if(!root.isConnected){clearInterval(ghTick);return}if(atlGh.on()&&atlGh.token()&&(P().editAt||0)>(P().ghAt||0))ghSync('auto',true)},600000);
  // ---- 🧪 Essais : projet à part qui reçoit le code des leçons (remplacer, ajouter ou garder dans un nouveau projet)
  const ESS='essais',essHash=fl=>{let h=5381;const t=JSON.stringify(fl);for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return h};
@@ -1712,8 +1750,6 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|doc
 // Le bouton ne s'affiche que sur https://outil-de-codage.juvana.cc (pas en fichier local, pas dans le .exe).
 // La connexion passe par le Worker Cloudflare (cloudflare/worker.js) : voir cloudflare/LISEZ-MOI.md.
 const ATL_GH_CFG={login:'/api/github/login',host:'outil-de-codage.juvana.cc',repo:'mes-projets-codage'};
-// Ce qui part sur GitHub pour la progression du site (jamais 'ai-cfg' : il contient les clés d'IA).
-const ATL_GH_KEYS=['cours','coursm','prog','quiz-last','quiz-best','quiz-rev','exo-done','chk-code','ed-v1'];
 const atlGh={
  on:()=>!!(window.ATL_GH_LOGIN||(ATL_GH_CFG.login&&location.protocol==='https:'&&location.hostname===ATL_GH_CFG.host)),
  loginUrl:()=>window.ATL_GH_LOGIN||ATL_GH_CFG.login,
@@ -1727,7 +1763,7 @@ const atlGh={
  slug:n=>String(n||'projet').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'projet',
  // dépôt privé de sauvegarde : créé tout seul la première fois
  async ensure(){const me=await atlGh.api('/user');const o=me.login,r=atlGh.repo();let rep=await atlGh.api('/repos/'+o+'/'+r,{ok404:true});
-  if(!rep)rep=await atlGh.api('/user/repos',{method:'POST',body:{name:r,private:true,auto_init:true,description:'Sauvegarde de mes projets et de ma progression (Outil de codage)'}});
+  if(!rep)rep=await atlGh.api('/user/repos',{method:'POST',body:{name:r,private:true,auto_init:true,description:'Sauvegarde de mes projets de l\'Atelier (Outil de codage)'}});
   return {owner:o,repo:r,branch:rep.default_branch||'main'}},
  async head(c){const ref=await atlGh.api('/repos/'+c.owner+'/'+c.repo+'/git/ref/heads/'+c.branch);const sha=ref.object.sha,cm=await atlGh.api('/repos/'+c.owner+'/'+c.repo+'/git/commits/'+sha);return {commit:sha,tree:cm.tree.sha}},
  async list(c,tree){const t=await atlGh.api('/repos/'+c.owner+'/'+c.repo+'/git/trees/'+tree+'?recursive=1');return t.tree||[]},
@@ -1744,9 +1780,7 @@ const atlGh={
  async read(c,items,dir){const out={},dec=new TextDecoder();for(const it of items.filter(x=>x.type==='blob'&&x.path.startsWith(dir))){const b=await atlGh.api('/repos/'+c.owner+'/'+c.repo+'/git/blobs/'+it.sha);const raw=Uint8Array.from(atob(String(b.content).replace(/\s/g,'')),ch=>ch.charCodeAt(0)),name=it.path.slice(dir.length);
   out[name]=ATL_IMG.test(name)?atlBytesToUrl(raw,name):dec.decode(raw)}return out},
  // Que faire ? last = empreinte connue au dernier échange ; remote = empreinte actuelle sur GitHub ; changed = modifié ici depuis.
- plan(last,remote,changed){if(!remote)return 'push';if(remote===last)return changed?'push':'same';if(!changed)return 'pull';return 'conflict'},
- progress(){const o={};ATL_GH_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)o[k]=v}catch(e){}});return o},
- restoreProgress(o){Object.keys(o||{}).forEach(k=>{if(ATL_GH_KEYS.includes(k)&&typeof o[k]==='string'){try{localStorage.setItem(k,o[k])}catch(e){}}})}
+ plan(last,remote,changed){if(!remote)return 'push';if(remote===last)return changed?'push':'same';if(!changed)return 'pull';return 'conflict'}
 };
 
 (function(){const m=atlEl('main','atl-accueil');m.append(atlEl('h1',null,'Atelier de code'),atlEl('p',null,'Tes fichiers, un éditeur, un aperçu en direct. Tout reste dans ce navigateur.'));const b=atlEl('button','chip on','🚀 Ouvrir l’Atelier');b.type='button';b.onclick=()=>openAtelier(b);m.append(b);document.body.append(m);if(!navigator.webdriver||/^#(partage|gh)=/.test(location.hash))openAtelier(b);if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&window.top===window)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})})();
