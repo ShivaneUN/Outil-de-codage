@@ -297,6 +297,18 @@ html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:16px/1.45 system-ui,-ap
 .atlghf input:not([type=radio]),.atlm label>input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:var(--bg);color:var(--ink)}
 .atlghd{max-height:35vh;overflow-y:auto;margin:4px 0 10px;padding-left:18px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
 
+.atledg{display:inline-flex}.atledg>.chip:first-child{border-top-right-radius:0;border-bottom-right-radius:0}.atledg>.atledm{border-top-left-radius:0;border-bottom-left-radius:0;border-left:0;padding-left:6px;padding-right:6px}
+.atlrbx{border-top:1px solid var(--line);max-height:min(26%,220px);overflow-y:auto;background:var(--card);flex:none}
+.atlpvm:has(.atlrbx:not([hidden])) .atlfw{min-height:160px}
+.atlpvm:has(.atlrbx:not([hidden])) .atllay:not([hidden]){max-height:34%}
+.atlrbh{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bg);position:sticky;top:0}.atlrbh b{flex:1;font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atlrbr{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:.8rem;padding:6px 8px;cursor:pointer}
+.atlrbr:hover,.atlrbr:focus-visible{background:var(--bg)}.atlrbr code{font:.78rem ui-monospace,Menlo,monospace;background:var(--bg);border-radius:6px;padding:1px 6px}
+.atlrbf{color:var(--mute);min-width:96px}.atlrbr small{color:var(--mute);flex-basis:100%}.atlrbr s{opacity:.7}
+.atlrbt{font-size:.7rem;border-radius:6px;padding:1px 6px}.atlrbt.win{background:color-mix(in srgb,#1d7a34 16%,transparent);color:#1d7a34}.atlrbt.inh{background:var(--bg);color:var(--mute)}.atlrbt.med{background:color-mix(in srgb,#0058c7 12%,transparent);color:#0058c7}
+.atlrbm{margin:0;padding:6px 8px;border-top:1px solid var(--line);font-size:.75rem;color:var(--mute)}
+.cm-cssyes{background:color-mix(in srgb,#ffd60a 26%,transparent)}.cm-csswin{background:color-mix(in srgb,#34c759 24%,transparent);outline:1px solid color-mix(in srgb,#34c759 60%,transparent);border-radius:2px}
+
 </style>
 </head>
 <body>
@@ -715,6 +727,43 @@ function atlResolve(base,href){let h=String(href||'').replace(/\\/g,'/').split('
 // Associe chaque balise ouvrante du code source à l'élément correspondant de la page (même ordre) : data-atl-pos = position dans le fichier.
 function atlMark(doc,src){const tags=[];const re=/<!--[\s\S]*?-->|<(script|style|textarea|title)\b[^>]*>[\s\S]*?<\/\1\s*>|<([a-zA-Z][\w:-]*)/gi;let m;while((m=re.exec(src))){const n=(m[1]||m[2]);if(n)tags.push([n.toLowerCase(),m.index])}
  const els=[...doc.querySelectorAll('*')];let i=0;tags.forEach(([n,pos])=>{let j=i;while(j<els.length&&els[j].tagName.toLowerCase()!==n&&j-i<4)j++;if(j<els.length&&els[j].tagName.toLowerCase()===n){els[j].setAttribute('data-atl-pos',String(pos));i=j+1}})}
+// Mode éditeur : quelles règles CSS touchent l'élément cliqué ? (calculé DANS l'aperçu, envoyé à l'Atelier)
+function atlRulesMain(){var INH=/^(color|font|font-[a-z-]+|line-height|letter-spacing|word-spacing|text-align|text-indent|text-transform|text-shadow|white-space|visibility|cursor|list-style|list-style-[a-z-]+|direction|quotes)$/;
+ var nrm=function(x){return String(x).toLowerCase().replace(/\s+/g,'').replace(/["']/g,'').replace(/::/g,':')};
+ var PSE=/::?(before|after|first-line|first-letter|placeholder|marker|selection|backdrop|file-selector-button)\b/i;
+ var spec=function(x){x=x.replace(/:where\((?:[^()]|\([^()]*\))*\)/gi,'').replace(/:(is|not|has)\(/gi,' (');var a=(x.match(/#[\w-]+/g)||[]).length,b=(x.match(/\.[\w-]+|\[[^\]]*\]|:[\w-]+/g)||[]).length,c=(x.replace(/#[\w-]+|\.[\w-]+|\[[^\]]*\]|:[\w-]+(\([^)]*\))?/g,' ').match(/(^|[\s>+~(])[a-z][\w-]*/gi)||[]).length;return a*10000+b*100+c};
+ var split=function(t){var o=[],d=0,c='';for(var i=0;i<t.length;i++){var ch=t[i];if(ch==='('||ch==='[')d++;else if(ch===')'||ch===']')d--;if(ch===','&&!d){o.push(c.trim());c=''}else c+=ch}if(c.trim())o.push(c.trim());return o};
+ var decl=function(st){var o=[];String(st.cssText||'').split(';').forEach(function(x){var k=x.indexOf(':');if(k>0){var n=x.slice(0,k).trim().toLowerCase();if(n&&o.indexOf(n)<0)o.push(n)}});return o};
+ var longs=function(st){var o=[];for(var i=0;i<st.length;i++)o.push(st[i]);return o};
+ function find(el){var L=[],libs=false,order=0,ink=0;
+  [].forEach.call(document.styleSheets,function(sh){var own=sh.ownerNode,src=null;if(own&&own.tagName==='STYLE'){var f=own.getAttribute('data-atl-css');src=f?{f:f}:{k:ink++}}var rules;try{rules=sh.cssRules}catch(e){libs=true;return}if(!src){libs=true;return}
+   var seen={};(function walk(rs,media,act){[].forEach.call(rs,function(r){if(r.selectorText!=null&&r.style){var nm=nrm(r.selectorText);seen[nm]=(seen[nm]||0)+1;L.push({r:r,src:src,occ:seen[nm]-1,media:media,act:act,o:order++})}
+     else if(r.cssRules){var m=media,a=act;if(r.media&&r.media.mediaText!=null){m=r.media.mediaText;try{a=act&&matchMedia(m).matches}catch(e){}}else if(r.conditionText!=null&&typeof CSS!=='undefined'&&CSS.supports){m=m||('@supports '+r.conditionText);try{a=act&&CSS.supports(r.conditionText)}catch(e){}}walk(r.cssRules,m,a)}})})(rules,'',true)});
+  var anc=[],x=el;while(x&&x.nodeType===1){anc.push(x);x=x.parentElement}
+  var out=[],win={};
+  L.forEach(function(e){var sels=split(e.r.selectorText),best=-1,depth=-1;for(var d=0;d<anc.length&&depth<0;d++){sels.forEach(function(q){if(PSE.test(q))return;var ok=false;try{ok=anc[d].matches(q)}catch(z){}if(ok){depth=d;best=Math.max(best,spec(q))}})}
+   if(depth<0)return;var lg=longs(e.r.style);if(depth>0){lg=lg.filter(function(n){return INH.test(n)});if(!lg.length)return}
+   var it={src:e.src,occ:e.occ,sel:e.r.selectorText,media:e.media,act:e.act,inh:depth,sp:best,o:e.o,decl:decl(e.r.style).filter(function(n){return depth===0||INH.test(n)||lg.some(function(l){return l.indexOf(n)===0})}),lg:lg,imp:{}};
+   lg.forEach(function(n){it.imp[n]=e.r.style.getPropertyPriority(n)==='important'});out.push(it)});
+  var inl=el.getAttribute('style')?longs(el.style):[];
+  var key=function(it,n){return [it.imp[n]?1:0,-it.inh,it.sp,it.o]};var gt=function(a,b){for(var i=0;i<a.length;i++){if(a[i]!==b[i])return a[i]>b[i]}return false};
+  out.forEach(function(it){if(!it.act)return;it.lg.forEach(function(n){var w=win[n];if(!w||gt(key(it,n),key(w,n)))win[n]=it})});
+  out.forEach(function(it){it.props=it.decl.map(function(n){var mine=it.lg.filter(function(l){return l===n||l.indexOf(n+'-')===0});if(!mine.length)mine=[n];var lost=!it.act||mine.every(function(l){return (win[l]&&win[l]!==it)||(inl.indexOf(l)>=0&&!it.imp[l])});return {n:n,over:lost}});it.win=false});
+  var top=null;out.forEach(function(it){if(it.act&&!it.inh&&(!top||gt([it.sp,it.o],[top.sp,top.o])))top=it});if(top)top.win=true;
+  out.sort(function(a,b){return (a.inh-b.inh)||(b.act-a.act)||(b.sp-a.sp)||(b.o-a.o)});
+  return {tag:el.tagName.toLowerCase(),id:el.id||'',cls:[].slice.call(el.classList),libs:libs,inl:!!inl.length,rules:out.slice(0,14).map(function(it){return {src:it.src,occ:it.occ,sel:it.sel,media:it.media,act:it.act,inh:it.inh,win:it.win,props:it.props}})}}
+ window.addEventListener('message',function(e){if(!e.data||typeof e.data.atlrules!=='number')return;var t=null,all=document.querySelectorAll('[data-atl-pos]');for(var i=0;i<all.length;i++)if(all[i].getAttribute('data-atl-pos')===String(e.data.atlrules)){t=all[i];break}
+  var r=null;try{r=t?find(t):null}catch(z){r=null}parent.postMessage({atlrulesr:{pos:e.data.atlrules,res:r}},'*')})}
+// Dans le texte d'un fichier CSS : chaque règle, avec sa position (pour la surligner dans le code)
+function atlCssMap(t,off){off=off||0;const out=[],n=t.length;let i=0;const nrm=x=>String(x).toLowerCase().replace(/\s+/g,'').replace(/["']/g,'').replace(/::/g,':');
+ const skipBlock=j=>{let d=0;for(;j<n;j++){const c=t[j];if(c==='/'&&t[j+1]==='*'){const e=t.indexOf('*/',j+2);j=e<0?n:e+1;continue}if(c==='"'||c==="'"){const q=c;j++;while(j<n&&t[j]!==q){if(t[j]==='\\')j++;j++}continue}if(c==='{')d++;else if(c==='}'){d--;if(!d)return j+1}}return n};
+ const scan=(a,b)=>{let j=a;while(j<b){while(j<b&&/\s/.test(t[j]))j++;if(j>=b)break;if(t[j]==='/'&&t[j+1]==='*'){const e=t.indexOf('*/',j+2);j=e<0?b:e+2;continue}if(t[j]==='}'){j++;continue}
+   const st=j;let k=j;while(k<b&&t[k]!=='{'&&t[k]!==';'&&t[k]!=='}'){if(t[k]==='/'&&t[k+1]==='*'){const e=t.indexOf('*/',k+2);k=e<0?b:e+2;continue}k++}
+   if(k>=b)break;if(t[k]===';'||t[k]==='}'){j=k+1;continue}const head=t.slice(st,k).replace(/\/\*[\s\S]*?\*\//g,'').trim(),end=skipBlock(k);
+   if(head.charAt(0)==='@'){if(/^@(media|supports|layer|container|document)\b/i.test(head))scan(k+1,end-1)}else out.push({sel:head,norm:nrm(head),a:off+st,b:off+end});j=end}};
+ scan(0,n);return out}
+// les <style> écrits dans une page HTML (dans l'ordre), avec leurs règles
+function atlStyleBlocks(h){const o=[],re=/<style\b[^>]*>([\s\S]*?)<\/style>/gi;let m;while((m=re.exec(h))){const a=m.index+m[0].indexOf('>')+1;o.push(atlCssMap(m[1],a))}return o}
 // Images que ton JS ou du HTML ajouté plus tard utilisent (img.src = 'img/a.png') : on les retrouve dans le projet.
 function atlImgRun(M,B){function fix(v){if(typeof v!=='string'||/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(v))return v;var r=atlFind(M,B,v);return r&&M[r]?M[r]:v}
  try{var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set:function(v){d.set.call(this,fix(v))},configurable:true});
@@ -732,7 +781,7 @@ function atlBuild(files,path){const src=files[path];if(src!=null&&/\.md$/i.test(
  doc.querySelectorAll('style').forEach(st=>{st.textContent=atlCssUrls(st.textContent,st.hasAttribute('data-atl-css')?st.getAttribute('data-atl-css'):path,files)});doc.querySelectorAll('[style]').forEach(e=>e.setAttribute('style',atlCssUrls(e.getAttribute('style'),path,files)));
  doc.querySelectorAll('a[href]').forEach(a=>{const r=atlFind(files,path,a.getAttribute('href'));if(r&&files[r]!=null&&/\.html?$/i.test(r)){a.setAttribute('data-atl',r);a.setAttribute('href','#')}});
  const shim='<script>(function(){var q=[],p=null;function flush(){if(!document.body||!q.length)return;if(!p){p=document.createElement("pre");p.id="__c";p.style.cssText="position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;margin:0;background:#111a2b;color:#cfe;font:12px/1.5 monospace;padding:8px;white-space:pre-wrap;z-index:2147483647";document.body.appendChild(p)}p.textContent+=q.join("\\n")+"\\n";q=[]}function put(t,k){if(/browser build of Tailwind/.test(t)){try{if(parent!==window&&parent.ATL_HIDE_TW)return}catch(e){}t="ℹ Tailwind prévient : cette version sert à essayer. Pour mettre ton site en ligne, installe Tailwind (voir la fiche « Tailwind : installer et premiers pas »). Tu peux ignorer ce message, ou le cacher : ⚙ Réglages.";k="info"}q.push(t);flush();try{parent.postMessage({atllog:String(t),k:k||"log"},"*")}catch(e){}}["log","info","warn","error"].forEach(function(k){console[k]=function(){put((k==="log"?"":k+" : ")+Array.prototype.map.call(arguments,function(a){try{return typeof a==="object"?JSON.stringify(a):String(a)}catch(e){return String(a)}}).join(" "),k)}});window.addEventListener("error",function(e){put("Erreur : "+e.message+(e.lineno?" (ligne "+e.lineno+")":""),"error")});window.addEventListener("message",function(e){if(e.source!==parent||!e.data||typeof e.data.atleval!=="string")return;var r,ok=1;try{r=(0,eval)(e.data.atleval)}catch(x){r=x;ok=0}var t;try{t=ok?(typeof r==="object"&&r!==null?(r.nodeType?"<"+String(r.nodeName).toLowerCase()+">":JSON.stringify(r)):String(r)):"Erreur : "+(r&&r.message||r)}catch(x){t=String(r)}parent.postMessage({atlres:t,ok:ok,id:e.data.id},"*")});document.addEventListener("DOMContentLoaded",flush);var sel=false,last=null,hl=null;window.addEventListener("message",function(e){if(e.data&&typeof e.data.atlget==="number"){var all=document.getElementsByTagName("*"),t=null;for(var i=0;i<all.length;i++)if(all[i].getAttribute("data-atl-pos")===String(e.data.atlget)){t=all[i];break}if(!t)return;var c=getComputedStyle(t),sd=function(k){var a=[c[k+"Top"],c[k+"Right"],c[k+"Bottom"],c[k+"Left"]];return a[0]===a[1]&&a[1]===a[2]&&a[2]===a[3]?a[0]:a.join(" ")};parent.postMessage({atlcs:{pos:e.data.atlget,color:c.color,background:c.backgroundColor,"font-size":c.fontSize,padding:sd("padding"),margin:sd("margin"),"border-radius":c.borderTopLeftRadius}},"*")}});window.addEventListener("message",function(e){if(e.data&&typeof e.data.atlhl==="number"){var best=null,bp=-1;document.querySelectorAll("[data-atl-pos]").forEach(function(n){var q=+n.getAttribute("data-atl-pos");if(q<=e.data.atlhl&&q>=bp){bp=q;best=n}});if(hl&&hl.style)hl.style.outline="";hl=best;if(hl&&hl.style){hl.style.outline="2px dashed #ff9800";hl.style.outlineOffset="1px";try{hl.scrollIntoView({block:"nearest"})}catch(x){}}}});window.addEventListener("message",function(e){if(e.data&&e.data.atlsel!==undefined){sel=!!e.data.atlsel;if(!sel&&last){last.style.outline="";last=null}}});document.addEventListener("mouseover",function(e){if(!sel)return;if(last)last.style.outline="";last=e.target;if(last&&last.style)last.style.outline="2px solid #4da3ff"},true);document.addEventListener("click",function(e){if(sel){var t=e.target.closest&&e.target.closest("[data-atl-pos]");e.preventDefault();e.stopImmediatePropagation();if(t)parent.postMessage({atlpos:+t.getAttribute("data-atl-pos")},"*");return}var a=e.target.closest&&e.target.closest("a[data-atl]");if(a){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({atl:a.getAttribute("data-atl")},"*")}},true)})()<\/script>';
- if(!doc.head)doc.documentElement.prepend(doc.createElement('head'));doc.head.insertAdjacentHTML('afterbegin','<meta charset="utf-8">'+atlImgMap(doc,files,path)+shim+(typeof ATL_LIBS!=='undefined'?atlLibWatchTag():''));
+ if(!doc.head)doc.documentElement.prepend(doc.createElement('head'));doc.head.insertAdjacentHTML('afterbegin','<meta charset="utf-8">'+atlImgMap(doc,files,path)+'<script>('+atlRulesMain.toString()+')()<\/script>'+shim+(typeof ATL_LIBS!=='undefined'?atlLibWatchTag():''));
  if(doc.body)doc.body.insertAdjacentHTML('beforeend',ATL_GUARD);
  return '<!DOCTYPE html>\n'+doc.documentElement.outerHTML}
 // Aperçu dans un onglet : toutes les pages HTML du projet sont emportées, pour que les liens entre elles marchent (← → du navigateur aussi).
@@ -989,6 +1038,43 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  const bot=atlEl('div','atlbot');bot.hidden=true;ed.append(tabs,tl,sym,fd,pb,hw,bot,sb,hint);
  // aperçu
  const pv=atlEl('div','atlpv');const ph=atlEl('div','atlph');ph.append(atlEl('b',null,'APERÇU'));const ps=atlEl('select');ps.setAttribute('aria-label','Page affichée dans l\'aperçu');const bS=atlEl('button','chip','✏️ Éditeur');bS.title='Éditeur : clique un élément de l\'aperçu (ou dans la liste des calques) pour le modifier sans écrire de code ; il s\'affiche en surbrillance dans le code';bS.setAttribute('aria-label','Éditeur de l\'aperçu : calques et styles');bS.setAttribute('aria-pressed','false');const bR=atlEl('button','chip','↻');bR.title='Rafraîchir l\'aperçu';bR.setAttribute('aria-label','Rafraîchir l\'aperçu');const bO=atlEl('button','chip',NAT&&NAT.preview?'↗':'🌐');bO.title=NAT&&NAT.preview?'Ouvrir dans une fenêtre de l\'application':'Ouvrir l\'aperçu dans un nouvel onglet';bO.setAttribute('aria-label',NAT&&NAT.preview?'Ouvrir l\'aperçu dans une fenêtre de l\'application':'Ouvrir l\'aperçu dans un nouvel onglet');[bS,bR,bO].forEach(b=>b.type='button');ph.append(ps,bS,bR);
+ // ✏️ Éditeur ▾ : où aller quand on clique un élément (HTML, CSS, les deux) + encadré des règles CSS
+ const edGo=()=>{const v=S.set.edGo;return v==='css'||(v==='both'&&!small())?v:'html'};
+ const bSm=atlEl('button','chip atledm','▾');bSm.type='button';bSm.setAttribute('aria-haspopup','menu');bSm.setAttribute('aria-label','Éditeur : aller au HTML, au CSS ou aux deux');bSm.title='Quand tu cliques un élément : aller au HTML, au CSS, ou aux deux';
+ const edg=atlEl('span','atledg');bS.replaceWith(edg);edg.append(bS,bSm);
+ bSm.onclick=()=>atlPop(bSm,[['📄 Aller au HTML','La ligne HTML de l\'élément est surlignée',()=>{S.set.edGo='html';save()},edGo()==='html'],['🎨 Aller au CSS','Le fichier CSS s\'ouvre sur la règle qui gagne',()=>{S.set.edGo='css';save()},edGo()==='css']].concat(small()?[]:[['◫ Les deux','HTML à gauche, CSS à droite (côte à côte)',()=>{S.set.edGo='both';save()},edGo()==='both']]),{host:root,label:'Quand je clique un élément'});
+ const rbx=atlEl('div','atlrbx');rbx.hidden=true;rbx.setAttribute('role','region');rbx.setAttribute('aria-label','Règles CSS de l\'élément');
+ rbx.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();cssClear()}});
+ let cssM={},cssWant=null;
+ const cssAsk=(pos,jump)=>{if(!pick&&lay.hidden)return;cssWant={pos,jump,f:P().prev};try{fr.contentWindow.postMessage({atlrules:pos},'*')}catch(e){}};
+ const paintCss=()=>{try{if(cm&&cm.marks){const m=cssM[P().active];cm.marks(m?m.list:[],m&&m.at!=null?m.at:null);if(m)m.at=null}if(cm2&&cm2.marks){const m=cssM[f2];cm2.marks(m?m.list:[],m&&m.at!=null?m.at:null);if(m&&m.at!=null)m.at=null}}catch(e){}};
+ const cssClear=()=>{cssM={};cssWant=null;rbx.hidden=true;rbx.textContent='';paintCss();try{fit()}catch(e){}};
+ const cssSplitPaint=(f,k)=>{if(cm2&&f2===f){paintCss();return}if((k||0)<30)setTimeout(()=>cssSplitPaint(f,(k||0)+1),100)};
+ const cssShow=d=>{if(!cssWant||!d||d.pos!==cssWant.pos)return;const page=cssWant.f,jump=cssWant.jump,r=d.res,fl=P().files;rbx.textContent='';cssM={};
+  if(!r){rbx.hidden=true;paintCss();return}
+  const nrm=x=>String(x).toLowerCase().replace(/\s+/g,'').replace(/["']/g,'').replace(/::/g,':');const blocks=fl[page]!=null?atlStyleBlocks(fl[page]):[],maps={};
+  const where=it=>{const f=it.src.f!=null?it.src.f:page;let list;if(it.src.f!=null){if(fl[f]==null)return null;list=maps[f]||(maps[f]=atlCssMap(fl[f]))}else list=blocks[it.src.k]||[];const m=list.filter(x=>x.norm===nrm(it.sel))[it.occ];return m?{f,a:m.a,b:m.b}:{f,a:null,b:null}};
+  const rows=r.rules.map(it=>Object.assign({},it,{w:where(it)})).filter(x=>x.w);
+  const tg='<'+r.tag+(r.id?' id="'+r.id+'"':'')+(r.cls.length?' class="'+r.cls.join(' ')+'"':'')+'>';
+  const hd=atlEl('div','atlrbh');const ti=atlEl('b',null,'🎨 '+(rows.length?rows.length+' règle'+(rows.length>1?'s':'')+' CSS pour ce ':'Aucune règle CSS pour ce ')+tg);const x=atlEl('button','chip','✕');x.type='button';x.setAttribute('aria-label','Fermer les règles CSS');x.onclick=cssClear;hd.append(ti,x);rbx.append(hd);
+  const go=(w,k)=>{if(!w||w.a==null)return;cssM[w.f]=cssM[w.f]||{list:[]};cssM[w.f].at=w.a;if(P().active===w.f){paintCss();if(cm&&cm.select)cm.select(w.a,w.a)}else openFile(w.f)};
+  const fwin={};rows.forEach(it=>{if(it.act&&!it.inh&&it.w.a!=null&&!fwin[it.w.f])fwin[it.w.f]=it});
+  rows.forEach(it=>{const w=it.w;if(w.a!=null){(cssM[w.f]||(cssM[w.f]={list:[]})).list.push({a:w.a,b:w.b,c:fwin[w.f]===it?'cm-csswin':'cm-cssyes'})}
+   const row=atlEl('button','atlrbr');row.type='button';const ln=w.a!=null?fl[w.f].slice(0,w.a).split('\n').length:0;
+   row.append(atlEl('span','atlrbf',(w.f===page&&it.src.f==null?w.f+' <style>':w.f)+(ln?' · l.'+ln:'')),atlEl('code',null,it.sel));
+   if(it.win)row.append(atlEl('span','atlrbt win','la plus forte'));if(it.inh)row.append(atlEl('span','atlrbt inh','hérité'));if(!it.act)row.append(atlEl('span','atlrbt med','📱 '+String(it.media).replace(/^\(|\)$/g,'').slice(0,40)+' (pas actif ici)'));
+   const pr=atlEl('small');it.props.forEach((q,j)=>{if(j)pr.append(document.createTextNode(', '));pr.append(q.over?atlEl('s',null,q.n):document.createTextNode(q.n))});if(it.props.some(q=>q.over))pr.append(document.createTextNode(' (barré = remplacé)'));row.append(pr);
+   row.setAttribute('aria-label','Aller à la règle '+it.sel+' dans '+w.f+(ln?' ligne '+ln:''));row.onclick=()=>go(w);rbx.append(row)});
+  const libs=typeof ATL_LIBS!=='undefined'&&fl[page]!=null?ATL_LIBS.filter(L=>atlLibHas(fl[page],L)).map(L=>L.n):[];
+  if(r.libs||libs.length)rbx.append(atlEl('p','atlrbm','+ règles de '+(libs.length?libs.join(', '):'fichiers venus d\'Internet')+' (non listées)'));
+  if(r.inl)rbx.append(atlEl('p','atlrbm','+ un style="…" écrit dans la balise : il passe avant les règles CSS.'));
+  if(!rows.length&&!r.libs&&!libs.length)rbx.append(atlEl('p','atlrbm','Écris une règle dans style.css (par ex. '+r.tag+' { color: red; }) : elle apparaîtra ici.'));
+  rbx.hidden=false;try{fit()}catch(e){}
+  const inF=rows.filter(it=>it.src.f!=null&&it.w.a!=null),best=inF.find(it=>fwin[it.w.f]===it)||inF[0]||rows.find(it=>it.win&&it.w.a!=null)||rows.find(it=>it.w.a!=null);
+  if(best)cssM[best.w.f].at=best.w.a;
+  const mode=edGo();if(jump&&best&&mode==='css'){if(P().active!==best.w.f)openFile(best.w.f);else paintCss();return}
+  if(jump&&best&&mode==='both'){if(f2!==best.w.f||sp2.hidden)splitOpen(best.w.f);cssSplitPaint(best.w.f);paintCss();return}
+  paintCss()};
  let webOpen=false;const bW=NAT&&NAT.preview?atlEl('button','chip','🌐'):null;if(bW){bW.type='button';bW.title='Ouvrir l\'aperçu dans ton navigateur (Chrome, Edge, Firefox…)';bW.setAttribute('aria-label','Ouvrir l\'aperçu dans le navigateur');ph.append(bW)}
  const fr=atlResultFrame();fr.style.height='';fr.classList.add('atlfr');const fw=atlEl('div','atlfw');fw.append(fr);
  const ATL_SZ=[['0','Ajuster à l\'écran','largeur libre'],['320','iPhone SE','320'],['390','iPhone 14','390'],['412','Galaxy S24','412'],['428','iPhone 14 Plus','428'],['768','iPad Mini','768'],['820','iPad Air','820'],['834','iPad Pro 11"','834'],['1024','iPad Pro 12.9"','1024'],['1280','HD','1280'],['1366','Portable','1366'],['1440','Bureau','1440'],['1920','Full HD','1920']];
@@ -997,7 +1083,7 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  const bH=atlEl('button','chip','👁');bH.type='button';bH.title='Surligner dans l\'aperçu l\'élément où se trouve ton curseur';bH.setAttribute('aria-label','Surligner dans l\'aperçu l\'élément du curseur');bH.setAttribute('aria-pressed',String(S.hl!==false));ph.append(pzb,bH);
  const bL=atlEl('button','chip','🧱 Calques');bL.type='button';bL.setAttribute('aria-expanded','false');
  const lay=atlEl('div','atllay');lay.hidden=true;lay.setAttribute('role','region');lay.setAttribute('aria-label','Calques et style');
- const pvt=atlEl('div','atltabs atlpvt'),pvm=atlEl('div','atlpvm');pvm.append(ph,fw,lay);pv.append(pvt,pvm);
+ const pvt=atlEl('div','atltabs atlpvt'),pvm=atlEl('div','atlpvm');pvm.append(ph,fw,rbx,lay);pv.append(pvt,pvm);
  // barre du bas (téléphone)
  const nav=atlEl('div','atlnav');[['files','Fichiers'],['code','Code'],['prev','Aperçu']].forEach(([k,t])=>{const b=atlEl('button',null,t);b.type='button';b.dataset.k=k;b.onclick=()=>{root.dataset.v=k;sync()};nav.append(b)});
  const body=atlEl('div','atlbody');const spA=atlEl('div','atlsp'),spB=atlEl('div','atlsp');spA.dataset.k='fx';spB.dataset.k='r';[spA,spB].forEach(x=>{x.setAttribute('role','separator');x.setAttribute('aria-orientation','vertical');x.tabIndex=0;x.title='Glisse pour redimensionner (double-clic : taille d\'origine)';x.setAttribute('aria-valuemin','0');x.setAttribute('aria-valuemax','100')});spA.setAttribute('aria-label','Largeur de la liste des fichiers');spB.setAttribute('aria-label','Partage entre le code et l\'aperçu');
@@ -1043,7 +1129,7 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
   insert:c?c.insert:t=>{ta.focus();ta.setRangeText(t,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))},
   indent:c?c.indent:()=>{ta.focus();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))},
   move:c?c.move:d=>{ta.focus();const q=Math.max(0,ta.selectionStart+d);ta.setSelectionRange(q,q)},
-  undo:c?c.undo:()=>{ta.focus();document.execCommand('undo')},redo:c?c.redo:()=>{ta.focus();document.execCommand('redo')},select:c?c.select:(a,b)=>{ta.setSelectionRange(a,b)},mark:c?c.mark:()=>{},
+  undo:c?c.undo:()=>{ta.focus();document.execCommand('undo')},redo:c?c.redo:()=>{ta.focus();document.execCommand('redo')},select:c?c.select:(a,b)=>{ta.setSelectionRange(a,b)},mark:c?c.mark:()=>{},marks:c&&c.marks?c.marks:()=>{},
   getState:c?c.getState:null,format:c&&c.format?c.format:null,scroll:c?c.scroll:()=>ta.scrollTop,destroy:c?()=>c.view.destroy():()=>{}});
  const mount=()=>{if(cm&&cm.getState&&mounted)states[mounted]={st:cm.getState(),scroll:cm.scroll(),doc:cm.get()};if(cm&&cm.destroy)cm.destroy();cm=null;mounted='';host.textContent='';const p=P(),f=p.active;if(!f||p.files[f]==null){host.append(atlEl('p','atlempty','Choisis un fichier à gauche, ou crée-en un avec « ＋ Fichier ».'));return}
   if(atlIsBin(f)){const w=atlEl('div','atlimg');const im=atlEl('img');im.src=p.files[f];im.alt=f;w.append(atlEl('p',null,f+' · image (non modifiable ici)'),im);host.append(w);return}
@@ -1164,8 +1250,8 @@ const row=(lab,inp)=>{const l=atlEl('label',null,lab+' ');l.append(inp);g.append
 
  // sélection d'un élément : aperçu + code en surbrillance + calques
  let markR=null;
- const applyMark=()=>{if(!markR||!cm||!cm.mark)return;if(P().active===markR.f&&mounted===S.cur+'|'+markR.f)cm.mark(markR.a,markR.b)};
- const selectNode=(n,from)=>{const f=layFile();if(!n||!f)return;sel0=n.start;markR={f,a:n.start,b:n.end};flash(n.start);if(from!=='code'&&P().active!==f)openFile(f);else applyMark();drawLay()};
+ const applyMark=()=>{paintCss();if(!markR||!cm||!cm.mark)return;if(P().active===markR.f&&mounted===S.cur+'|'+markR.f)cm.mark(markR.a,markR.b)};
+ const selectNode=(n,from)=>{const f=layFile();if(!n||!f)return;sel0=n.start;markR={f,a:n.start,b:n.end};flash(n.start);if(from!=='code'&&P().active!==f&&edGo()!=='css')openFile(f);else applyMark();drawLay();cssAsk(n.start,from!=='code')};
  const cursorSel=()=>{if(!pick||lay.hidden||!ltree)return;const f=layFile();if(!f||P().active!==f)return;let best=null;ltree.all.forEach(n=>{if(n.start<=lastPos&&lastPos<=n.end&&(!best||n.start>=best.start))best=n});if(best&&best.start!==sel0&&!ATL_NOEDIT.test(best.tag))selectNode(best,'code')};
 
  // ajouter un élément
@@ -1503,9 +1589,9 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|doc
  root.append(dz);
 
  bZ.onclick=()=>{P().zipAt=Date.now();save();const a=document.createElement('a');a.href=URL.createObjectURL(atlZip(P().files));a.download=(P().name.replace(/[^\w.-]+/g,'-')||'projet')+'.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
- ps.onchange=()=>{P().prev=ps.value;save();render();if(!lay.hidden){sel0=-1;lundo=[];drawLay()}};bR.onclick=render;bS.onclick=()=>{pick=!pick;bS.setAttribute('aria-pressed',String(pick));bS.classList.toggle('on',pick);tellSel();msg(pick?'Édition : clique un élément de l\'aperçu':'');if(pick&&lay.hidden&&layFile())bL.click();if(!pick&&!lay.hidden)bL.click()};
+ ps.onchange=()=>{P().prev=ps.value;save();render();if(!lay.hidden){sel0=-1;lundo=[];drawLay()}};bR.onclick=render;bS.onclick=()=>{pick=!pick;bS.setAttribute('aria-pressed',String(pick));bS.classList.toggle('on',pick);tellSel();if(!pick)cssClear();msg(pick?'Édition : clique un élément de l\'aperçu':'');if(pick&&lay.hidden&&layFile())bL.click();if(!pick&&!lay.hidden)bL.click()};
  bO.onclick=()=>{const u=URL.createObjectURL(new Blob([atlTabPage(P().files,P().prev||'index.html')],{type:'text/html'}));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)};
- const onMsg=e=>{if(e.source!==fr.contentWindow||!e.data)return;if(typeof e.data.atllog==='string'){tLog(e.data.atllog,e.data.k);return}if(typeof e.data.atlres==='string'){tLog((e.data.ok?'← ':'')+e.data.atlres,e.data.ok?'res':'error');return}if(e.data.atlcs&&typeof e.data.atlcs.pos==='number'){lcs=e.data.atlcs;applyCs();return}if(typeof e.data.atlpos==='number'&&layFile()){if(lay.hidden)bL.click();const n=nodeAt(e.data.atlpos);if(n)selectNode(n,'prev');return}if(typeof e.data.atlpos==='number'){pendingPos=e.data.atlpos;const f=P().prev;pick=false;bS.setAttribute('aria-pressed','false');bS.classList.remove('on');tellSel();if(root.dataset.v==='prev'){root.dataset.v='code';sync()}if(P().active===f&&cm&&cm.goto){cm.goto(pendingPos);pendingPos=null}else openFile(f);return}if(!e.data.atl)return;const f=String(e.data.atl);if(P().files[f]!=null){P().prev=f;save();render()}};window.addEventListener('message',onMsg);
+ const onMsg=e=>{if(e.source!==fr.contentWindow||!e.data)return;if(e.data.atlrulesr){cssShow(e.data.atlrulesr);return}if(typeof e.data.atllog==='string'){tLog(e.data.atllog,e.data.k);return}if(typeof e.data.atlres==='string'){tLog((e.data.ok?'← ':'')+e.data.atlres,e.data.ok?'res':'error');return}if(e.data.atlcs&&typeof e.data.atlcs.pos==='number'){lcs=e.data.atlcs;applyCs();return}if(typeof e.data.atlpos==='number'&&layFile()){if(lay.hidden)bL.click();const n=nodeAt(e.data.atlpos);if(n)selectNode(n,'prev');return}if(typeof e.data.atlpos==='number'){cssAsk(e.data.atlpos,true);if(edGo()==='css')return;pendingPos=e.data.atlpos;const f=P().prev;pick=false;bS.setAttribute('aria-pressed','false');bS.classList.remove('on');tellSel();if(root.dataset.v==='prev'){root.dataset.v='code';sync()}if(P().active===f&&cm&&cm.goto){cm.goto(pendingPos);pendingPos=null}else openFile(f);return}if(!e.data.atl)return;const f=String(e.data.atl);if(P().files[f]!=null){P().prev=f;save();render()}};window.addEventListener('message',onMsg);
  const splitClose=()=>{if(cm2)cm2.view.destroy();cm2=null;f2='';s2host.textContent='';sp2.hidden=true;delete P().split;bSplit.setAttribute('aria-pressed','false');bSplit.classList.remove('on');save()};
  const onSplit=v=>{const p=P();if(!f2||p.files[f2]==null||p.files[f2]===v)return;p.files[f2]=v;p.editAt=Date.now();if(p.active===f2&&cm&&cm.get&&cm.get()!==v)cm.set(v);dirty=true;paintSv();clearTimeout(tm);if(!manual())tm=setTimeout(save,300);later()};
  const splitFiles=()=>Object.keys(P().files).filter(x=>!atlIsBin(x)&&!x.endsWith(ATL_KEEP)).sort((a,b)=>a.localeCompare(b,'fr'));
