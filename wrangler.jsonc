@@ -1,0 +1,11 @@
+// Réglages Cloudflare de « Outil de codage » : à mettre à la RACINE du dépôt GitHub (à côté du dossier A-publier).
+// Le site = dossier A-publier ; les adresses /api/github/... = worker.js (connexion GitHub de l'Atelier).
+{
+  "name": "outil-de-codage",
+  "main": "worker.js",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./A-publier",
+    "binding": "ASSETS"
+  }
+}
