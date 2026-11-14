@@ -1706,15 +1706,14 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|doc
  atlWithCM(()=>{try{window.CM.help=atlHelp()}catch(e){}try{window.CM.classesFn=()=>{const p=P();return p?atlClassList(p.files,p.active):[]}}catch(e){}},()=>{});
  const b0=root.querySelector('.atlfile,.atlbar select');if(b0)b0.focus()}
 
-// ===== Sauvegarde sur GitHub (préparée, PAS encore activée) =====
-// Tout est prêt, mais rien ne s'affiche tant que ATL_GH_CFG.login est vide.
-// Pour l'activer (quand le site sera sur Cloudflare) : voir projet/cloudflare/LISEZ-MOI.md,
-// puis mettre ici l'adresse de la fonction de connexion, par exemple '/api/github/login'.
-const ATL_GH_CFG={login:'',repo:'mes-projets-codage'};
+// ===== Sauvegarde sur GitHub =====
+// Le bouton ne s'affiche que sur https://outil-de-codage.juvana.cc (pas en fichier local, pas dans le .exe).
+// La connexion passe par le Worker Cloudflare (cloudflare/worker.js) : voir cloudflare/LISEZ-MOI.md.
+const ATL_GH_CFG={login:'/api/github/login',host:'outil-de-codage.juvana.cc',repo:'mes-projets-codage'};
 // Ce qui part sur GitHub pour la progression du site (jamais 'ai-cfg' : il contient les clés d'IA).
 const ATL_GH_KEYS=['cours','coursm','prog','quiz-last','quiz-best','quiz-rev','exo-done','chk-code','ed-v1'];
 const atlGh={
- on:()=>!!(window.ATL_GH_LOGIN||ATL_GH_CFG.login),
+ on:()=>!!(window.ATL_GH_LOGIN||(ATL_GH_CFG.login&&location.protocol==='https:'&&location.hostname===ATL_GH_CFG.host)),
  loginUrl:()=>window.ATL_GH_LOGIN||ATL_GH_CFG.login,
  repo:()=>window.ATL_GH_REPO||ATL_GH_CFG.repo,
  // jeton reçu après « Se connecter avec GitHub » (il revient dans l'adresse après #gh=, puis on l'enlève)
