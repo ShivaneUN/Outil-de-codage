@@ -319,8 +319,12 @@ function atlLs(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.pa
 // CodeMirror est un fichier à part (codemirror.js, à côté de la page), chargé à la demande. S'il manque, les zones de texte simples restent.
 let atlCmEtat=0,atlCmFile=[];
 function atlWithCM(ok,ko){if(window.CM){setTimeout(ok,0);return}if(atlCmEtat===3){setTimeout(ko,0);return}atlCmFile.push([ok,ko]);if(atlCmEtat===1)return;atlCmEtat=1;
- const s=document.createElement('script');s.src='codemirror.js'+(/^https?:$/.test(location.protocol)?'?v=9170c18dad':'');const fin=v=>{atlCmEtat=v?2:3;if(!v)window.CM=undefined;const q=atlCmFile;atlCmFile=[];q.forEach(x=>setTimeout(x[v?0:1],0))};
- s.onload=()=>fin(!!window.CM);s.onerror=()=>fin(false);document.head.append(s)}
+ const fin=v=>{atlCmEtat=v?2:3;if(!v){window.CM=undefined;atlCmKo()}const q=atlCmFile;atlCmFile=[];q.forEach(x=>setTimeout(x[v?0:1],0))};
+ // d'abord avec la version (?v=…) pour éviter une vieille copie ; si le serveur refuse, sans la version
+ const load=(src,next)=>{const s=document.createElement('script');s.src=src;s.onload=()=>{if(window.CM)fin(true);else if(next)next();else fin(false)};s.onerror=()=>{s.remove();if(next)next();else fin(false)};document.head.append(s)};
+ if(/^https?:$/.test(location.protocol))load('codemirror.js?v=9170c18dad',()=>load('codemirror.js'));else load('codemirror.js')}
+// codemirror.js introuvable : on le dit clairement (sinon le code reste en noir et blanc sans explication)
+function atlCmKo(){try{if(document.getElementById('atlcmko'))return;const d=document.createElement('div');d.id='atlcmko';d.setAttribute('role','alert');d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;max-width:min(560px,94vw);background:#fff4ce;color:#3a2a00;border:1px solid #e0b400;border-radius:12px;padding:10px 38px 10px 14px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.2)';d.textContent='⚠ Le fichier codemirror.js est introuvable : le code n\'est plus en couleur ni surligné. Il doit être à côté de la page (dans A-publier), avec exactement ce nom.';const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Fermer');x.style.cssText='position:absolute;right:8px;top:6px;border:0;background:none;font:20px system-ui;cursor:pointer;color:inherit';x.onclick=()=>d.remove();d.append(x);document.body.append(d)}catch(e){}}
 // Garde placée dans l'aperçu : un lien ne quitte jamais l'aperçu (elle simule un mini-navigateur).
 function atlGuardMain(){var d=document,H=d.documentElement,old=null,page=null;H.setAttribute('data-guard','1');
  function E(t,css,txt){var e=d.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
