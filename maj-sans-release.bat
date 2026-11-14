@@ -1,4 +1,4 @@
-@rem Outil de codage : envoyer une mise a jour SANS nouvelle version (release)
+@rem Outil de codage : envoyer tes modifications SANS nouvelle version (release)
 @echo off
 chcp 65001 >nul
 setlocal
@@ -10,6 +10,20 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+
+rem --- ce fichier doit etre DANS le dossier de ton depot (a cote de A-publier) ---
+set "DEPOT=%~dp0"
+if not exist "%DEPOT%.git" if exist "%~dp0Outil-de-codage\.git" set "DEPOT=%~dp0Outil-de-codage\"
+if not exist "%DEPOT%.git" (
+  echo  [!] Ce fichier n'est pas dans le dossier de ton depot GitHub.
+  echo      Mets-le dans le dossier qui contient A-publier ^(ton depot Outil-de-codage^), puis relance.
+  pause
+  exit /b 1
+)
+cd /d "%DEPOT%"
+rem un ancien telechargement du depot dans le depot lui-meme ne doit pas partir sur GitHub
+if exist "Outil-de-codage\.git" findstr /x /c:"Outil-de-codage/" ".git\info\exclude" >nul 2>nul || echo Outil-de-codage/>>".git\info\exclude"
+if exist "NOUVEAUX" findstr /x /c:"NOUVEAUX/" ".git\info\exclude" >nul 2>nul || echo NOUVEAUX/>>".git\info\exclude"
 
 rem --- nom et e-mail pour GitHub (demandes une seule fois) ---
 for /f "delims=" %%i in ('git config --global user.name 2^>nul') do set "GNOM=%%i"
@@ -23,72 +37,45 @@ if not defined GMAIL (
   call git config --global user.email "%%GMAIL%%"
 )
 
-rem --- 1re fois : on telecharge le depot a cote de ce fichier ---
-if not exist "Outil-de-codage\.git" (
-  echo  Premiere fois : telechargement du depot ShivaneUN/Outil-de-codage...
-  echo  ^(une fenetre GitHub peut s'ouvrir pour te connecter : accepte^)
-  git clone https://github.com/ShivaneUN/Outil-de-codage.git "Outil-de-codage"
-  if errorlevel 1 (
-    echo  [!] Telechargement rate : verifie ta connexion et ta connexion GitHub.
-    pause
-    exit /b 1
-  )
-)
-if not exist "NOUVEAUX" mkdir "NOUVEAUX"
-
-rem --- le zip complet dans NOUVEAUX : on prend son dossier A-publier ---
-set "SRC=NOUVEAUX"
-if exist "NOUVEAUX\outil-de-codage-tout.zip" (
-  echo  Zip trouve : decompression...
-  if exist "%TEMP%\odc-maj" rmdir /s /q "%TEMP%\odc-maj"
-  powershell -NoProfile -Command "Expand-Archive -LiteralPath 'NOUVEAUX\outil-de-codage-tout.zip' -DestinationPath '%TEMP%\odc-maj' -Force"
-  if exist "%TEMP%\odc-maj\outil-de-codage\A-publier" set "SRC=%TEMP%\odc-maj\outil-de-codage\A-publier"
-)
-set "OK="
-if exist "%SRC%\outil-de-codage.html" set "OK=1"
-if exist "%SRC%\atelier.html" set "OK=1"
-if exist "%SRC%\codemirror.js" set "OK=1"
-if not defined OK (
-  echo  [!] Le dossier NOUVEAUX est vide : mets-y les fichiers recus ^(ou le zip outil-de-codage-tout.zip^), puis relance.
-  pause
-  exit /b 1
-)
-
-echo  Copie des nouveaux fichiers dans A-publier...
-for %%F in (outil-de-codage.html atelier.html codemirror.js sw.js manifest.webmanifest _redirects icon-180.png icon-192.png icon-512.png icon-maskable-512.png) do (
-  if exist "%SRC%\%%F" (
-    copy /y "%SRC%\%%F" "Outil-de-codage\A-publier\%%F" >nul
-    echo    + %%F
-  )
-)
-
-cd /d "%~dp0Outil-de-codage"
-git pull --rebase --autostash -q
-git add -A A-publier
-for /f "delims=" %%d in ('powershell -NoProfile -Command "Get-Date -Format \"yyyy-MM-dd HH:mm\""') do set "QUAND=%%d"
+rem --- ce que tu as modifie dans le dossier ---
+git add -A
 set "CHANGE="
 git diff --cached --quiet
 if errorlevel 1 set "CHANGE=1"
+if defined CHANGE (
+  echo.
+  echo  Ce qui va partir sur GitHub :
+  git -c core.quotepath=off diff --cached --name-status
+  echo.
+)
+for /f "delims=" %%d in ('powershell -NoProfile -Command "Get-Date -Format \"yyyy-MM-dd HH:mm\""') do set "QUAND=%%d"
 title Outil de codage - mise a jour (sans release)
 if not defined CHANGE (
   echo.
-  echo  Rien n'a change : ces fichiers sont deja en ligne.
-  cd /d "%~dp0"
+  echo  Rien n'a change dans le dossier : tout est deja sur GitHub.
+  git pull --rebase -q >nul 2>nul
   pause
   exit /b 0
 )
 git commit -q -m "Mise a jour du site (%QUAND%)"
+git pull --rebase -q
+if errorlevel 1 goto conflit
 git push
-if errorlevel 1 (
-  echo  [!] Envoi rate ^(connexion ou connexion GitHub^). Rien n'est perdu : relance ce fichier.
-  cd /d "%~dp0"
-  pause
-  exit /b 1
-)
-cd /d "%~dp0"
-del /q "NOUVEAUX\*" >nul 2>nul
-if exist "%TEMP%\odc-maj" rmdir /s /q "%TEMP%\odc-maj"
+if errorlevel 1 goto rate
 echo.
 echo  ===== Envoye ! Cloudflare met le site a jour tout seul ^(1 a 2 minutes^). =====
 echo.
 pause
+exit /b 0
+
+:conflit
+git rebase --abort >nul 2>nul
+echo  [!] Le depot a change sur GitHub ^(modifie ailleurs^) au meme endroit que toi.
+echo      Tes modifications sont gardees ici ^(enregistrees en local^). Ecris-moi ce message, je t'aide a les reunir.
+pause
+exit /b 1
+
+:rate
+echo  [!] Envoi rate ^(connexion ou connexion GitHub^). Rien n'est perdu : relance ce fichier.
+pause
+exit /b 1
