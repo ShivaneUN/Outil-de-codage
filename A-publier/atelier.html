@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atelier de code</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4f46e5"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Codage">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%232b3a67'/%3E%3Cstop offset='1' stop-color='%23121a33'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='23' fill='url%28%23f%29'/%3E%3Cpath d='M35 31 17 50l18 19' fill='none' stroke='%23ff8a4c' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M65 31l18 19-18 19' fill='none' stroke='%23ffd34d' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='45' y='27' width='10' height='46' rx='5' fill='%235ab0ff'/%3E%3C/svg%3E"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4f46e5"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Codage">
 <style>
 html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}@media (prefers-color-scheme:dark){html,body{background:#111;color:#eee}}
 /* Atelier de code : feuille de style séparée de celle du site (outil de révision).
@@ -1223,6 +1223,10 @@ async function atlShareDecode(code){code=String(code||'');const k=code[0],b=atob
 function atlTry(o){if(ATL&&ATL.tryNow){ATL.tryNow(o);return}window.ATL_TRY=o;try{if(typeof go==='function'&&document.getElementById('out'))go('atelier')}catch(e){}openAtelier()}
 const atlShareIn=()=>window.ATL_PARTAGE||(/^#partage=/.test(location.hash)?location.hash.slice(9):'');
 let ATL=null;
+// Bouton Retour du navigateur (dans le site) : il ferme l'Atelier au lieu de quitter la page
+const atlHist={on:null,open(fn){if(!document.getElementById('tabs'))return;try{history.pushState({atl:1},'',location.href)}catch(e){return}
+  this.on=()=>{if(history.state&&history.state.atl)return;fn();if(ATL)try{history.pushState({atl:1},'',location.href)}catch(e){}};window.addEventListener('popstate',this.on)},
+ closed(){if(!this.on)return;window.removeEventListener('popstate',this.on);this.on=null;if(history.state&&history.state.atl)try{history.back()}catch(e){}}};
 // ===== Bibliothèques en un clic : la bonne ligne au bon endroit de la page =====
 // head = lignes mises avant </head> ; body = lignes mises avant <script src="script.js"> (ou avant </body>).
 // key = morceau d'adresse qui dit « déjà ajoutée » (toutes versions). ex = exemple (html / css / js).
@@ -2195,7 +2199,7 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|doc
  const onKey=e=>{if(e.key==='F1'){e.preventDefault();palette();return}if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k==='p'&&e.shiftKey){e.preventDefault();palette();return}if(k==='\\'&&!e.shiftKey){e.preventDefault();splitToggle();return}if(k==='s'){e.preventDefault();saveSay=true;save()}else if(k==='p'&&!e.shiftKey){e.preventDefault();quick()}else if(k==='f'&&e.shiftKey){e.preventDefault();if(fd.hidden)bFd.click();else fIn.focus()}};root.addEventListener('keydown',onKey);
  const onUnload=e=>{if(manual()&&dirty){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',onUnload);
  const onHide=()=>{if(dirty&&!manual())save()},onVis=()=>{if(document.visibilityState==='hidden')onHide()};window.addEventListener('pagehide',onHide);document.addEventListener('visibilitychange',onVis);
- const doClose=sv=>{if(iaW.w)try{iaW.w.close()}catch(e){}try{if(window.CM)window.CM.classesFn=null}catch(e){}if(dirty&&!manual())sv=true;clearTimeout(tm);clearTimeout(tp);if(cm&&cm.destroy)cm.destroy();if(sv)save();window.removeEventListener('message',onMsg);window.removeEventListener('message',onSiteMsg);window.removeEventListener('resize',fit);window.removeEventListener('pagehide',onHide);document.removeEventListener('visibilitychange',onVis);window.removeEventListener('beforeunload',onUnload);inerted.forEach(n=>n.removeAttribute('inert'));root.remove();ATL=null;if(from&&from.isConnected)from.focus()};
+ const doClose=sv=>{if(iaW.w)try{iaW.w.close()}catch(e){}try{if(window.CM)window.CM.classesFn=null}catch(e){}if(dirty&&!manual())sv=true;clearTimeout(tm);clearTimeout(tp);if(cm&&cm.destroy)cm.destroy();if(sv)save();window.removeEventListener('message',onMsg);window.removeEventListener('message',onSiteMsg);window.removeEventListener('resize',fit);window.removeEventListener('pagehide',onHide);document.removeEventListener('visibilitychange',onVis);window.removeEventListener('beforeunload',onUnload);inerted.forEach(n=>n.removeAttribute('inert'));root.remove();ATL=null;atlHist.closed();if(from&&from.isConnected)from.focus()};
  const close=()=>{if(manual()&&dirty){modal('Modifications non enregistrées',(bd,shut)=>{bd.append(atlEl('p',null,'Tu as modifié ton code sans l\'enregistrer.'));const mk=(t,cls,fn)=>{const b=atlEl('button',cls,t);b.type='button';b.onclick=fn;bd.append(b)};mk('💾 Enregistrer et fermer','chip on atlok',()=>{shut();doClose(true)});mk('Fermer sans enregistrer','chip',()=>{shut();doClose(false)});mk('Continuer à modifier','chip',()=>shut())});return}doClose(true)};
  // ===== 🗑 Corbeille : un fichier supprimé y reste 7 jours (restaurer ou supprimer définitivement) =====
  const TRASH_DAYS=7;
@@ -2326,7 +2330,7 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|doc
  bX.onclick=close;
  const rail=atlEl('nav','atlrail');rail.setAttribute('aria-label','Raccourcis de l\'Atelier');applyW();
  body.prepend(rail);drawRails();
- document.body.append(root);snapSaved();ATL={close,gh:()=>ghPanel(),tryNow:o=>tryNow(o),libs:id=>libOpen(id)};drawSel();drawTabs();drawTree();mount();render();sync();save();loadDisk();drawProb();
+ document.body.append(root);snapSaved();atlHist.open(()=>{if(ATL)close()});ATL={close,gh:()=>ghPanel(),tryNow:o=>tryNow(o),libs:id=>libOpen(id)};drawSel();drawTabs();drawTree();mount();render();sync();save();loadDisk();drawProb();
  if(!S.seen&&!navigator.webdriver){S.seen=1;welcome();save()}
  atlIdbGet().then(r=>{skipIdb=false;if(r&&r.projects&&r.projects[r.cur]&&r.t>t0){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,r);drawSel();drawTabs();drawTree();mount();render();loadDisk();msg('✓ Projet restauré (stockage étendu)')}shareTake();tryTake();setTimeout(backupNag,1500)},()=>{skipIdb=false;shareTake();tryTake();setTimeout(backupNag,1500)});
  atlWithCM(()=>{try{window.CM.help=atlHelp()}catch(e){}try{window.CM.classesFn=()=>{const p=P();return p?atlClassList(p.files,p.active):[]}}catch(e){}},()=>{});
