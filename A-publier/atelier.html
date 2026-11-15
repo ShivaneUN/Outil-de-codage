@@ -341,6 +341,10 @@ html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:16px/1.45 system-ui,-ap
 .atltour{position:absolute;z-index:41;background:var(--card,#fff);color:var(--ink,#1d1d1f);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.3);padding:12px 14px}
 .atltour small{color:var(--mute,#5f5f65);font-size:12px}.atltour b{display:block;font-size:15px;margin:2px 0 4px}.atltour p{margin:0 0 10px;font-size:13.5px;line-height:1.45}
 .atltbtn{display:flex;gap:8px;justify-content:flex-end}
+.atldrop{outline:3px dashed var(--acc,#0066cc);outline-offset:-6px}
+.atlmaj{margin:10px 0 0;font-size:13px}.atlmaj .chip{margin:0 6px}.atlmaj small{display:block;color:var(--mute);margin-top:4px}
+.atlmajbar{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;max-width:min(560px,calc(100% - 24px));background:var(--card,#fff);color:var(--ink,#1d1d1f);border:1px solid var(--line,#d8d8de);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:10px 12px}
+.atlmajbar .atlmaj{margin:0}
 
 </style>
 </head>
@@ -741,7 +745,7 @@ function atlIaPanel(ctx){const root=atlEl('aside','atlai');root.hidden=true;root
  const set=atlEl('div','atlais');set.hidden=true;const log=atlEl('div','atlaim');log.setAttribute('aria-live','polite');log.setAttribute('role','log');
  const qa=atlEl('div','atlaiq'),form=atlEl('form','atlaif'),ta=atlEl('textarea');ta.rows=2;ta.placeholder='Pose ta question (Entrée = envoyer, Maj+Entrée = ligne)';ta.setAttribute('aria-label','Ta question');
  const jo=atlEl('label','atlaij'),sc=atlEl('select');sc.setAttribute('aria-label','Ce qui est envoyé avec ta question');[['file','Joindre le fichier ouvert'],['all','Joindre tout le projet'],['none','Ne rien joindre']].forEach(([v,t])=>{const o=atlEl('option',null,t);o.value=v;sc.append(o)});jo.append(sc);const bGo=atlEl('button','chip on','Envoyer'),bStop=atlEl('button','chip','■ Stop');bGo.type='submit';bStop.type='button';bStop.hidden=true;
- const bAt=atlEl('button','chip','📎'),fiA=atlEl('input'),atBox=atlEl('div','atlaiat');bAt.type='button';bAt.title='Joindre un fichier : texte, image (capture, maquette), PDF, Word ou Excel (4 maximum)';bAt.setAttribute('aria-label',bAt.title);fiA.type='file';fiA.multiple=true;fiA.hidden=true;fiA.accept='.html,.htm,.css,.js,.json,.txt,.md,.svg,.xml,.csv,text/*,image/png,image/jpeg,image/webp,image/gif,.pdf,application/pdf,.docx,.xlsx';
+ const bAt=atlEl('button','chip','📎'),fiA=atlEl('input'),atBox=atlEl('div','atlaiat');bAt.type='button';bAt.title='Joindre un fichier : texte, image (capture, maquette), PDF, Word ou Excel (4 maximum)';bAt.setAttribute('aria-label',bAt.title);fiA.type='file';fiA.multiple=true;fiA.hidden=true;fiA.accept='.html,.htm,.css,.js,.json,.txt,.md,.svg,.xml,.csv,text/*,.png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif,.pdf,application/pdf,.docx,.xlsx';
  form.append(ta,jo,bAt,fiA,bGo,bStop);const hv=atlEl('div','atlaihv');hv.hidden=true;root.append(head,set,hv,log,qa,atBox,form);
  let c=atlIaLoad(),ctl=null,atts=[],chatId=(()=>{const id=CHATS.acur();return id&&CHATS.get(id)?id:''})();
  const msgsOf=()=>{const ch=chatId&&CHATS.get(chatId);return ch?ch.m:[]};
@@ -776,8 +780,14 @@ function atlIaPanel(ctx){const root=atlEl('aside','atlai');root.hidden=true;root
  bHi.onclick=()=>{const on=hv.hidden;showHist(on);if(on){set.hidden=true;bSet.setAttribute('aria-expanded','false');drawHist()}else ta.focus()};
  // 📎 fichiers joints (4 maximum) : texte (100 Ko), images (5 Mo, réduites), PDF (10 Mo), Word/Excel (le texte seulement)
  const drawAtt=()=>{atBox.textContent='';atts.forEach((a,k)=>{const ch=atlEl('span','chip');if(a.thumb){const im=atlEl('img','atlaith');im.src=a.thumb;im.alt='';ch.append(im)}else ch.append(document.createTextNode(a.file?'📄 ':'📎 '));ch.append(document.createTextNode(a.n+' '));const x=atlEl('button','atlmini','✕');x.type='button';x.setAttribute('aria-label','Retirer '+a.n);x.onclick=()=>{atts.splice(k,1);drawAtt()};ch.append(x);atBox.append(ch)})};
- bAt.onclick=()=>fiA.click();fiA.onchange=async()=>{for(const f of [...fiA.files]){if(atts.length>=4){ctx.msg('4 fichiers maximum par message.');break}
-   try{const r=await atlIaReadAtt(f);if(r.err){ctx.msg(r.err);continue}atts.push(r)}catch(e){ctx.msg('« '+f.name+' » n\'a pas pu être lu.')}}fiA.value='';drawAtt()};
+ const addAtt=async fl=>{for(const f of [...fl]){if(atts.length>=4){ctx.msg('4 fichiers maximum par message.');break}
+   try{const r=await atlIaReadAtt(f);if(r.err){ctx.msg(r.err);continue}atts.push(r)}catch(e){ctx.msg('« '+f.name+' » n\'a pas pu être lu.')}}drawAtt()};
+ bAt.onclick=()=>fiA.click();fiA.onchange=async()=>{await addAtt(fiA.files);fiA.value=''};
+ // glisser-déposer un fichier sur le robot, ou coller une capture (Ctrl+V)
+ let dd=0;const hasF=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+ root.addEventListener('dragenter',e=>{if(hasF(e)){dd++;root.classList.add('atldrop')}});root.addEventListener('dragleave',()=>{dd=Math.max(0,dd-1);if(!dd)root.classList.remove('atldrop')});
+ root.addEventListener('dragover',e=>{if(hasF(e))e.preventDefault()});root.addEventListener('drop',e=>{if(!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();e.stopPropagation();dd=0;root.classList.remove('atldrop');addAtt(e.dataTransfer.files)});
+ root.addEventListener('paste',e=>{const fl=e.clipboardData&&e.clipboardData.files;if(fl&&fl.length){e.preventDefault();addAtt(fl)}});
 
  // ---- modifications proposées par l'IA
  const diffPre=x=>{const pre=atlEl('pre','atlaid');pre.tabIndex=0;pre.setAttribute('aria-label','Avant / après pour '+x.file);const add=(cls,t)=>{const lines=String(t).split('\n');lines.slice(0,24).forEach(l=>pre.append(atlEl('span',cls,(cls==='del'?'− ':'+ ')+l+'\n')));if(lines.length>24)pre.append(atlEl('span','more','… ('+(lines.length-24)+' lignes de plus)\n'))};
@@ -1544,7 +1554,15 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  S.set=Object.assign({th:'auto',fs:14,wrap:true,save:'auto',every:navigator.webdriver?0:10},S.set||{});
  const siteTh=()=>{const t=document.documentElement.getAttribute('data-theme');return t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'};const applySet=()=>{window.ATL_HIDE_TW=!!S.set.hideTw;root.dataset.th=S.set.th==='auto'?siteTh():S.set.th;root.dataset.wrap=S.set.wrap?'on':'off';root.style.setProperty('--atl-fs',S.set.fs+'px')};applySet();
  const bSet=atlEl('button','chip','⚙ Réglages');bSet.type='button';
- bSet.onclick=()=>modal('Réglages de l\'éditeur',(bd)=>{const l1=atlEl('label',null,'Thème '),th=atlEl('select');[['auto','Comme le site'],['light','Clair'],['dark','Sombre'],['night','Bleu nuit'],['sepia','Sépia']].forEach(([v,t])=>{const o=atlEl('option',null,t);o.value=v;th.append(o)});th.value=S.set.th;th.onchange=()=>{S.set.th=th.value;applySet();save()};l1.append(th);
+ // ---- application Windows : est-elle à jour ? (seulement dans l'.exe)
+ const appMaj=(box)=>{if(typeof atlApp==='undefined'||!atlApp.maj)return;const line=atlEl('p','atlmaj','Application : vérification…');if(box)box.append(line);
+  atlApp.maj().then(r=>{const fab=r.fab?new Date(r.fab).toLocaleDateString('fr-FR'):'?';line.textContent='';
+   if(r.aJour===false){line.append('Nouvelle version de l\'application disponible'+(r.version?' ('+r.version+')':'')+'. ');const b=atlEl('button','chip on','Télécharger');b.type='button';b.onclick=()=>atlApp.ouvrirMaj();line.append(b,atlEl('small',null,' Ferme l\'application, lance le nouvel .exe, puis supprime l\'ancien.'))}
+   else if(r.aJour===true)line.append('✓ Application à jour (fabriquée le '+fab+').');
+   else line.append('Impossible de vérifier ('+(r.err||'?')+'). Fabriquée le '+fab+'.');
+   if(!box&&r.aJour===false){const n=atlEl('div','atlmajbar');n.setAttribute('role','status');n.append(line);const x=atlEl('button','chip','✕');x.type='button';x.setAttribute('aria-label','Fermer');x.onclick=()=>n.remove();n.append(x);root.append(n)}}).catch(()=>{line.textContent='Impossible de vérifier la version.'})};
+ setTimeout(()=>appMaj(null),2500);
+ bSet.onclick=()=>modal('Réglages de l\'éditeur',(bd)=>{const l1=atlEl('label',null,'Thème '),th=atlEl('select');[['auto','Comme le site'],['light','Clair'],['dark','Sombre'],['night','Bleu nuit'],['sepia','Sépia']].forEach(([v,t])=>{const o=atlEl('option',null,t);o.value=v;th.append(o)});th.value=S.set.th;th.onchange=()=>{S.set.th=th.value;applySet();save()};l1.append(th);appMaj(bd);
   const l2=atlEl('label',null,'Taille du texte : '),sv=atlEl('span',null,S.set.fs+' px'),fs=atlEl('input');fs.type='range';fs.min=12;fs.max=24;fs.step=1;fs.value=S.set.fs;fs.setAttribute('aria-label','Taille du texte');fs.oninput=()=>{S.set.fs=+fs.value;sv.textContent=fs.value+' px';applySet();save()};l2.append(sv,fs);
   const l3=atlEl('label',null,' Retour à la ligne automatique'),wr=atlEl('input');wr.type='checkbox';wr.checked=S.set.wrap;wr.onchange=()=>{S.set.wrap=wr.checked;applySet();save()};l3.prepend(wr);const l4=atlEl('label',null,'Enregistrement '),sm=atlEl('select');[['0','Automatique : à chaque modification'],['1','Automatique : toutes les minutes'],['2','Automatique : toutes les 2 min'],['5','Automatique : toutes les 5 min'],['10','Automatique : toutes les 10 min'],['15','Automatique : toutes les 15 min'],['30','Automatique : toutes les 30 min'],['manual','Manuel : seulement 💾 ou Ctrl+S']].forEach(([v,t])=>{const o=atlEl('option',null,t);o.value=v;sm.append(o)});sm.value=manual()?'manual':String(every());sm.setAttribute('aria-label','Mode d\'enregistrement');sm.onchange=()=>{if(sm.value==='manual')S.set.save='manual';else{S.set.save='auto';S.set.every=+sm.value}save();paintSv();paintSb()};l4.append(sm);const l6=atlEl('label',null,' Cacher le message de Tailwind dans la console'),tw=atlEl('input');tw.type='checkbox';tw.checked=!!S.set.hideTw;tw.onchange=()=>{S.set.hideTw=tw.checked;applySet();save();render()};l6.prepend(tw);const l5=atlEl('p','none','Le code est aussi enregistré quand tu fermes l\'Atelier ou la page, et quand tu appuies sur 💾 (ou Ctrl+S). Plus l\'écart est grand, plus tu risques de perdre du travail si le navigateur plante.');bd.append(l1,l2,l3,l4,l5,l6);railSettings(bd)});
  // aller à un fichier (Ctrl+P)
