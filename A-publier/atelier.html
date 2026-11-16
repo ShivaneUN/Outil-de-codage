@@ -20,8 +20,8 @@ html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:16px/1.45 system-ui,-ap
 .atlbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--card)}
 .atlbar select,.atlph select{min-width:0;max-width:46vw;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 .atlst{margin-left:auto;font-size:.82rem;color:var(--mute)}
-.atlbody{flex:1;min-height:0;display:grid;grid-template-columns:58px var(--fxw,230px) 6px minmax(0,var(--ew,1fr)) 6px minmax(0,var(--pw,1fr))}
-.atlbody.notree{grid-template-columns:58px minmax(0,var(--ew,1fr)) 6px minmax(0,var(--pw,1fr))}.atlbody.notree .atlfx,.atlbody.notree .atlsp[data-k=fx]{display:none}
+.atlbody{flex:1;min-height:0;display:grid;grid-template-columns:58px min(var(--fxw,230px),30vw) 6px minmax(min(300px,28vw),var(--ew,1fr)) 6px minmax(min(300px,28vw),var(--pw,1fr))}
+.atlbody.notree{grid-template-columns:58px minmax(min(300px,28vw),var(--ew,1fr)) 6px minmax(min(300px,28vw),var(--pw,1fr))}.atlbody.notree .atlfx,.atlbody.notree .atlsp[data-k=fx]{display:none}
 .atlrail{display:flex;flex-direction:column;gap:2px;padding:6px 4px;border-right:1px solid var(--line);background:var(--card);overflow-y:auto}
 .atlrail button{display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;border-radius:8px;color:var(--mute);font:inherit;padding:6px 2px;cursor:pointer}
 .atlrail button:hover{background:var(--bg);color:var(--ink)}.atlrail button[aria-pressed=true]{color:var(--ink);box-shadow:inset 2px 0 var(--acc)}
@@ -142,7 +142,7 @@ html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:16px/1.45 system-ui,-ap
 .atlaih{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}.atlaih b{flex:1}
 .atlais{display:grid;gap:8px;padding:10px;border-bottom:1px solid var(--line);overflow-y:auto;max-height:55%}.atlais label{display:grid;gap:3px;font-size:.88rem}.atlais input,.atlais select,.atlaif textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
 .atlaim{flex:1;min-height:0;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
-.atlaib2{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}.atlaib2.user{border-color:var(--acc)}.atlaib2 p{margin:.35em 0;white-space:pre-wrap;word-wrap:break-word}.atlain{margin:0;color:var(--mute);font-size:.88rem;white-space:pre-wrap}
+.atlaib2{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg);margin-right:8%}.atlaib2.user{border-color:var(--acc);background:var(--h);margin:0 0 0 14%;border-bottom-right-radius:4px}.atlaib2:not(.user){border-bottom-left-radius:4px}.atlaib2.user>b{color:var(--acc)}.atlaib2 p{margin:.35em 0;white-space:pre-wrap;word-wrap:break-word}.atlain{margin:0;color:var(--mute);font-size:.88rem;white-space:pre-wrap}
 .atlaic pre{margin:6px 0 0;padding:8px;border-radius:8px;background:#0d1117;color:#e6edf3;overflow:auto;max-height:240px;font:12.5px/1.5 ui-monospace,Consolas,monospace}.atlaib{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .atlaiq{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px}.atlaif{display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px 10px;border-top:1px solid var(--line)}.atlaif textarea{grid-column:1/-1;resize:vertical}.atlaij{font-size:.85rem;color:var(--mute);align-self:center}
 
@@ -174,11 +174,11 @@ html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:16px/1.45 system-ui,-ap
 .atlsiteh input{flex-basis:110px}
 /* volets : jusqu'à 2 à côté du code (grand écran), aperçu masquable, 3e colonne */
 .atlpx,.atlsp[data-k=x]{display:none}
-.atlbody.x3{grid-template-columns:58px var(--fxw,230px) 6px minmax(0,var(--ew,1fr)) 6px minmax(0,var(--pw,1fr)) 6px var(--xw,400px)}
-.atlbody.x3.notree{grid-template-columns:58px minmax(0,var(--ew,1fr)) 6px minmax(0,var(--pw,1fr)) 6px var(--xw,400px)}
+.atlbody.x3{grid-template-columns:58px min(var(--fxw,230px),30vw) 6px minmax(min(220px,16vw),var(--ew,1fr)) 6px minmax(min(220px,16vw),var(--pw,1fr)) 6px min(var(--xw,400px),32vw)}
+.atlbody.x3.notree{grid-template-columns:58px minmax(min(220px,16vw),var(--ew,1fr)) 6px minmax(min(220px,16vw),var(--pw,1fr)) 6px min(var(--xw,400px),32vw)}
 .atlbody.x3 .atlpx{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--card)}
 .atlbody.x3 .atlsp[data-k=x]{display:block}
-.atlbody.nopv{grid-template-columns:58px var(--fxw,230px) 6px minmax(0,1fr)}
+.atlbody.nopv{grid-template-columns:58px min(var(--fxw,230px),30vw) 6px minmax(0,1fr)}
 .atlbody.nopv.notree{grid-template-columns:58px minmax(0,1fr)}
 .atlbody.nopv .atlpv,.atlbody.nopv .atlsp[data-k=r]{display:none}
 .atlpx>.atlai,.atlpx>.atlsitep,.atlpx>.atlterm{flex:1;min-height:0}
@@ -345,6 +345,107 @@ html,body{margin:0;background:#f5f5f7;color:#1d1d1f;font:16px/1.45 system-ui,-ap
 .atlmaj{margin:10px 0 0;font-size:13px}.atlmaj .chip{margin:0 6px}.atlmaj small{display:block;color:var(--mute);margin-top:4px}
 .atlmajbar{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;max-width:min(560px,calc(100% - 24px));background:var(--card,#fff);color:var(--ink,#1d1d1f);border:1px solid var(--line,#d8d8de);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:10px 12px}
 .atlmajbar .atlmaj{margin:0}
+/* ===== Mode Design ===== */
+.atl.atldon .atlbody,.atl.atldon .atlnav,.atl.atldon .atlprevb{display:none!important}
+.atldmode{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px}
+.atldmode .atldsb{border:0;background:none;color:var(--mute);font:600 .88rem system-ui,-apple-system,sans-serif;padding:5px 12px;border-radius:8px;cursor:pointer;min-height:30px}
+.atldmode .atldsb[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.atldz{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(0,1fr) 330px;background:var(--bg)}
+.atldz[hidden]{display:none}
+.atldl,.atldr{min-width:0;min-height:0;background:var(--card);display:flex;flex-direction:column}
+.atldl{border-right:1px solid var(--line)}.atldr{border-left:1px solid var(--line);overflow:auto;padding-bottom:20px}
+.atldlt{display:flex;border-bottom:1px solid var(--line);flex:none}
+.atldtab{flex:1;border:0;background:none;color:var(--mute);font:600 .85rem system-ui,-apple-system,sans-serif;padding:10px 6px;border-bottom:2px solid transparent;cursor:pointer}
+.atldtab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.atldlx{display:none}
+.atldlb{flex:1;min-height:0;overflow:auto;padding:6px}
+.atldtree{list-style:none;margin:0;padding:0}
+.atldrow{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:4px 6px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:26px}
+.atldrow:hover{background:var(--h)}.atldrow[aria-current=true]{background:var(--acc);color:#fff}
+.atldrow[data-drop=before]{box-shadow:inset 0 2px 0 #30d158}.atldrow[data-drop=after]{box-shadow:inset 0 -2px 0 #30d158}.atldrow[data-drop=inside]{box-shadow:inset 0 0 0 2px #30d158}
+.atldtip{color:var(--mute);font-size:.8rem;margin:8px 4px;line-height:1.4}
+.atldblocks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.atldblk{display:flex;flex-direction:column;align-items:flex-start;gap:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px;font:500 .82rem system-ui,-apple-system,sans-serif;cursor:grab;min-height:60px;text-align:left}
+.atldblk:hover{border-color:var(--acc)}
+.atldbi{display:block;width:100%;height:20px;border-radius:4px;background:var(--line)}
+.atldbi-titre{height:10px;width:70%;background:var(--ink);opacity:.6}.atldbi-texte{height:6px;box-shadow:0 9px 0 var(--line)}.atldbi-bouton{width:55%;background:var(--acc)}.atldbi-image{height:28px;background:linear-gradient(135deg,#9ec5ff,#b9a7ff)}
+.atldbi-grille{background:linear-gradient(90deg,var(--line) 30%,transparent 30% 35%,var(--line) 35% 65%,transparent 65% 70%,var(--line) 70%)}.atldbi-menu{height:8px;background:repeating-linear-gradient(90deg,var(--ink) 0 18%,transparent 18% 26%);opacity:.5}
+.atldc{min-width:0;min-height:0;display:flex;flex-direction:column}
+.atldbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--card)}
+.atldseg,.atldseg2{display:inline-flex;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px}
+.atldsb{border:0;background:none;color:var(--mute);font:600 .8rem system-ui,-apple-system,sans-serif;padding:4px 9px;border-radius:7px;cursor:pointer;min-height:26px}
+.atldsb[aria-pressed=true]{background:var(--acc);color:#fff}.atldsb.cur{box-shadow:inset 0 0 0 1px var(--acc);color:var(--ink)}
+.atldseg2.small .atldsb{font-size:.76rem;padding:3px 7px}
+.atldw{color:var(--mute);font-size:.78rem}.atldsp{flex:1}
+.atldpg{padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.85rem;max-width:40vw}
+.atldbar .chip{padding:4px 10px;min-height:28px}
+.atldmob{display:none}
+.atldst{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:12px;background:repeating-conic-gradient(var(--bg) 0 25%,var(--card) 0 50%) 0 0/16px 16px}
+.atldwr{flex:1;align-self:stretch;min-height:300px;background:#fff;border-radius:8px;box-shadow:0 6px 24px #0003;overflow:hidden;position:relative}
+.atldwr[style*=width]{flex:none}
+.atldfr{display:block;width:100%;height:100%;border:0;background:#fff}
+.atldband{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-top:1px solid var(--line);background:var(--card);font-size:.82rem}
+.atldband[hidden]{display:none}
+.atldband code{font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--h);border-radius:6px;padding:3px 8px;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.atldband .chip{padding:3px 10px}
+.atldwhy{color:var(--mute)}
+.atldwarn{color:#b25000;background:#fff3e0;border-radius:8px;padding:6px 9px;font-size:.8rem;margin:4px 0;flex-basis:100%}
+.atl[data-th=dark] .atldwarn,.atl[data-th=night] .atldwarn{color:#ffcc80;background:#3a2a10}
+.atldempty{padding:18px 14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.atldempty p{margin:0;color:var(--mute);font-size:.88rem}
+.atldhd{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.atldnm{font:600 12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);overflow-wrap:anywhere}
+.atldacts{display:flex;flex-wrap:wrap;gap:4px}
+.atldact{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;min-width:30px;min-height:28px;padding:2px 7px;font:600 .82rem system-ui,-apple-system,sans-serif;cursor:pointer}
+.atldact:disabled{opacity:.35;cursor:default}.atldact:not(:disabled):hover{border-color:var(--acc)}
+.atldscope{padding:8px 10px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}
+.atldscope small{color:var(--mute);font-size:.76rem}
+.atldrule{margin:0;font-size:.78rem;color:var(--mute);line-height:1.5}.atldrule code{color:var(--acc);font:600 12px ui-monospace,Menlo,Consolas,monospace}.atldrule .chip{padding:2px 9px;font-size:.76rem}
+.atldsec{border-bottom:1px solid var(--line);padding:0 10px}
+.atldsec>summary{cursor:pointer;padding:10px 0;font:700 .74rem system-ui,-apple-system,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:6px;list-style:none}
+.atldsec>summary::-webkit-details-marker{display:none}.atldsec>summary::before{content:'▸';font-size:.8rem}.atldsec[open]>summary::before{content:'▾'}
+.atldn{background:var(--acc);color:#fff;border-radius:999px;font-size:.68rem;padding:0 6px;letter-spacing:0}
+.atldf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;align-items:center;padding:5px 0}.atldf>.atldl2{grid-column:1;grid-row:1}.atldf>.atldx{grid-column:2;grid-row:1}.atldf>:nth-child(2){grid-column:1/-1;grid-row:2}
+.atldf.set .atldl2>span:first-child::after{content:' ●';color:var(--acc);font-size:.7em}
+.atldl2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:.8rem;font-weight:600;color:var(--ink);min-width:0}.atldl2 code{font:10.5px ui-monospace,Menlo,Consolas,monospace;color:var(--mute);overflow-wrap:anywhere}
+.atldx{border:0;background:none;color:var(--mute);cursor:pointer;min-width:24px;min-height:24px;border-radius:6px}.atldx:hover{background:var(--h);color:var(--ink)}
+.atldf input:not([type=color]):not([type=checkbox]):not([type=range]),.atldf select{min-width:0;width:100%;padding:4px 7px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:12.5px ui-monospace,Menlo,Consolas,monospace;min-height:28px}
+.atldnum{display:flex;gap:3px;align-items:center;min-width:0}.atldnum input{flex:1}.atldnum select{width:auto!important;flex:none;font-size:11.5px!important}
+.atldpm{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;min-width:24px;min-height:28px;cursor:pointer;font-weight:700}
+.atldu{font-size:.75rem;color:var(--mute)}
+.atldcol2{display:flex;flex-direction:column;gap:5px;min-width:0}
+.atldpre{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.atldchip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:2px 9px;font:500 .74rem system-ui,-apple-system,sans-serif;cursor:pointer;min-height:24px}
+.atldchip:hover,.atldchip[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.atldcolor{display:flex;gap:5px;align-items:center}.atldcolor input[type=color]{width:34px;height:28px;padding:0;border:1px solid var(--line);border-radius:7px;background:none;flex:none;cursor:pointer}
+.atldpal{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.atldsw{width:24px;height:24px;border-radius:6px;border:1px solid #0003;cursor:pointer;padding:0}.atldsw[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
+.atldgrad{width:44px;height:24px;border-radius:6px;border:1px solid #0002;cursor:pointer}.atldgrad[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
+.atldrng{display:flex;gap:6px;align-items:center}.atldrng input{flex:1}.atldrng output{font-size:.78rem;color:var(--mute);min-width:40px}
+.atldchk{display:flex;gap:6px;align-items:center;font-size:.8rem;padding:2px 0 6px}
+.atldbox{position:relative;display:grid;grid-template-columns:44px 1fr 44px;grid-template-rows:auto auto auto;gap:3px;align-items:center;justify-items:center;border-radius:8px;padding:6px;font-size:.7rem}
+.atldbox.margin{border:1px dashed #ff9f0a;background:#ff9f0a10}.atldbox.padding{border:1px solid #30d158;background:#30d15810}
+.atldbox input{width:44px!important;text-align:center;padding:3px!important}
+.atldbox .atldbi-top{grid-column:2;grid-row:1}.atldbox .atldbi-left{grid-column:1;grid-row:2}.atldbox .atldbi-right{grid-column:3;grid-row:2}.atldbox .atldbi-bottom{grid-column:2;grid-row:3}
+.atldbc{grid-column:2;grid-row:2;color:var(--mute)}
+.atldlink{position:absolute;right:4px;top:4px;border:0;background:none;cursor:pointer;font-size:.8rem;min-width:24px;min-height:24px}
+.atldstabs{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--line);flex:none}
+.atldstab{border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:999px;padding:4px 11px;font:600 .78rem system-ui,-apple-system,sans-serif;white-space:nowrap;cursor:pointer;min-height:30px}
+.atldstab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+div.atldsec{padding:6px 10px}
+@media (max-width:1100px){.atldz{grid-template-columns:210px minmax(0,1fr) 300px}}
+@media (max-width:700px){
+ .atldz{grid-template-columns:1fr;position:relative}
+ .atldl{display:none;position:absolute;left:0;top:0;bottom:0;width:86%;max-width:340px;z-index:6;box-shadow:8px 0 28px #0008}
+ .atldz.lopen .atldl{display:flex}.atldlx{display:inline-block;margin:4px}
+ .atldr{display:none;position:absolute;left:0;right:0;bottom:0;max-height:52%;z-index:5;border:0;border-top:2px solid var(--acc);border-radius:14px 14px 0 0;box-shadow:0 -8px 24px #0006;padding-bottom:env(safe-area-inset-bottom)}
+ .atldz.ropen .atldr{display:flex;flex-direction:column}
+ .atldmob{display:inline-block}.atldw{display:none}
+ .atldmode .atldsb{padding:5px 10px}
+}
+.atldclose{align-self:flex-end;padding:3px 10px!important;font-size:.8rem!important}
+.atl:is([data-th=dark],[data-th=night]) :is(.atldz .atldsb[aria-pressed=true],.atldrow[aria-current=true],.atldstab[aria-selected=true],.atldn,.atldz .chip.on){color:#0b1220}
+.atlmin>:not(.atlpanh){display:none!important}.atlmin{max-height:none!important;overflow:hidden!important}
+.atlminb{padding:3px 10px!important;font-size:.78rem!important;min-height:26px;white-space:nowrap}
 
 </style>
 </head>
@@ -750,14 +851,18 @@ function atlIaPanel(ctx){const root=atlEl('aside','atlai');root.hidden=true;root
  let c=atlIaLoad(),ctl=null,atts=[],chatId=(()=>{const id=CHATS.acur();return id&&CHATS.get(id)?id:''})();
  const msgsOf=()=>{const ch=chatId&&CHATS.get(chatId);return ch?ch.m:[]};
  const note=t=>{const p=atlEl('p','atlain',t);log.append(p);log.scrollTop=log.scrollHeight;return p};
- const code=(txt,lang)=>{const w=atlEl('div','atlaic'),pre=atlEl('pre'),cd=atlEl('code',null,txt);pre.append(cd);pre.tabIndex=0;pre.setAttribute('aria-label','Code proposé');const bar=atlEl('div','atlaib');
+ const code=(txt,lang,prev)=>{const w=atlEl('div','atlaic'),pre=atlEl('pre'),cd=atlEl('code',null,txt);pre.append(cd);pre.tabIndex=0;pre.setAttribute('aria-label','Code proposé');const bar=atlEl('div','atlaib');
   const mk=(t,tt,fn)=>{const b=atlEl('button','chip',t);b.type='button';b.title=tt;b.setAttribute('aria-label',tt);b.onclick=fn;bar.append(b)};
   mk('📋 Copier','Copier ce code',()=>{try{navigator.clipboard.writeText(txt).then(()=>ctx.msg('Copié'),()=>ctx.msg('Copie impossible'))}catch(e){ctx.msg('Copie impossible')}});
-  mk('↧ Insérer','Insérer ce code à l\'endroit du curseur',()=>ctx.insert(txt));
+  // ⇄ Remplacer : le robot propose une nouvelle version d'un code qui existe déjà (même règle CSS, même fonction, même élément, ou l'ancien code cité juste avant)
+  {const rp=ctx.replacePlan?ctx.replacePlan(txt,lang,prev||[]):null;if(rp)mk('⇄ Remplacer dans '+rp.f.split('/').pop(),'Remplacer dans '+rp.f.split('/').pop()+' : '+rp.what+' (ligne '+rp.line+')',()=>ctx.applyReplace(rp))}
+  {const pl=ctx.insertPlan?ctx.insertPlan(txt,lang):null;
+   if(pl&&pl.f){mk('↧ Insérer dans '+pl.f.split('/').pop(),'Insérer dans '+pl.f.split('/').pop()+' : au bon endroit'+(pl.create?' (nouveau fichier, relié à la page)':''),()=>ctx.smartInsert(txt,lang));const m=atlEl('button','chip atlaiwh','▾');m.type='button';m.title='Choisir où insérer ce code';m.setAttribute('aria-label',m.title);m.setAttribute('aria-haspopup','menu');m.onclick=()=>ctx.insertMenu(m,txt,lang);bar.append(m)}
+   else mk('↧ Insérer','Insérer ce code à l\'endroit du curseur',()=>ctx.insert(txt))}
   mk('⤓ Remplacer le fichier','Remplacer tout le fichier ouvert par ce code',()=>{if(ctx.smartReplace&&ctx.smartReplace(txt,atlCodeKind(txt,lang)))return;const f=ctx.file();if(!f){ctx.msg('Ouvre un fichier d\'abord.');return}ctx.sure('Remplacer tout le contenu de « '+f.name+' » par ce code ? (tu peux annuler avec ↶)','Remplacer').then(y=>{if(y)ctx.replace(txt)})});
   w.append(pre,bar);return w};
  const say=(role,text,tag)=>{const d=atlEl('div','atlaib2 '+role);d.append(atlEl('b',null,role==='user'?'Toi':'Assistant'));if(role!=='user'){const pr=atlIaParse(text);if(pr.edits.length)text=(pr.text||'Voici ce que je propose.')+'\n\n(✎ '+pr.edits.length+' modification'+(pr.edits.length>1?'s':'')+' proposée'+(pr.edits.length>1?'s':'')+')'}
-  text.split(/```/).forEach((part,i)=>{if(i%2===0){if(part.trim())d.append(atlEl('p',null,part.trim()))}else{{const lg=(/^([\w+-]*)\n/.exec(part)||['',''])[1];d.append(code(part.replace(/^[\w+-]*\n/,'').replace(/\n$/,''),lg))}}});if(tag)d.append(atlEl('small','atlaitag',tag));log.append(d);log.scrollTop=log.scrollHeight;return d};
+  {const seen=[];text.split(/```/).forEach((part,i)=>{if(i%2===0){if(part.trim())d.append(atlEl('p',null,part.trim()))}else{{const lg=(/^([\w+-]*)\n/.exec(part)||['',''])[1],tx=part.replace(/^[\w+-]*\n/,'').replace(/\n$/,'');d.append(code(tx,lg,seen.slice()));seen.push(tx)}}})}if(tag)d.append(atlEl('small','atlaitag',tag));log.append(d);log.scrollTop=log.scrollHeight;return d};
  // ✎ Modifier (dernière question) et 🔄 Régénérer (dernière réponse)
  const marks=()=>{log.querySelectorAll('.atlacts').forEach(x=>x.remove());const m=msgsOf();if(!m.length)return;const bs=[...log.querySelectorAll('.atlaib2')];const lu=[...bs].reverse().find(x=>x.classList.contains('user')),la=bs[bs.length-1];
   if(lu){const a=atlEl('div','atlacts'),b=atlEl('button','chip','✎ Modifier');b.type='button';b.setAttribute('aria-label','Modifier ta dernière question et la renvoyer');b.onclick=()=>{if(ctl)return;const mm=msgsOf();let i=mm.length-1;while(i>=0&&mm[i].r!=='user')i--;if(i<0)return;ta.value=mm[i].v||mm[i].c;CHATS.cut(chatId,i);if(!CHATS.get(chatId)){chatId='';CHATS.acur('')}drawLog();ta.focus()};a.append(b);lu.append(a)}
@@ -951,6 +1056,459 @@ function atlClassList(files,active){const out=[],seen=new Set(),add=(c,d)=>{if(!
  Object.keys(files||{}).filter(f=>/\.css$/i.test(f)).forEach(f=>{String(files[f]).replace(/\/\*[\s\S]*?\*\//g,'').replace(/\.(-?[_a-zA-Z][\w-]*)(?=[^{}]*\{)/g,(m,c)=>{add(c,'ta classe ('+f.split('/').pop()+')');return m})});
  const h=String((files||{})[active]||files['index.html']||'');if(/npm\/bootstrap@/.test(h))ATL_CLS.bootstrap.forEach(([c,d])=>add(c,'Bootstrap : '+d));if(/tailwindcss/.test(h))ATL_CLS.tailwind.forEach(([c,d])=>add(c,'Tailwind : '+d));return out}
 
+// ===================== MODE DESIGN DE L'ATELIER =====================
+// Partie 1 : le « moteur » (fonctions sans écran, testables à part).
+// Il lit et écrit le CSS (règles, @media, :hover) et déplace / ajoute des balises dans le HTML,
+// en gardant le code propre et lisible (indentation, une propriété par ligne, jamais de style="…").
+
+// Tailles d'écran : la largeur de l'aperçu et le @media où s'écrivent les réglages
+const ATL_DDEV={pc:{w:0,t:'PC',m:''},tab:{w:768,t:'Tablette',m:'(max-width: 900px)'},tel:{w:390,t:'Téléphone',m:'(max-width: 600px)'}};
+// États : normal, au survol de la souris, pendant le clic, au clavier
+const ATL_DST={n:{s:'',t:'Normal'},h:{s:':hover',t:'Au survol'},a:{s:':active',t:'Au clic'},f:{s:':focus-visible',t:'Au clavier'}};
+
+const atlDNs=s=>String(s||'').toLowerCase().replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ').replace(/\s*([>+~,])\s*/g,'$1').trim();
+const atlDNm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
+
+// Position de l'accolade fermante qui correspond à celle en k (en sautant commentaires et textes entre guillemets)
+function atlDClose(css,k){let d=0;const n=css.length;for(let j=k;j<n;j++){const c=css[j];
+  if(c==='/'&&css[j+1]==='*'){const e=css.indexOf('*/',j+2);j=e<0?n:e+1;continue}
+  if(c==='"'||c==="'"){j++;while(j<n&&css[j]!==c){if(css[j]==='\\')j++;j++}continue}
+  if(c==='{')d++;else if(c==='}'){d--;if(!d)return j}}return n}
+
+// Toutes les règles (avec leur @media) et tous les blocs @media du haut du fichier, avec leurs positions
+function atlDParse(css){const rules=[],blocks=[],n=css.length;
+ const scan=(a,b,media)=>{let j=a;while(j<b){
+   while(j<b&&/\s/.test(css[j]))j++;if(j>=b)break;
+   if(css[j]==='/'&&css[j+1]==='*'){const e=css.indexOf('*/',j+2);j=e<0?b:e+2;continue}
+   if(css[j]==='}'||css[j]===';'){j++;continue}
+   const st=j;let k=j;
+   while(k<b&&css[k]!=='{'&&css[k]!==';'&&css[k]!=='}'){if(css[k]==='/'&&css[k+1]==='*'){const e=css.indexOf('*/',k+2);k=e<0?b:e+2;continue}if(css[k]==='"'||css[k]==="'"){const q=css[k];k++;while(k<b&&css[k]!==q&&css[k]!=='\n'){if(css[k]==='\\')k++;k++}}k++}
+   if(k>=b)break;if(css[k]!=='{'){j=k+1;continue}
+   const head=css.slice(st,k).replace(/\/\*[\s\S]*?\*\//g,'').trim(),end=Math.min(atlDClose(css,k),b);
+   if(head.charAt(0)==='@'){if(/^@media\b/i.test(head)&&!media){const m=head.replace(/^@media\s*/i,'').trim();blocks.push({media:m,a:st,is:k+1,ie:end,b:end+1});scan(k+1,end,m)}}
+   else rules.push({sel:head,media,a:st,bs:k+1,be:end,b:end+1});
+   j=end+1}};
+ scan(0,n,'');return {rules,blocks}}
+
+// Les déclarations « propriété: valeur; » d'un bloc, avec leurs positions dans ce bloc
+function atlDDecls(body){const out=[],n=body.length;let j=0;
+ while(j<n){while(j<n&&/[\s;]/.test(body[j]))j++;if(j>=n)break;
+  if(body[j]==='/'&&body[j+1]==='*'){const e=body.indexOf('*/',j+2);j=e<0?n:e+2;continue}
+  const a=j;let k=j,par=0;while(k<n){const c=body[k];if(c==='"'||c==="'"){k++;while(k<n&&body[k]!==c){if(body[k]==='\\')k++;k++}k++;continue}if(c==='/'&&body[k+1]==='*'){const e=body.indexOf('*/',k+2);k=e<0?n:e+2;continue}if(c==='(')par++;else if(c===')')par--;else if(c===';'&&par<=0)break;else if(c==='{'||c==='}')break;k++}
+  const txt=body.slice(a,k),i=txt.indexOf(':');const b=k<n&&body[k]===';'?k+1:k;
+  if(i>0){const p=txt.slice(0,i).trim().toLowerCase(),v=txt.slice(i+1).replace(/\/\*[\s\S]*?\*\//g,'').trim();if(/^-?-?[a-z][\w-]*$/i.test(p))out.push({p,v,a,b})}
+  if(k<n&&(body[k]==='{'||body[k]==='}')){j=k+1;continue}j=b}
+ return out}
+
+// Valeurs écrites pour ce sélecteur (dans ce @media) : { "font-size": "18px", … }
+function atlDGet(css,sel,media){const o={},ns=atlDNs(sel),nm=atlDNm(media);atlDParse(css).rules.forEach(r=>{if(atlDNs(r.sel)===ns&&atlDNm(r.media)===nm)atlDDecls(css.slice(r.bs,r.be)).forEach(d=>{o[d.p]=d.v})});return o}
+
+// Écrit (ou retire si val est vide) « prop: val; » dans la règle sel, au bon endroit.
+// Renvoie { css, at } : at = position de la ligne écrite (-1 si rien n'a changé).
+function atlDSet(css,sel,prop,val,media){val=String(val==null?'':val).replace(/[{};<>]/g,'').trim();prop=String(prop).trim().toLowerCase();media=media||'';
+ const P=atlDParse(css),ns=atlDNs(sel),nm=atlDNm(media),R=P.rules.filter(r=>atlDNs(r.sel)===ns&&atlDNm(r.media)===nm),r=R[R.length-1];
+ if(r){const body=css.slice(r.bs,r.be),D=atlDDecls(body).filter(d=>d.p===prop),d=D[D.length-1];
+  if(d){if(val){const nb=body.slice(0,d.a)+prop+': '+val+';'+body.slice(d.b);return {css:css.slice(0,r.bs)+nb+css.slice(r.be),at:r.bs+d.a}}
+   // retirer la ligne entière
+   let a=d.a,b=d.b;const ls=body.lastIndexOf('\n',a-1)+1;if(/^[ \t]*$/.test(body.slice(ls,a))){a=ls;const nl=body.indexOf('\n',b);if(nl>=0&&/^[ \t]*$/.test(body.slice(b,nl)))b=nl+1}
+   const nb=body.slice(0,a)+body.slice(b);
+   // règle vide : on l'enlève (et son @media s'il devient vide)
+   if(!atlDDecls(nb).length&&!/\/\*/.test(nb)){let ra=r.a,rb=r.b;const l0=css.lastIndexOf('\n',ra-1)+1;if(/^[ \t]*$/.test(css.slice(l0,ra)))ra=l0;while(rb<css.length&&/[ \t]/.test(css[rb]))rb++;if(css[rb]==='\n')rb++;
+    let out=css.slice(0,ra)+css.slice(rb);if(media){const bk=atlDParse(out).blocks.find(x=>atlDNm(x.media)===nm&&!out.slice(x.is,x.ie).trim());if(bk){let ba=bk.a,bb=bk.b;const l1=out.lastIndexOf('\n',ba-1)+1;if(/^[ \t]*$/.test(out.slice(l1,ba)))ba=l1;if(out[bb]==='\n')bb++;out=out.slice(0,ba)+out.slice(bb)}}
+    out=out.replace(/\n{3,}/g,'\n\n').replace(/\s+$/,'')+(out.trim()?'\n':'');return {css:out,at:Math.min(ra,out.length)}}
+   return {css:css.slice(0,r.bs)+nb+css.slice(r.be),at:r.a}}
+  if(!val)return {css,at:-1};
+  const first=atlDDecls(body)[0];let ind=media?'    ':'  ';if(first){const ls=body.lastIndexOf('\n',first.a-1)+1,w=body.slice(ls,first.a);if(/^[ \t]+$/.test(w))ind=w}
+  if(!/\n/.test(body)&&first){/* règle sur une seule ligne : on garde ce style */let b2=body.replace(/\s+$/,'');if(!/;$/.test(b2))b2+=';';const nb=b2+' '+prop+': '+val+'; ';return {css:css.slice(0,r.bs)+nb+css.slice(r.be),at:r.bs+b2.length+1}}
+  let b2=body.replace(/\s+$/,'');if(b2.trim()&&!/[;{]$/.test(b2.trim()))b2+=';';const close=css.slice(css.lastIndexOf('\n',r.be-1)+1,r.be);const cin=/^[ \t]*$/.test(close)?close:(media?'  ':'');
+  const nb=b2+'\n'+ind+prop+': '+val+';\n'+cin;return {css:css.slice(0,r.bs)+nb+css.slice(r.be),at:r.bs+b2.length+1+ind.length}}
+ if(!val)return {css,at:-1};
+ if(!media&&atlDNs(sel)===':root'){/* variables : tout en haut du fichier (après le commentaire du début) */const m=/^\s*(\/\*[\s\S]*?\*\/\s*)?/.exec(css),k=m?m[0].length:0,txt=':root {\n  '+prop+': '+val+';\n}\n\n';return {css:css.slice(0,k)+txt+css.slice(k),at:k+10}}
+ if(!media){const txt=sel+' {\n  '+prop+': '+val+';\n}\n',blk=P.blocks[0];
+  if(blk){let a=blk.a;const ls=css.lastIndexOf('\n',a-1)+1;if(/^[ \t]*$/.test(css.slice(ls,a)))a=ls;return {css:css.slice(0,a)+txt+'\n'+css.slice(a),at:a+sel.length+5}}
+  const base=css.replace(/\s+$/,''),pre=base?base+'\n\n':'';return {css:pre+txt,at:pre.length+sel.length+5}}
+ const blk=P.blocks.filter(x=>atlDNm(x.media)===nm).pop(),txt='  '+sel+' {\n    '+prop+': '+val+';\n  }\n';
+ if(blk){const pre=css.slice(0,blk.ie).replace(/\s+$/,'')+'\n'+(css.slice(blk.is,blk.ie).trim()?'\n':'');return {css:pre+txt+css.slice(blk.ie),at:pre.length+sel.length+9}}
+ const base=css.replace(/\s+$/,''),pre=(base?base+'\n\n':'')+'@media '+media+' {\n';return {css:pre+txt+'}\n',at:pre.length+sel.length+9}}
+
+// Ajoute un bloc CSS entier (ex. @keyframes ou règles d'un bloc prêt) s'il n'existe pas déjà
+function atlDEnsure(css,key,block){if(css.indexOf(key)>=0)return css;const b=css.replace(/\s+$/,'');return (b?b+'\n\n':'')+block.trim()+'\n'}
+
+// Ajoute les règles d'un bloc prêt qui manquent (une règle déjà là n'est pas recopiée)
+function atlDEnsureRules(css,add){const have=new Set(atlDParse(css).rules.map(r=>atlDNs(r.sel)+'|'+atlDNm(r.media)));let out=css.replace(/\s+$/,'');atlDParse(add).rules.forEach(r=>{if(have.has(atlDNs(r.sel)+'|'+atlDNm(r.media)))return;out+=(out?'\n\n':'')+add.slice(r.a,r.b).trim()});return out+'\n'}
+// Fusionne un morceau de CSS dans un fichier : une règle qui existe déjà (même sélecteur, même @media) reçoit ses propriétés
+// (remplacées ou ajoutées), une nouvelle règle va au bon endroit (avant les @media, ou dans le bon @media). Renvoie { css, at, n }.
+function atlDMergeCss(css,add){const P=atlDParse(add);let out=css,at=-1,n=0;const rest=[];
+ P.rules.forEach(r=>{const D=atlDDecls(add.slice(r.bs,r.be));if(!D.length)return;D.forEach(d=>{const x=atlDSet(out,r.sel.replace(/\s+/g,' ').trim(),d.p,d.v,r.media);out=x.css;if(at<0&&x.at>=0)at=x.at});n++});
+ // ce qui n'est pas une règle simple (@keyframes, @font-face, @import…) : ajouté tel quel s'il n'existe pas
+ const blocks=[];let j=0;const t=add;while(j<t.length){const k=t.indexOf('@',j);if(k<0)break;if(/^@(media)\b/i.test(t.slice(k))){j=k+6;continue}const m=/^@[\w-]+[^{;]*/.exec(t.slice(k));if(!m){j=k+1;continue}const e=t.indexOf('{',k),sc=t.indexOf(';',k);if(sc>=0&&(e<0||sc<e)){blocks.push(t.slice(k,sc+1));j=sc+1;continue}if(e<0)break;const c=atlDClose(t,e);blocks.push(t.slice(k,c+1));j=c+1}
+ blocks.forEach(b=>{const key=b.split('{')[0].replace(/\s+/g,' ').trim();if(out.indexOf(key)>=0)return;if(/^@import/i.test(b)){out=b+'\n'+out;at=0}else{const base=out.replace(/\s+$/,'');at=base.length+(base?2:0);out=base+(base?'\n\n':'')+b.trim()+'\n'}n++});
+ return {css:out,at,n}}
+
+// Variables de couleur : :root { --nom: valeur; }
+function atlDVars(css){const o={};atlDParse(css).rules.filter(r=>atlDNs(r.sel)===':root'&&!r.media).forEach(r=>atlDDecls(css.slice(r.bs,r.be)).forEach(d=>{if(/^--/.test(d.p))o[d.p]=d.v}));return o}
+
+// ---------- HTML ----------
+// Retrait de la ligne où commence pos ('' si la balise n'est pas seule au début de sa ligne)
+function atlDInd(src,pos){const ls=src.lastIndexOf('\n',pos-1)+1,w=src.slice(ls,pos);return /^[ \t]*$/.test(w)?w:null}
+function atlDReind(txt,from,to){if(from===to)return txt;return txt.split('\n').map((l,i)=>i&&l.startsWith(from)?to+l.slice(from.length):(i&&!l.trim()?l:i?to+l.replace(/^[ \t]*/,''):l)).join('\n')}
+// Insère du HTML avant / après / dans (à la fin de) l'élément t. Renvoie { src, start } (start = début de la balise insérée)
+function atlDPlace(src,t,where,html,fromInd){const it=atlDInd(src,t.start),ind=it==null?'':it;fromInd=fromInd==null?'':fromInd;
+ if(where==='inside'&&!t.void){const inner=ind+'  ',T=atlDReind(html,fromInd,inner),mid=src.slice(t.openEnd,t.closeStart);
+  if(!mid.trim()){const ins='\n'+inner+T+'\n'+ind;return {src:src.slice(0,t.openEnd)+ins+src.slice(t.closeStart),start:t.openEnd+1+inner.length}}
+  const k=t.openEnd+mid.replace(/\s+$/,'').length;const ins='\n'+inner+T;return {src:src.slice(0,k)+ins+src.slice(k),start:k+1+inner.length}}
+ const T=atlDReind(html,fromInd,ind);
+ if(where==='before'){if(it!=null){const ls=t.start-ind.length;return {src:src.slice(0,ls)+ind+T+'\n'+src.slice(ls),start:ls+ind.length}}return {src:src.slice(0,t.start)+T+' '+src.slice(t.start),start:t.start}}
+ const ins=(it!=null?'\n'+ind:' ')+T;return {src:src.slice(0,t.end)+ins+src.slice(t.end),start:t.end+(it!=null?1+ind.length:1)}}
+// Déplace l'élément n avant / après / dans t. Renvoie { src, start } ou null si impossible (t est dans n)
+function atlDMove(src,n,t,where){if(!n||!t||n===t)return null;for(let q=t;q;q=q.parent)if(q===n)return null;
+ const txt=src.slice(n.start,n.end),fi=atlDInd(src,n.start);let a=n.start,b=n.end;
+ if(fi!=null){const ls=n.start-fi.length,nl=src.indexOf('\n',b);if(nl>=0&&/^[ \t]*$/.test(src.slice(b,nl))){a=ls;b=nl+1}}
+ const ip=where==='before'?(atlDInd(src,t.start)!=null?t.start-atlDInd(src,t.start).length:t.start):where==='after'?t.end:t.closeStart;
+ if(ip>=b){const r=atlDPlace(src,t,where,txt,fi||'');return {src:r.src.slice(0,a)+r.src.slice(b),start:r.start-(b-a)}}
+ const s2=src.slice(0,a)+src.slice(b);const r=atlDPlace(s2,t,where,txt,fi||'');return r}
+
+// Chemin de f vu depuis la page (ex. page « blog/a.html », fichier « style.css » → « ../style.css »)
+function atlDRel(page,f){const a=String(page).split('/').slice(0,-1),b=String(f).split('/');let i=0;while(i<a.length&&i<b.length-1&&a[i]===b[i])i++;return '../'.repeat(a.length-i)+b.slice(i).join('/')}
+// Nom de classe proposé pour un élément qui n'en a pas
+const ATL_DNAME={h1:'titre',h2:'titre',h3:'sous-titre',h4:'sous-titre',p:'texte',a:'lien',button:'bouton',img:'image',section:'section',div:'bloc',ul:'liste',ol:'liste',li:'element',nav:'menu',header:'entete',footer:'pied',form:'formulaire',input:'champ',textarea:'champ',label:'etiquette',article:'carte',main:'contenu',span:'mot',figure:'figure',video:'video',table:'tableau'};
+function atlDClassName(tag,html,css){const base=ATL_DNAME[tag]||tag;let nm=base,k=2;const used=x=>new RegExp('(^|[\\s"\'.])'+x+'(?![\\w-])').test(html+'\n'+css);while(used(nm)){nm=base+'-'+k;k++}return nm}
+// Sélecteur à utiliser : la 1re classe (le plus réutilisable), sinon #id
+function atlDSel(n){const at=' '+(n.attrs||''),cl=/\sclass\s*=\s*["']([^"']*)["']/i.exec(at),c1=cl&&cl[1].trim().split(/\s+/).filter(Boolean),id=/\sid\s*=\s*["']([\w-]+)["']/i.exec(at);
+ if(c1&&c1.length&&/^[A-Za-z_-][\w-]*$/.test(c1[0]))return '.'+c1[0];if(id)return '#'+id[1];if(n.tag==='body')return 'body';return ''}
+function atlDClasses(n){const cl=/\sclass\s*=\s*["']([^"']*)["']/i.exec(' '+(n.attrs||''));return cl?cl[1].trim().split(/\s+/).filter(Boolean):[]}
+function atlDAttr(n,name){const m=new RegExp('\\s'+name+'\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))','i').exec(' '+(n.attrs||''));return m?(m[1]!=null?m[1]:m[2]!=null?m[2]:m[3]):null}
+
+// Blocs prêts (« ＋ Ajouter ») : [id, nom, html, css à ajouter si absent (clé = sélecteur)]
+const ATL_DBLOCKS=[
+ ['titre','Titre','<h2>Mon titre</h2>'],
+ ['texte','Paragraphe','<p>Écris ton texte ici. Double-clique dessus pour le modifier.</p>'],
+ ['bouton','Bouton','<a class="bouton" href="#">Mon bouton</a>',['.bouton','.bouton {\n  display: inline-block;\n  padding: 10px 18px;\n  border-radius: 10px;\n  background-color: #2457d6;\n  color: #ffffff;\n  font-weight: 600;\n  text-decoration: none;\n}\n\n.bouton:hover {\n  background-color: #1b45ad;\n}']],
+ ['lien','Lien','<a href="#">Mon lien</a>'],
+ ['image','Image','<img src="IMAGE" alt="Décris l\'image en quelques mots">',['img','img {\n  max-width: 100%;\n  height: auto;\n}']],
+ ['liste','Liste','<ul>\n  <li>Premier point</li>\n  <li>Deuxième point</li>\n  <li>Troisième point</li>\n</ul>'],
+ ['carte','Carte','<article class="carte">\n  <h3>Titre de la carte</h3>\n  <p>Une phrase pour décrire.</p>\n</article>',['.carte','.carte {\n  padding: 16px;\n  border: 1px solid #e5e5ea;\n  border-radius: 12px;\n  background-color: #ffffff;\n}']],
+ ['grille','3 colonnes','<div class="grille">\n  <article class="carte">\n    <h3>Un</h3>\n    <p>Texte.</p>\n  </article>\n  <article class="carte">\n    <h3>Deux</h3>\n    <p>Texte.</p>\n  </article>\n  <article class="carte">\n    <h3>Trois</h3>\n    <p>Texte.</p>\n  </article>\n</div>',['.grille','.grille {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\n  gap: 16px;\n}\n\n.carte {\n  padding: 16px;\n  border: 1px solid #e5e5ea;\n  border-radius: 12px;\n  background-color: #ffffff;\n}']],
+ ['section','Section','<section class="section">\n  <h2>Titre de la section</h2>\n  <p>Le texte de la section.</p>\n</section>',['.section','.section {\n  padding: 32px 16px;\n}']],
+ ['menu','Menu','<nav class="menu">\n  <a href="#">Accueil</a>\n  <a href="#">Projets</a>\n  <a href="#">Contact</a>\n</nav>',['.menu','.menu {\n  display: flex;\n  gap: 16px;\n  flex-wrap: wrap;\n}']],
+ ['entete','En-tête','<header class="entete">\n  <strong>Mon site</strong>\n  <nav class="menu">\n    <a href="#">Accueil</a>\n    <a href="#">Contact</a>\n  </nav>\n</header>',['.entete','.entete {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 12px 16px;\n  border-bottom: 1px solid #e5e5ea;\n}\n\n.menu {\n  display: flex;\n  gap: 16px;\n}']],
+ ['pied','Pied de page','<footer class="pied">\n  <p>© 2026 · Mon site</p>\n</footer>',['.pied','.pied {\n  padding: 24px 16px;\n  text-align: center;\n  color: #6e6e73;\n}']],
+ ['form','Formulaire','<form class="formulaire">\n  <label for="nom">Ton nom</label>\n  <input id="nom" name="nom" type="text">\n  <label for="message">Ton message</label>\n  <textarea id="message" name="message" rows="4"></textarea>\n  <button type="submit">Envoyer</button>\n</form>',['.formulaire','.formulaire {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  max-width: 420px;\n}']],
+ ['citation','Citation','<blockquote>\n  <p>« Une belle phrase. »</p>\n</blockquote>'],
+ ['separateur','Séparateur','<hr>'],
+ ['bloc','Bloc vide','<div class="bloc">\n</div>',['.bloc','.bloc {\n  min-height: 60px;\n  padding: 16px;\n}']]];
+
+// Une phrase simple pour chaque propriété (affichée sous le code écrit)
+const ATL_DEXP={color:'la couleur du texte','background-color':'la couleur du fond','background-image':'une image ou un dégradé en fond','background-size':'comment l\'image de fond remplit la zone','font-family':'la police','font-size':'la taille du texte','font-weight':'l\'épaisseur du texte (400 normal, 700 gras)','font-style':'l\'italique','line-height':'la hauteur des lignes (l\'interligne)','letter-spacing':'l\'espace entre les lettres','text-align':'l\'alignement du texte','text-transform':'les majuscules','text-decoration':'le soulignement ou le barré',padding:'l\'espace à l\'intérieur, entre le bord et le contenu',margin:'l\'espace à l\'extérieur, autour de l\'élément',width:'la largeur','max-width':'la largeur maximum (l\'élément ne dépasse jamais cette taille)',height:'la hauteur','min-height':'la hauteur minimum','border-radius':'l\'arrondi des coins',border:'la bordure (épaisseur, style, couleur)','box-shadow':'l\'ombre',display:'la façon dont l\'élément se place (bloc, en ligne, flex, grille, caché)','flex-direction':'le sens des éléments (en ligne ou en colonne)','justify-content':'la répartition dans le sens principal','align-items':'l\'alignement dans l\'autre sens',gap:'l\'espace entre les éléments','flex-wrap':'le passage à la ligne quand il manque de place','grid-template-columns':'les colonnes de la grille','grid-column':'le nombre de colonnes que l\'élément occupe',flex:'la place prise dans une boîte flex','align-self':'l\'alignement de cet élément seul',position:'la façon dont l\'élément est positionné',top:'la distance depuis le haut',left:'la distance depuis la gauche',right:'la distance depuis la droite',bottom:'la distance depuis le bas','z-index':'quel élément passe devant (le plus grand passe devant)',opacity:'la transparence (1 = opaque, 0 = invisible)',transform:'une transformation (agrandir, monter, tourner)',transition:'un changement en douceur au lieu d\'un coup',cursor:'la forme de la souris',overflow:'ce qui se passe quand le contenu dépasse',animation:'une animation','object-fit':'comment l\'image remplit son cadre','aspect-ratio':'les proportions (largeur / hauteur)'};
+
+// ===================== Partie 2 : l'écran du mode Design =====================
+// A = ce que l'Atelier prête au mode Design (fichiers, enregistrement, fenêtres…)
+function atlDesign(A){
+ const P=A.P,S=A.S,root=A.root;const D=S.set.dz||(S.set.dz={});if(!ATL_DDEV[D.dev])D.dev='pc';if(!D.open)D.open={texte:1,fond:1,espaces:1};D.st='n';
+ let on=false,page='',pos=-1,tree=null,cf='',doc=null,win=null,ov=null,curCls='',editing=null,drag=null,lastBand=null;
+ const undo=[],redo=[];let lastKey='',lastT=0;
+ const E=atlEl,files=()=>P().files,isSmall=()=>!!(window.matchMedia&&matchMedia('(max-width:700px)').matches);
+ const btn=(t,cls,title,fn)=>{const b=E('button',cls||'chip',t);b.type='button';if(title){b.title=title;const vis=String(t||'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().toLowerCase();if(!vis||title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').includes(vis))b.setAttribute('aria-label',title)}if(fn)b.onclick=fn;return b};
+ const scope=()=>ATL_DDEV[D.scope||D.dev]||ATL_DDEV.pc;
+ // ---------- écran ----------
+ const dz=E('div','atldz');dz.hidden=true;dz.setAttribute('role','region');dz.setAttribute('aria-label','Mode Design');
+ const dl=E('div','atldl'),dc=E('div','atldc'),dr=E('div','atldr');dr.setAttribute('aria-label','Réglages de l\'élément choisi');dr.setAttribute('role','region');
+ const lt=E('div','atldlt');lt.setAttribute('role','tablist');const lb=E('div','atldlb');dl.append(lt,lb);
+ const LT=[['cal','Calques'],['add','＋ Ajouter']];
+ const drawLt=()=>{lt.textContent='';LT.forEach(([k,t])=>{const b=btn(t,'atldtab');b.setAttribute('role','tab');b.setAttribute('aria-selected',String((D.lt||'cal')===k));b.onclick=()=>{D.lt=k;A.save();drawLt();drawLeft()};lt.append(b)});if(isSmall()){const x=btn('✕','chip atldlx','Fermer le panneau',()=>{dz.classList.remove('lopen')});lt.append(x)}};
+ // barre du centre : écran, page, sélection / navigation, annuler
+ const bar=E('div','atldbar');const devs=E('div','atldseg');devs.setAttribute('role','group');devs.setAttribute('aria-label','Taille d\'écran');
+ const wlab=E('small','atldw');const pg=E('select','atldpg');pg.setAttribute('aria-label','Page affichée');
+ const modeSeg=E('div','atldseg');modeSeg.setAttribute('role','group');modeSeg.setAttribute('aria-label','Clic dans la page');
+ const bU=btn('↶','chip','Annuler (Ctrl+Z)',()=>doUndo()),bR=btn('↷','chip','Rétablir (Ctrl+Y)',()=>doRedo());
+ const bLay=btn('Calques','chip atldmob','Calques et blocs à ajouter',()=>{dz.classList.toggle('lopen')});
+ bar.append(bLay,devs,wlab,pg,E('span','atldsp'),modeSeg,bU,bR);
+ const stage=E('div','atldst'),wrap=E('div','atldwr'),fr=E('iframe','atldfr');fr.setAttribute('sandbox','allow-same-origin allow-scripts allow-forms');fr.title='Ta page en mode Design';wrap.append(fr);stage.append(wrap);
+ const band=E('div','atldband');band.hidden=true;band.setAttribute('role','status');band.setAttribute('aria-live','polite');
+ dc.append(bar,stage,band);dz.append(dl,dc,dr);
+ const drawDevs=()=>{devs.textContent='';Object.keys(ATL_DDEV).forEach(k=>{const b=btn(ATL_DDEV[k].t,'atldsb');b.setAttribute('aria-pressed',String(D.dev===k));b.onclick=()=>{D.dev=k;D.scope=k;A.save();drawDevs();fit();drawInsp()};devs.append(b)});
+  modeSeg.textContent='';[['sel','Sélection','Un clic choisit un élément'],['nav','Naviguer','Les liens et boutons marchent comme dans la vraie page']].forEach(([k,t,h])=>{const b=btn(t,'atldsb',h);b.setAttribute('aria-pressed',String((D.mode||'sel')===k));b.onclick=()=>{D.mode=k;drawDevs();paint()};modeSeg.append(b)})};
+ const fit=()=>{const w=ATL_DDEV[D.dev].w,sw=stage.clientWidth-24,sh=stage.clientHeight-24;if(!w||sw<=0){wrap.style.cssText='';fr.style.cssText='';wlab.textContent=sw>0?'Largeur : '+Math.round(stage.clientWidth)+' px':'';return}
+  const s=Math.min(1,sw/w);wrap.style.cssText='width:'+Math.round(w*s)+'px;height:'+Math.max(200,sh)+'px';fr.style.cssText='width:'+w+'px;height:'+Math.round(Math.max(200,sh)/s)+'px;transform:scale('+s+');transform-origin:0 0';wlab.textContent='Largeur : '+w+' px'+(s<1?' (réduit à '+Math.round(s*100)+' %)':'');setTimeout(paint,30)};
+ if(window.ResizeObserver)new ResizeObserver(()=>{if(on)fit()}).observe(stage);
+ // ---------- fichiers ----------
+ const htmls=()=>Object.keys(files()).filter(f=>/\.html?$/i.test(f)).sort();
+ const pickPage=()=>{const hs=htmls();let f=P().prev;if(!hs.includes(f))f=hs.includes('index.html')?'index.html':(hs[0]||'');return f};
+ const html=()=>files()[page]||'';
+ const node=()=>tree?tree.all.find(n=>n.start===pos)||null:null;
+ const linkCss=()=>{cf=page?atlCssLinked(html(),files(),page):'';return cf};
+ // pas encore de fichier CSS relié : on crée style.css (ou on relie celui qui existe) et on le dit
+ const ensureCss=()=>{if(linkCss())return true;const fl=files();let f=Object.keys(fl).find(x=>/(^|\/)style\.css$/i.test(x))||Object.keys(fl).find(x=>/\.css$/i.test(x));const made=!f;if(!f){f='style.css';A.setSrc(f,'/* Styles de ton site (écrits par le mode Design et par toi) */\n')}
+  const h=html(),t=atlTree(h),head=t.all.find(n=>n.tag==='head');const rel=atlDRel(page,f);const tag='<link rel="stylesheet" href="'+rel+'">';
+  const r=head?atlDPlace(h,head,'inside',tag):{src:tag+'\n'+h,start:0};snap({[page]:h});A.setSrc(page,r.src);tree=atlTree(r.src);if(pos>=0)pos=shiftPos(pos,r.start,r.src.length-h.length);
+  A.msg((made?'J\'ai créé style.css et je l\'ai relié':'J\'ai relié '+f)+' à '+page+' (balise <link> dans <head>) : tes réglages y seront écrits.');linkCss();return !!cf};
+ const shiftPos=(p,at,d)=>p>=at?p+d:p;
+ // ---------- annuler / rétablir ----------
+ const snap=(map,key)=>{const now=Date.now();if(key&&key===lastKey&&now-lastT<1200&&undo.length){const u=undo[undo.length-1];Object.keys(map).forEach(f=>{if(!(f in u.f))u.f[f]=map[f]})}else{undo.push({f:Object.assign({},map),pos});if(undo.length>80)undo.shift()}lastKey=key||'';lastT=now;redo.length=0;paintUR()};
+ const paintUR=()=>{bU.disabled=!undo.length;bR.disabled=!redo.length};
+ const restore=(from,to)=>{const u=from.pop();if(!u)return;const back={f:{},pos};Object.keys(u.f).forEach(f=>{back.f[f]=files()[f];if(u.f[f]==null){delete files()[f];A.save()}else A.setSrc(f,u.f[f])});to.push(back);lastKey='';pos=u.pos;reload();paintUR()};
+ const doUndo=()=>{restore(undo,redo);A.msg(undo.length||redo.length?'↶ Annulé':'')},doRedo=()=>{restore(redo,undo);A.msg('↷ Rétabli')};
+ // ---------- aperçu ----------
+ let sy=0;
+ const reload=()=>{if(!on)return;page=pickPage();linkCss();tree=atlTree(html());try{if(win)sy=win.scrollY}catch(e){}fr.srcdoc=page?atlBuild(files(),page):'<p style="font:16px system-ui;padding:16px">Crée d\'abord une page HTML (index.html).</p>';drawPages();drawLeft();drawInsp()};
+ fr.addEventListener('load',()=>{try{doc=fr.contentDocument;win=fr.contentWindow}catch(e){doc=win=null}if(!doc)return;install();try{win.scrollTo(0,sy)}catch(e){}if(pos>=0&&!el())pos=-1;paint();drawInsp();force()});
+ const el=()=>{if(!doc||pos<0)return null;return doc.querySelector('[data-atl-pos="'+pos+'"]')};
+ const hot=()=>{if(!doc||!cf)return reload();const st=doc.querySelector('style[data-atl-css="'+(window.CSS&&CSS.escape?CSS.escape(cf):cf)+'"]');if(!st)return reload();st.textContent=atlCssUrls(files()[cf],cf,files());force();requestAnimationFrame(()=>{paint();drawInsp(true)})};
+ // repères dessinés DANS la page (pointillés au survol, cadre bleu, marges en orange, espace intérieur en vert)
+ const OV='position:absolute!important;pointer-events:none!important;z-index:2147483646!important;box-sizing:border-box!important;margin:0!important;display:block!important;';
+ const mkOv=()=>{const o={};['hov','mar','pad','sel','lab','drop'].forEach(k=>{const d=doc.createElement('atl-o');d.setAttribute('data-sys','');d.setAttribute('aria-hidden','true');d.style.cssText=OV+'display:none!important';doc.documentElement.appendChild(d);o[k]=d});return o};
+ const put=(d,r,css)=>{const sx=win.scrollX,sy2=win.scrollY;d.style.cssText=OV+'left:'+(r.left+sx)+'px!important;top:'+(r.top+sy2)+'px!important;width:'+r.width+'px!important;height:'+r.height+'px!important;'+css};
+ const hide=d=>{if(d)d.style.cssText=OV+'display:none!important'};
+ let hovEl=null;
+ const paint=()=>{if(!doc||!ov||!ov.sel.isConnected){if(doc)ov=mkOv();else return}
+  const s=el();if(hovEl&&hovEl!==s&&hovEl.isConnected&&(D.mode||'sel')==='sel'){put(ov.hov,hovEl.getBoundingClientRect(),'border:1px dashed #0a84ff!important')}else hide(ov.hov);
+  if(!s){['mar','pad','sel','lab'].forEach(k=>hide(ov[k]));return}
+  const r=s.getBoundingClientRect(),c=win.getComputedStyle(s),n=k=>parseFloat(c[k])||0;
+  const m=[n('marginTop'),n('marginRight'),n('marginBottom'),n('marginLeft')],p=[n('paddingTop')+n('borderTopWidth'),n('paddingRight')+n('borderRightWidth'),n('paddingBottom')+n('borderBottomWidth'),n('paddingLeft')+n('borderLeftWidth')];
+  put(ov.mar,{left:r.left-m[3],top:r.top-m[0],width:r.width+m[1]+m[3],height:r.height+m[0]+m[2]},'border-style:solid!important;border-color:rgba(255,159,10,.28)!important;border-width:'+m.map(x=>Math.max(0,x)+'px').join(' ')+'!important');
+  put(ov.pad,r,'border-style:solid!important;border-color:rgba(48,209,88,.28)!important;border-width:'+p.map(x=>Math.max(0,x)+'px').join(' ')+'!important');
+  put(ov.sel,r,'border:2px solid #0a84ff!important');
+  const nm=s.tagName.toLowerCase()+(s.classList.length?'.'+[].filter.call(s.classList,x=>x).join('.'):s.id?'#'+s.id:'');ov.lab.textContent=nm+' · '+Math.round(r.width)+' × '+Math.round(r.height);
+  const top=r.top>22?r.top-21:r.bottom+3;put(ov.lab,{left:Math.max(0,r.left),top,width:'auto',height:'auto'},'width:auto!important;height:auto!important;background:#0a84ff!important;color:#fff!important;font:600 11px/1.5 system-ui,sans-serif!important;padding:1px 7px!important;border-radius:5px!important;white-space:nowrap!important')};
+ // l'état « Au survol / Au clic » se voit sans passer la souris : on applique ses réglages à l'élément choisi
+ const force=()=>{if(!doc)return;let st=doc.getElementById('__atldforce');const s=el(),sel=selector();if(!s||D.st==='n'||!sel||!cf){if(st)st.remove();return}
+  const o=atlDGet(files()[cf]||'',sel+ATL_DST[D.st].s,scope().m);if(!st){st=doc.createElement('style');st.id='__atldforce';st.setAttribute('data-sys','');doc.head.appendChild(st)}st.textContent='[data-atl-pos="'+pos+'"]{'+Object.keys(o).map(k=>k+':'+o[k]+' !important').join(';')+'}'};
+ const pickAt=t=>{if(!t)return null;if(t===doc.documentElement)return doc.body&&doc.body.hasAttribute('data-atl-pos')?doc.body:null;let x=t.closest?t.closest('[data-atl-pos]'):null;if(x&&/^(HTML|HEAD)$/.test(x.tagName))x=null;return x};
+ const install=()=>{ov=mkOv();hovEl=null;const W=win;
+  const block=e=>(D.mode||'sel')==='sel'&&!editing;
+  W.addEventListener('pointermove',e=>{if(drag){dragMove(e);return}if(!block(e))return;const t=pickAt(e.target);if(t!==hovEl){hovEl=t;paint()}},true);
+  W.addEventListener('pointerleave',()=>{hovEl=null;paint()},true);
+  W.addEventListener('click',e=>{if(editing){if(!editing.contains(e.target)){commitText()}return}if(!block(e))return;e.preventDefault();e.stopImmediatePropagation();if(drag&&drag.moved)return;const t=pickAt(e.target);if(t)select(+t.getAttribute('data-atl-pos'),'page')},true);
+  W.addEventListener('dblclick',e=>{if(!block(e))return;e.preventDefault();e.stopImmediatePropagation();const t=pickAt(e.target);if(t){select(+t.getAttribute('data-atl-pos'),'page');startText()}},true);
+  W.addEventListener('submit',e=>{if((D.mode||'sel')==='sel'){e.preventDefault();e.stopImmediatePropagation()}},true);
+  W.addEventListener('pointerdown',e=>{if(!block(e)||e.button||e.pointerType==='touch')return;const s=el(),t=pickAt(e.target);if(!s||!t||(t!==s&&!s.contains(t))||/^(BODY|MAIN)$/.test(s.tagName))return;drag={x:e.clientX,y:e.clientY,moved:false,touch:e.pointerType==='touch',t0:Date.now()}},true);
+  W.addEventListener('pointerup',e=>{if(drag){const d=drag;if(d.moved){e.preventDefault();dragEnd()}setTimeout(()=>{drag=null},0)}},true);
+  W.addEventListener('scroll',()=>paint(),{passive:true});W.addEventListener('resize',()=>paint());
+  W.addEventListener('keydown',onKey,true);
+  // glisser un bloc depuis « ＋ Ajouter » jusque dans la page
+  W.addEventListener('dragover',e=>{const id=dragBlock;if(!id)return;e.preventDefault();const z=dropAt(e.clientX,e.clientY,null);showDrop(z)},true);
+  W.addEventListener('dragleave',e=>{if(e.target===doc.documentElement)hide(ov.drop)},true);
+  W.addEventListener('drop',e=>{const id=dragBlock;if(!id)return;e.preventDefault();const z=dropAt(e.clientX,e.clientY,null);hide(ov.drop);dragBlock='';if(z)addBlock(id,z.t,z.where)},true)};
+ // ---------- sélection ----------
+ const select=(p,from)=>{if(editing)commitText();pos=p;curCls='';const n=node();if(n){const c=atlDClasses(n);curCls=c[0]||''}paint();force();drawInsp();drawLeft(from==='layers'?false:true);const s=el();if(s&&from!=='page')try{s.scrollIntoView({block:'nearest'})}catch(e){}if(isSmall())dz.classList.add('ropen')};
+ const selector=()=>{const n=node();if(!n)return '';if(curCls&&atlDClasses(n).includes(curCls))return '.'+curCls;return atlDSel(n)};
+ // l'élément n'a ni classe ni id : on lui donne une classe (ex. « titre »), écrite dans le HTML
+ const ensureSel=()=>{const s=selector();if(s)return s;const n=node();if(!n)return '';const nm=atlDClassName(n.tag,html(),cf?files()[cf]||'':'');const h=html(),r=atlAttrSet(h,n,'class',nm);snap({[page]:h});A.setSrc(page,r.src);tree=atlTree(r.src);curCls=nm;A.msg('L\'élément <'+n.tag+'> n\'avait pas de classe : je lui ai donné class="'+nm+'" pour écrire son style.');setTimeout(reload,0);return '.'+nm};
+ // ---------- écrire le CSS ----------
+ const cssWrite=(list,key,opt)=>{opt=opt||{};if(!pos&&pos!==0)return;if(!ensureCss())return;const s0=opt.sel||ensureSel();if(!s0)return;const sel=opt.sel?s0:s0+(opt.noState?'':ATL_DST[D.st].s),media=opt.media!=null?opt.media:scope().m;
+  let css=files()[cf]||'';const old=css;let at=-1;list.forEach(([p,v])=>{const r=atlDSet(css,sel,p,v,media);css=r.css;if(r.at>=0)at=r.at});if(css===old)return;
+  snap({[cf]:old},key);A.setSrc(cf,css);hot();showBand(sel,list,media,at);if(!opt.noCheck)setTimeout(()=>check(sel,media,list.filter(x=>x[1]).map(x=>x[0])),80)};
+ const cssWrite1=(p,v,key)=>cssWrite([[p,v]],key||('k'+p));
+ // une autre règle plus forte gagne ? (calculé dans la page)
+ const check=(sel,media,props)=>{try{if(!win||!win.__atlFind||!props.length||D.st!=='n')return;const s=el();if(!s)return;const r=win.__atlFind(s);if(!r)return;
+  const mine=r.rules.find(x=>x.src&&x.src.f===cf&&atlDNs(x.sel)===atlDNs(sel)&&atlDNm(x.media||'')===atlDNm(media));if(!mine||!mine.act)return;
+  const lost=props.filter(p=>mine.props.some(q=>q.n===p&&q.over));if(!lost.length)return;const win2=r.rules.find(x=>x!==mine&&x.act&&x.props.some(q=>q.n===lost[0]&&!q.over));
+  const w=E('div','atldwarn');w.append('⚠ Ça ne change pas : la règle « '+(win2?win2.sel:'?')+' »'+(win2&&win2.src&&win2.src.f?' ('+win2.src.f+')':'')+' est plus forte pour '+lost.join(', ')+'. ');
+  if(win2&&win2.src&&win2.src.f===cf){w.append(btn('Écrire dans « '+win2.sel+' »','chip on',null,()=>{const list=lost.map(p=>[p,atlDGet(files()[cf],sel,media)[p]||'']);cssWrite(list.map(x=>[x[0],'']),'',{sel:sel,media,noCheck:true});cssWrite(list,'',{sel:win2.sel,media:win2.media||'',noCheck:true})}))}
+  band.append(w)}catch(e){}};
+ const showBand=(sel,list,media,at)=>{band.textContent='';band.hidden=false;const add=list.filter(x=>x[1]),rem=list.filter(x=>!x[1]);
+  const code=(media?'@media '+media+' {\n  ':'')+sel+' { '+(add.length?add.map(x=>x[0]+': '+x[1]+';').join(' '):'')+' }'+(media?'\n}':'');
+  const ln=at>=0?files()[cf].slice(0,at).split('\n').length:0;
+  band.append(E('b',null,add.length?'✓ Code écrit':'✓ Retiré'),E('code',null,add.length?code:sel+' { '+rem.map(x=>x[0]).join(', ')+' }'));
+  const ex=ATL_DEXP[list[0][0]]||ATL_DEXP[list[0][0].replace(/-(top|right|bottom|left)$/,'')]||'';
+  band.append(E('span','atldwhy',cf+(ln?', ligne '+ln:'')+(ex?' · '+list[0][0]+' = '+ex:'')+(media?' · seulement sur les écrans '+(media.indexOf('600')>0?'de téléphone':'de tablette et de téléphone'):'')));
+  band.append(btn('Voir dans le code','chip',null,()=>{exit();A.openAt(cf,at>=0?at:0)}));lastBand={cf,at}};
+ // ---------- écrire le HTML ----------
+ const htmlWrite=(res,key,msg)=>{if(!res)return false;const h=html();if(res.src===h)return false;snap({[page]:h},key);A.setSrc(page,res.src);tree=atlTree(res.src);if(res.start!=null&&res.start>=0)pos=res.start;else if(res.start===-1)pos=-1;if(msg)A.msg(msg);reload();return true};
+ // ---------- texte modifié directement dans la page ----------
+ let txt0='';
+ const startText=()=>{const s=el(),n=node();if(!s||!n)return;if(n.void||ATL_NOEDIT.test(n.tag)||/^(ul|ol|table|select|nav|main|section|div|header|footer|form|article)$/.test(n.tag)&&n.children.length){A.msg('Choisis un texte (titre, paragraphe, bouton…) pour l\'écrire directement.');return}
+  if(n.children.length){A.msg('Ce texte contient d\'autres balises (gras, lien…) : double-clique sur la partie précise, ou modifie-le dans le code.');return}
+  editing=s;txt0=s.textContent;s.setAttribute('contenteditable','plaintext-only');if(s.contentEditable!=='plaintext-only')s.setAttribute('contenteditable','true');s.style.outline='2px solid #30d158';s.style.outlineOffset='2px';s.focus();try{const rg=doc.createRange();rg.selectNodeContents(s);const se=win.getSelection();se.removeAllRanges();se.addRange(rg)}catch(e){}
+  s.addEventListener('keydown',txtKey,true);s.addEventListener('blur',commitText,{once:true});A.msg('✎ Écris ton texte. Entrée = valider, Échap = annuler.')};
+ const txtKey=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();commitText()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();editing.textContent=txt0;commitText(true)}};
+ const commitText=cancel=>{const s=editing;if(!s)return;editing=null;s.removeEventListener('keydown',txtKey,true);s.removeAttribute('contenteditable');s.style.outline='';s.style.outlineOffset='';const t=s.textContent.replace(/\s+/g,' ').trim();if(cancel===true||t===txt0.replace(/\s+/g,' ').trim())return;const n=node();if(!n)return;htmlWrite(atlTextSet(html(),n,t),'',' ✓ Texte modifié dans '+page)};
+ // ---------- glisser un élément dans la page ----------
+ let dragBlock='';
+ const CONT=/^(body|main|section|div|header|footer|nav|article|aside|ul|ol|form|figure|blockquote|li|fieldset)$/;
+ const dropAt=(x,y,self)=>{const t0=doc.elementFromPoint(x,y);let t=pickAt(t0);if(!t)return null;if(self&&(t===self||self.contains(t)))return null;const tn=tree.all.find(n=>n.start===+t.getAttribute('data-atl-pos'));if(!tn)return null;
+  const r=t.getBoundingClientRect(),pd=t.parentElement?win.getComputedStyle(t.parentElement):null,row=pd&&/flex|grid/.test(pd.display)&&!/column/.test(pd.flexDirection)&&pd.display.indexOf('grid')<0||/inline/.test(win.getComputedStyle(t).display);
+  const f=row?(x-r.left)/Math.max(1,r.width):(y-r.top)/Math.max(1,r.height);let where=f<.5?'before':'after';if(CONT.test(tn.tag)&&f>.25&&f<.75)where='inside';if(tn.tag==='body')where='inside';
+  return {t:tn,el:t,where,row}};
+ const showDrop=z=>{if(!z){hide(ov.drop);return}const r=z.el.getBoundingClientRect();if(z.where==='inside')put(ov.drop,r,'border:2px dashed #30d158!important;background:rgba(48,209,88,.08)!important');
+  else if(z.row)put(ov.drop,{left:(z.where==='before'?r.left:r.right)-2,top:r.top,width:4,height:r.height},'background:#30d158!important;border-radius:2px!important');
+  else put(ov.drop,{left:r.left,top:(z.where==='before'?r.top:r.bottom)-2,width:r.width,height:4},'background:#30d158!important;border-radius:2px!important')};
+ let lastZ=null;
+ const dragMove=e=>{const d=drag;if(!d)return;if(!d.moved){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;if(d.touch&&Date.now()-d.t0<450){drag=null;return}d.moved=true;A.msg('Glisse jusqu\'à la place voulue : trait vert = avant / après, cadre vert = dedans.')}e.preventDefault();lastZ=dropAt(e.clientX,e.clientY,el());showDrop(lastZ)};
+ const dragEnd=()=>{hide(ov.drop);const z=lastZ;lastZ=null;const n=node();if(!z||!n)return;moveTo(n,z.t,z.where)};
+ const moveTo=(n,t,where)=>{const r=atlDMove(html(),n,t,where);if(!r){A.msg('Impossible de mettre un élément dans lui-même.');return}htmlWrite(r,'','✓ <'+n.tag+'> déplacé '+(where==='inside'?'dans':where==='before'?'avant':'après')+' <'+t.tag+'>')};
+ // ---------- ajouter un bloc prêt ----------
+ const addBlock=(id,t,where)=>{const B=ATL_DBLOCKS.find(b=>b[0]===id);if(!B||!page)return;
+  if(B[3]&&ensureCss()){const css=files()[cf]||'',k=B[3][0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(!new RegExp('(^|[\\s,}])'+k+'\\s*\\{').test(css)){snap({[cf]:css},'blk');A.setSrc(cf,atlDEnsureRules(css,B[3][1]));lastKey='blk';lastT=Date.now()}}
+  const h=html(),tr=atlTree(h);let ref=t?tr.all.find(n=>n.start===t.start&&n.tag===t.tag):null;
+  if(!ref){const cur=node(),bodyN=tr.all.find(n=>n.tag==='body'),mainN=tr.all.find(n=>n.tag==='main');const c2=cur&&tr.all.find(n=>n.start===cur.start);
+   if(c2&&!ATL_NOEDIT.test(c2.tag)){ref=c2;where=CONT.test(c2.tag)&&!c2.void?'inside':'after'}else if(c2&&c2.tag==='body'){ref=c2;where='inside'}else{ref=mainN||bodyN;where='inside'}}
+  if(!ref){A.msg('Ta page n\'a pas de <body> : ajoute-le d\'abord.');return}
+  let code=B[2];if(id==='image'){const im=Object.keys(files()).find(f=>ATL_IMG.test(f)||/\.svg$/i.test(f));code=code.replace('IMAGE',im?atlDRel(page,im):'https://picsum.photos/640/360')}
+  htmlWrite(atlDPlace(h,ref,where,code),lastKey==='blk'?'blk':'','✓ '+B[1]+' ajouté'+(B[3]?' (avec son style dans '+cf+')':''));if(isSmall())dz.classList.remove('lopen')};
+ // ---------- clavier ----------
+ const onKey=e=>{if(!on||editing)return;const tg=e.target&&e.target.tagName;const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(tg||'')||e.target&&e.target.isContentEditable;const mod=e.ctrlKey||e.metaKey,k=(e.key||'').toLowerCase();
+  if(mod&&k==='z'&&!typing){e.preventDefault();e.stopPropagation();if(e.shiftKey)doRedo();else doUndo();return}if(mod&&k==='y'&&!typing){e.preventDefault();e.stopPropagation();doRedo();return}
+  if(typing)return;const n=node();if(!n)return;
+  if(e.key==='Escape'&&n.parent&&n.parent.tag!=='#root'&&n.parent.tag!=='html'){e.preventDefault();e.stopPropagation();select(n.parent.start,'key');return}
+  if((e.key==='Delete'||e.key==='Backspace')&&!ATL_NOEDIT.test(n.tag)){e.preventDefault();delEl();return}
+  if(mod&&k==='d'&&!ATL_NOEDIT.test(n.tag)){e.preventDefault();htmlWrite(atlOp(html(),n,'dup'),'','⧉ Dupliqué')}
+  if(e.key==='Enter'&&!mod){e.preventDefault();startText()}};
+ dz.addEventListener('keydown',onKey);
+ const delEl=()=>{const n=node();if(!n||ATL_NOEDIT.test(n.tag))return;A.sure('Supprimer cet élément (<'+n.tag+'>) et ce qu\'il contient ? (Annuler ↶ le remet)','Supprimer').then(y=>{if(y)htmlWrite(atlOp(html(),n,'del'),'','🗑 Supprimé')})};
+ // ---------- panneau de gauche ----------
+ const drawPages=()=>{pg.textContent='';const hs=htmls();hs.forEach(h=>{const o=E('option',null,h);o.value=h;pg.append(o)});pg.value=page;pg.hidden=hs.length<2};
+ pg.onchange=()=>{P().prev=pg.value;A.save();pos=-1;reload()};
+ const label=n=>{const c=atlDClasses(n),id=atlDAttr(n,'id');let t='<'+n.tag+'>'+(c.length?' .'+c[0]:id?' #'+id:'');if(!n.children.length&&!n.void){const x=html().slice(n.openEnd,n.closeStart).replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();if(x)t+=' « '+(x.length>26?x.slice(0,25)+'…':x)+' »'}else if(n.tag==='img'){const s=atlDAttr(n,'src');if(s)t+=' '+s.split('/').pop()}return t};
+ let dragRow=null;
+ const drawLeft=scrollTo=>{lb.textContent='';if((D.lt||'cal')==='add'){drawAdd();return}
+  if(!tree){lb.append(E('p','none','Aucune page HTML.'));return}const bodyN=tree.all.find(n=>n.tag==='body');if(!bodyN){lb.append(E('p','none','Cette page n\'a pas de <body>.'));return}
+  const ul=E('ul','atldtree');ul.setAttribute('aria-label','Calques de la page');let cur=null;
+  const walk=(n,d)=>{const li=E('li');const b=E('button','atldrow');b.type='button';b.style.paddingLeft=(6+d*14)+'px';b.textContent=label(n);b.dataset.p=n.start;if(n.start===pos){b.setAttribute('aria-current','true');cur=b}
+   b.onclick=()=>select(n.start,'layers');b.onmouseenter=()=>{const x=doc&&doc.querySelector('[data-atl-pos="'+n.start+'"]');hovEl=x;paint()};b.onmouseleave=()=>{hovEl=null;paint()};
+   if(!ATL_NOEDIT.test(n.tag)){b.draggable=true;b.addEventListener('dragstart',e=>{dragRow=n;try{e.dataTransfer.setData('text/plain','atl-row');e.dataTransfer.effectAllowed='move'}catch(_){}})}
+   b.addEventListener('dragover',e=>{if(!dragRow&&!dragBlock)return;e.preventDefault();const r=b.getBoundingClientRect(),f=(e.clientY-r.top)/r.height;const w=CONT.test(n.tag)&&f>.3&&f<.7||n.tag==='body'?'inside':f<.5?'before':'after';b.dataset.drop=w});
+   b.addEventListener('dragleave',()=>{delete b.dataset.drop});
+   b.addEventListener('drop',e=>{e.preventDefault();const w=b.dataset.drop||'after';delete b.dataset.drop;if(dragRow){const m=dragRow;dragRow=null;pos=m.start;moveTo(m,n,w)}else if(dragBlock){const id=dragBlock;dragBlock='';addBlock(id,n,w)}});
+   li.append(b);ul.append(li);n.children.forEach(c=>{if(!/^(script|style|template|noscript|link|meta)$/.test(c.tag))walk(c,d+1)})};
+  walk(bodyN,0);lb.append(ul);
+  lb.append(E('p','atldtip','Glisse une ligne pour déplacer l\'élément (trait = avant / après, cadre = dedans). Échap = choisir le parent.'));
+  if(cur&&scrollTo!==false)try{cur.scrollIntoView({block:'nearest'})}catch(e){}};
+ const drawAdd=()=>{const g=E('div','atldblocks');ATL_DBLOCKS.forEach(([id,t])=>{const b=btn('','atldblk','Ajouter : '+t);b.append(E('i','atldbi atldbi-'+id),E('span',null,t));b.draggable=true;b.addEventListener('dragstart',e=>{dragBlock=id;try{e.dataTransfer.setData('text/plain','atl-block:'+id);e.dataTransfer.effectAllowed='copy'}catch(_){}});b.addEventListener('dragend',()=>{setTimeout(()=>{dragBlock='';if(ov)hide(ov.drop)},50)});b.onclick=()=>addBlock(id);g.append(b)});
+  lb.append(E('p','atldtip',node()?'Clic = ajouter '+(CONT.test(node().tag)?'dans':'après')+' l\'élément choisi. Ou glisse le bloc dans la page.':'Clic = ajouter à la fin de la page. Ou glisse le bloc à l\'endroit voulu.'),g)};
+ // ---------- panneau de droite : les réglages ----------
+ const comp=p=>{try{const s=el();return s?win.getComputedStyle(s).getPropertyValue(p).trim():''}catch(e){return ''}};
+ const compP=p=>{try{const s=el();return s&&s.parentElement?win.getComputedStyle(s.parentElement).getPropertyValue(p).trim():''}catch(e){return ''}};
+ const exAll=()=>{const s=selector();if(!s||!cf)return {};return atlDGet(files()[cf]||'',s+ATL_DST[D.st].s,scope().m)};
+ const toHex=c=>{const m=/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+%?))?/.exec(c||'');if(!m)return /^#[0-9a-f]{6}$/i.test(c||'')?c:/^#[0-9a-f]{3}$/i.test(c||'')?'#'+c.slice(1).split('').map(x=>x+x).join(''):'';if(m[4]!=null&&parseFloat(m[4])===0)return '';return '#'+[m[1],m[2],m[3]].map(n=>(+n).toString(16).padStart(2,'0')).join('')};
+ let pendingInsp=false,ex={};
+ dr.addEventListener('focusout',()=>setTimeout(()=>{if(pendingInsp&&!dr.contains(document.activeElement)){pendingInsp=false;drawInsp()}},0));
+ const row=(lab,prop,ctl,isSet)=>{const r=E('div','atldf'+(isSet?' set':''));const l=E('span','atldl2');l.append(E('span',null,lab));if(prop){const pp=E('code',null,prop);l.append(pp)}r.append(l,ctl);if(isSet&&prop){const x=btn('✕','atldx','Retirer « '+prop+' » (revenir à la valeur par défaut)',()=>cssWrite1(prop,''));r.append(x)}return r};
+ const seg=(prop,opts,lab,key)=>{const v=ex[prop],c=comp(prop),g=E('div','atldseg2');g.setAttribute('role','group');g.setAttribute('aria-label',lab);
+  opts.forEach(([val,t,tip])=>{const b=btn(t,'atldsb',tip||null);b.dataset.k=prop+'|'+val;b.removeAttribute('aria-label');const pressed=v!=null?atlDNm(v)===atlDNm(val):false;b.setAttribute('aria-pressed',String(pressed));if(v==null&&atlDNm(c)===atlDNm(val))b.classList.add('cur');b.onclick=()=>cssWrite1(prop,pressed?'':val,key);g.append(b)});return row(lab,prop,g,v!=null)};
+ const numParse=v=>{const m=/^(-?\d*\.?\d+)\s*([a-z%]*)$/i.exec(String(v||'').trim());return m?{n:+m[1],u:m[2]}:null};
+ const num=(prop,lab,o)=>{o=o||{};const v=ex[prop],c=comp(prop),U=o.u||['px','%','rem','em'],w=E('div','atldnum');const i=E('input');i.inputMode='decimal';i.setAttribute('aria-label',lab+' ('+prop+')');const us=E('select');us.setAttribute('aria-label','Unité : '+lab);
+  const p=numParse(v),pc=numParse(c);(o.free?['']:[]).concat(U).forEach(u=>{const op=E('option',null,u||'—');op.value=u;us.append(op)});
+  if(v!=null&&!p){i.value=v;us.value=''}else if(p){i.value=String(+p.n.toFixed(2));us.value=U.includes(p.u)?p.u:(p.u===''&&o.free?'':U[0])}else{i.placeholder=pc?String(+pc.n.toFixed(1))+(pc.u&&pc.u!=='px'?pc.u:''):(c||'auto');us.value=o.free&&pc&&!pc.u?'':(pc&&U.includes(pc.u)?pc.u:U[0])}
+  let t=0;const go=()=>{const raw=i.value.trim();if(!raw){cssWrite1(prop,'','n'+prop);return}if(!/^-?\d*\.?\d+$/.test(raw)){cssWrite1(prop,raw,'n'+prop);return}cssWrite1(prop,raw+(us.value||''),'n'+prop)};
+  i.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(go,280)});i.addEventListener('change',()=>{clearTimeout(t);go()});us.onchange=()=>{if(i.value.trim())go()};
+  const step=o.step||1;const bump=d=>{let x=parseFloat(i.value);if(isNaN(x))x=pc?pc.n:0;x=Math.round((x+d)*100)/100;if(o.min!=null)x=Math.max(o.min,x);if(o.max!=null)x=Math.min(o.max,x);i.value=String(x);go()};
+  i.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();bump((e.key==='ArrowUp'?1:-1)*step*(e.shiftKey?10:1))}});
+  const m=btn('−','atldpm','Moins',()=>bump(-step)),pl=btn('+','atldpm','Plus',()=>bump(step));w.append(i,us,m,pl);
+  if(o.pre){const ps=E('div','atldpre');o.pre.forEach(([val,t2])=>ps.append(btn(t2,'atldchip',null,()=>cssWrite1(prop,val))));const wr=E('div','atldcol2');wr.append(w,ps);return row(lab,prop,wr,v!=null)}
+  return row(lab,prop,w,v!=null)};
+ const varsList=()=>cf?atlDVars(files()[cf]||''):{};
+ const color=(prop,lab)=>{const v=ex[prop],c=comp(prop),w=E('div','atldcolor');const sw=E('input');sw.type='color';sw.setAttribute('aria-label',lab+' : choisir');const hx=toHex(v&&!/^var\(/.test(v)?v:c);sw.value=hx||'#ffffff';
+  const t=E('input');t.setAttribute('aria-label',lab+' ('+prop+') : valeur');t.value=v||'';t.placeholder=hx||(c&&/rgba\(0, 0, 0, 0\)/.test(c)?'transparent':c);
+  let tm=0;sw.addEventListener('input',()=>{t.value=sw.value;clearTimeout(tm);tm=setTimeout(()=>cssWrite1(prop,sw.value,'c'+prop),60)});t.addEventListener('change',()=>cssWrite1(prop,t.value.trim(),'c'+prop));
+  w.append(sw,t);const pal=E('div','atldpal');const vs=varsList();Object.keys(vs).filter(k=>toHex(vs[k])||/^#|rgb|hsl/.test(vs[k])).slice(0,8).forEach(k=>{const b=btn('','atldsw','Variable '+k+' ('+vs[k]+')',()=>cssWrite1(prop,'var('+k+')'));b.style.background=vs[k];if(v==='var('+k+')')b.setAttribute('aria-pressed','true');pal.append(b)});
+  (A.colors()||[]).filter(x=>!Object.values(vs).includes(x.c)).slice(0,8).forEach(x=>{const b=btn('','atldsw','Couleur du site '+x.c,()=>cssWrite1(prop,x.c));b.style.background=x.c;pal.append(b)});
+  if(v&&!/^var\(/.test(v))pal.append(btn('＋ variable','atldchip','Garder cette couleur dans une variable (--nom) pour la réutiliser partout',()=>A.askText('Nouvelle variable de couleur','Nom (ex. principale)','principale').then(nm=>{nm=String(nm||'').trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');if(!nm)return;const k='--'+nm;const old=files()[cf];const r=atlDSet(old,':root',k,v,'');snap({[cf]:old},'');A.setSrc(cf,r.css);lastKey='';cssWrite1(prop,'var('+k+')','');A.msg('🎨 Variable '+k+' créée dans :root (en haut de '+cf+'). Change-la à un seul endroit pour tout le site.')})));
+  const wr=E('div','atldcol2');wr.append(w,pal);return row(lab,prop,wr,v!=null)};
+ const select1=(prop,lab,opts)=>{const v=ex[prop],c=comp(prop),s=E('select');s.setAttribute('aria-label',lab+' ('+prop+')');const o0=E('option',null,'— '+(c?c.slice(0,28):'par défaut'));o0.value='';s.append(o0);opts.forEach(([val,t])=>{const o=E('option',null,t);o.value=val;s.append(o)});
+  if(v!=null){if(!opts.some(o=>o[0]===v)){const o=E('option',null,v);o.value=v;s.append(o)}s.value=v}s.onchange=()=>cssWrite1(prop,s.value);return row(lab,prop,s,v!=null)};
+ const range=(prop,lab,min,max,step,fmt)=>{const v=ex[prop],c=comp(prop),w=E('div','atldrng');const i=E('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=v!=null?parseFloat(v):parseFloat(c||max);i.setAttribute('aria-label',lab+' ('+prop+')');const o=E('output',null,fmt(i.value));let t=0;i.addEventListener('input',()=>{o.textContent=fmt(i.value);clearTimeout(t);t=setTimeout(()=>cssWrite1(prop,i.value,'r'+prop),60)});w.append(i,o);return row(lab,prop,w,v!=null)};
+ // marge / espace intérieur : 4 côtés, liés ou non
+ const sides=(kind,lab)=>{const sd=['top','right','bottom','left'],nm=['haut','droite','bas','gauche'];let vals=null;const sh=ex[kind];
+  if(sh!=null){const p=sh.trim().split(/\s+/);vals=p.length===1?[p[0],p[0],p[0],p[0]]:p.length===2?[p[0],p[1],p[0],p[1]]:p.length===3?[p[0],p[1],p[2],p[1]]:p.slice(0,4)}
+  else vals=sd.map(x=>ex[kind+'-'+x]!=null?ex[kind+'-'+x]:null);const any=vals.some(x=>x!=null);const cv=sd.map(x=>comp(kind+'-'+x));
+  const box=E('div','atldbox '+kind);const ins=[];const tight=v=>String(v).replace(/^(-?\d*\.?\d+)px$/,'$1');
+  const write=()=>{const v=ins.map((i,k)=>{const x=i.value.trim();if(x==='')return null;return /^-?\d*\.?\d+$/.test(x)?(x==='0'?'0':x+'px'):x});const L=[];if(v.every(x=>x==null)){L.push([kind,'']);sd.forEach(x=>L.push([kind+'-'+x,'']))}else{const f=v.map((x,k)=>x==null?(cv[k]||'0').replace(/^0px$/,'0'):x);const sh2=f[0]===f[2]&&f[1]===f[3]?(f[0]===f[1]?f[0]:f[0]+' '+f[1]):(f[1]===f[3]?f[0]+' '+f[1]+' '+f[2]:f.join(' '));L.push([kind,sh2]);sd.forEach(x=>{if(ex[kind+'-'+x]!=null)L.push([kind+'-'+x,''])})}cssWrite(L,'s'+kind)};
+  let link=!any||vals.every(x=>x===vals[0]);const lk=btn(link?'🔗':'⛓︎‍💥','atldlink',link?'Les 4 côtés ensemble (clic : séparer)':'Côtés séparés (clic : lier)',()=>{link=!link;lk.textContent=link?'🔗':'⛓︎‍💥';lk.title=link?'Les 4 côtés ensemble (clic : séparer)':'Côtés séparés (clic : lier)'});
+  sd.forEach((x,k)=>{const i=E('input');i.className='atldbi-'+x;i.inputMode='decimal';i.setAttribute('aria-label',lab+' '+nm[k]);i.value=vals[k]!=null?tight(vals[k]):'';i.placeholder=tight(cv[k]||'0');let t=0;
+   i.addEventListener('input',()=>{if(link)ins.forEach(j=>{if(j!==i)j.value=i.value});clearTimeout(t);t=setTimeout(write,300)});i.addEventListener('change',()=>{clearTimeout(t);write()});
+   i.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();let n=parseFloat(i.value||i.placeholder)||0;n+=(e.key==='ArrowUp'?1:-1)*(e.shiftKey?10:1);if(kind==='padding')n=Math.max(0,n);i.value=String(n);if(link)ins.forEach(j=>{if(j!==i)j.value=i.value});write()}});ins.push(i);box.append(i)});
+  box.append(E('span','atldbc',kind==='margin'?'marge (dehors)':'intérieur'),lk);const w=E('div','atldcol2');w.append(box);if(kind==='margin')w.append(E('div','atldpre')),w.lastChild.append(btn('Centrer','atldchip','Centrer horizontalement (margin: 0 auto ; marche avec une largeur max.)',()=>cssWrite1('margin','0 auto')));
+  return row(lab,kind,w,any)};
+ // ---------- sections ----------
+ const SECS=[['contenu','Contenu'],['texte','Texte'],['fond','Fond'],['espaces','Espaces'],['taille','Taille'],['bord','Bordure et ombre'],['dispo','Disposition'],['enfant','Dans son parent'],['pos','Position'],['effets','Effets et animation']];
+ const TXT=/^(img|hr|br|input|video|audio|iframe|svg|canvas|select)$/;
+ const secBody={
+  contenu:n=>{const out=[],h=html();const at=x=>atlDAttr(n,x);
+   if(!n.void&&!n.children.length&&!ATL_NOEDIT.test(n.tag)){const t=E('input');t.value=h.slice(n.openEnd,n.closeStart).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();t.setAttribute('aria-label','Texte de l\'élément');t.onchange=()=>htmlWrite(atlTextSet(html(),node(),t.value),'','✓ Texte modifié');out.push(row('Texte','',t))}
+   if(n.tag==='a'){const s=E('select');s.setAttribute('aria-label','Lien vers');const cur=at('href')||'';const o=(v,t2)=>{const x=E('option',null,t2);x.value=v;s.append(x)};o('','(adresse écrite à la main)');htmls().filter(f=>f!==page).forEach(f=>o(atlDRel(page,f),'📄 '+f));o('#','# (haut de la page)');s.value=[...s.options].some(x=>x.value===cur)?cur:'';
+    const t=E('input');t.value=cur;t.placeholder='https://… ou page.html';t.setAttribute('aria-label','Adresse du lien (href)');s.onchange=()=>{if(s.value){t.value=s.value;setAttr('href',s.value)}};t.onchange=()=>setAttr('href',t.value.trim());const w=E('div','atldcol2');w.append(s,t);out.push(row('Lien vers','href',w));
+    const nb=E('label','atldchk');const c=E('input');c.type='checkbox';c.checked=at('target')==='_blank';c.onchange=()=>{const r=atlAttrSet(html(),node(),'target',c.checked?'_blank':'');tree=atlTree(r.src);const n2=tree.all.find(x=>x.start===r.start);const r2=c.checked&&n2?atlAttrSet(r.src,n2,'rel','noopener'):r;htmlWrite(r2,'','✓ Le lien s\'ouvre '+(c.checked?'dans un nouvel onglet':'dans le même onglet'))};nb.append(c,document.createTextNode(' Ouvrir dans un nouvel onglet'));out.push(nb)}
+   if(n.tag==='img'){const s=E('select');s.setAttribute('aria-label','Image');const cur=at('src')||'';const ims=Object.keys(files()).filter(f=>ATL_IMG.test(f)||/\.svg$/i.test(f));const o=(v,t2)=>{const x=E('option',null,t2);x.value=v;s.append(x)};o('','(adresse écrite à la main)');ims.forEach(f=>o(atlDRel(page,f),'🖼 '+f));s.value=[...s.options].some(x=>x.value===cur)?cur:'';
+    const t=E('input');t.value=cur;t.setAttribute('aria-label','Adresse de l\'image (src)');s.onchange=()=>{if(s.value){t.value=s.value;setAttr('src',s.value)}};t.onchange=()=>setAttr('src',t.value.trim());const w=E('div','atldcol2');w.append(s,t);if(!ims.length)w.append(E('small','atldtip','Ajoute tes images au projet (☰ Projet → importer) pour les choisir ici.'));out.push(row('Image','src',w));
+    const al=E('input');al.value=at('alt')||'';al.setAttribute('aria-label','Description de l\'image (alt)');al.onchange=()=>setAttr('alt',al.value);out.push(row('Description','alt',al));if(!at('alt'))out.push(E('p','atldwarn','⚠ Sans description (alt), une personne aveugle ne sait pas ce que montre l\'image.'))}
+   if(/^(input|textarea)$/.test(n.tag)){const t=E('input');t.value=at('placeholder')||'';t.setAttribute('aria-label','Texte d\'exemple (placeholder)');t.onchange=()=>setAttr('placeholder',t.value);out.push(row('Exemple grisé','placeholder',t))}
+   const idI=E('input');idI.value=at('id')||'';idI.setAttribute('aria-label','Identifiant (id)');idI.onchange=()=>{const v=idI.value.trim();if(v&&!/^[A-Za-z][\w-]*$/.test(v)){A.msg('⚠ Un id commence par une lettre, sans espace ni accent.');return}setAttr('id',v)};out.push(row('Identifiant','id',idI));
+   const cl=E('input');cl.value=atlDClasses(n).join(' ');cl.setAttribute('aria-label','Classes (séparées par des espaces)');cl.onchange=()=>{const v=cl.value.trim().replace(/\s+/g,' ');if(v&&!/^[A-Za-z_-][\w-]*( [A-Za-z_-][\w-]*)*$/.test(v)){A.msg('⚠ Une classe : lettres, chiffres, - ou _, sans accent ; plusieurs classes séparées par un espace.');return}setAttr('class',v)};out.push(row('Classes','class',cl));
+   return out},
+  texte:n=>[select1('font-family','Police',[['system-ui, sans-serif','Système (Apple / Windows)'],['Arial, Helvetica, sans-serif','Arial'],['Verdana, sans-serif','Verdana'],["'Trebuchet MS', sans-serif",'Trebuchet'],['Georgia, serif','Georgia (avec empattements)'],["'Times New Roman', serif",'Times'],["'Courier New', monospace",'Courier (machine à écrire)'],['inherit','Comme le parent']]),
+   num('font-size','Taille',{u:['px','rem','em','%'],min:0,pre:[['14px','Petit'],['16px','Normal'],['20px','Grand'],['32px','Titre']]}),
+   seg('font-weight',[['300','Fin'],['400','Normal'],['600','Demi'],['700','Gras']],'Épaisseur'),seg('font-style',[['normal','Droit'],['italic','Italique']],'Style'),color('color','Couleur'),
+   seg('text-align',[['left','Gauche'],['center','Centre'],['right','Droite'],['justify','Justifié']],'Alignement'),num('line-height','Interligne',{u:['','px','em'],free:true,step:.1,min:0,pre:[['1.2','Serré'],['1.5','Normal'],['1.8','Aéré']]}),
+   num('letter-spacing','Espacement des lettres',{u:['px','em'],step:.5}),seg('text-transform',[['none','Normal'],['uppercase','MAJUSCULES'],['capitalize','Mot']],'Majuscules'),seg('text-decoration',[['none','Aucun'],['underline','Souligné'],['line-through','Barré']],'Trait')],
+  fond:n=>{const out=[color('background-color','Couleur de fond')];const v=ex['background-image'];
+   const G=[['linear-gradient(135deg, #4f8bff, #5b3df5)','Bleu → violet'],['linear-gradient(135deg, #ff8a4c, #e5396b)','Orange → rose'],['linear-gradient(180deg, #ffffff, #eef2ff)','Blanc → bleu pâle'],['linear-gradient(135deg, #30c48d, #16808f)','Vert → bleu']];
+   const g=E('div','atldpre');G.forEach(([val,t])=>{const b=btn('','atldgrad',t,()=>cssWrite1('background-image',v===val?'':val));b.style.backgroundImage=val;if(v===val)b.setAttribute('aria-pressed','true');g.append(b)});
+   const ims=Object.keys(files()).filter(f=>ATL_IMG.test(f)||/\.svg$/i.test(f));ims.slice(0,6).forEach(f=>{const u='url("'+atlDRel(cf,f)+'")';const b=btn('🖼 '+f.split('/').pop().slice(0,14),'atldchip','Image de fond : '+f,()=>cssWrite([['background-image',u],['background-size','cover'],['background-position','center']],'bgimg'));g.append(b)});
+   out.push(row('Dégradé ou image','background-image',g,v!=null));if(v!=null&&/url\(/.test(v))out.push(seg('background-size',[['cover','Remplir'],['contain','Entière'],['auto','Taille réelle']],'Taille de l\'image'));return out},
+  espaces:n=>[sides('margin','Marge'),sides('padding','Espace intérieur')],
+  taille:n=>{const o=[num('width','Largeur',{u:['px','%','rem','vw'],min:0,pre:[['auto','Auto'],['100%','Toute la place']]}),num('max-width','Largeur max.',{u:['px','%','rem','ch'],min:0,pre:[['640px','Texte'],['1100px','Page'],['none','Aucune']]}),num('height','Hauteur',{u:['px','%','vh','rem'],min:0,pre:[['auto','Auto']]}),num('min-height','Hauteur min.',{u:['px','vh','rem'],min:0,pre:[['100vh','Tout l\'écran']]})];
+   if(/^(img|video|iframe)$/.test(n.tag)){o.push(seg('object-fit',[['cover','Remplir (coupe)'],['contain','Entière'],['fill','Étirer']],'Remplissage'));o.push(seg('aspect-ratio',[['1 / 1','Carré'],['4 / 3','4/3'],['16 / 9','16/9']],'Proportions'))}return o},
+  bord:n=>{const o=[num('border-radius','Arrondi',{u:['px','%','rem'],min:0,pre:[['0','Carré'],['8px','Doux'],['16px','Rond'],['999px','Pilule']]})];
+   const bv=ex.border,bp=bv?bv.split(/\s+/):[];const bw=E('div','atldcol2'),l1=E('div','atldnum');const wI=E('input');wI.inputMode='decimal';wI.setAttribute('aria-label','Épaisseur de la bordure (px)');wI.value=bp[0]?parseFloat(bp[0])||'':'';wI.placeholder=parseFloat(comp('border-top-width'))||'0';
+   const sS=E('select');sS.setAttribute('aria-label','Style de la bordure');[['solid','Pleine'],['dashed','Tirets'],['dotted','Points'],['double','Double']].forEach(([v,t])=>{const x=E('option',null,t);x.value=v;sS.append(x)});sS.value=bp[1]||'solid';
+   const cI=E('input');cI.type='color';cI.setAttribute('aria-label','Couleur de la bordure');cI.value=toHex(bp.slice(2).join(' '))||toHex(comp('border-top-color'))||'#d1d1d6';
+   const wr=()=>{const w=wI.value.trim();cssWrite1('border',w===''||w==='0'?(w==='0'?'none':''):(/^\d*\.?\d+$/.test(w)?w+'px':w)+' '+sS.value+' '+cI.value,'border')};wI.onchange=wr;sS.onchange=()=>{if(wI.value)wr()};cI.oninput=()=>{if(wI.value)wr()};l1.append(wI,E('span','atldu','px'),sS,cI);bw.append(l1);o.push(row('Bordure','border',bw,bv!=null));
+   o.push(seg('box-shadow',[['none','Aucune'],['0 2px 8px rgba(0, 0, 0, 0.12)','Légère'],['0 8px 24px rgba(0, 0, 0, 0.16)','Moyenne'],['0 16px 40px rgba(0, 0, 0, 0.28)','Forte']],'Ombre'));return o},
+  dispo:n=>{const d=ex.display||comp('display');const o=[seg('display',[['block','Bloc'],['inline-block','En ligne'],['flex','Flex'],['grid','Grille'],['none','Caché']],'Affichage')];
+   o.push(row('Raccourci','',(()=>{const g=E('div','atldpre');g.append(btn('Centrer le contenu','atldchip','display: flex + centrer dans les deux sens',()=>cssWrite([['display','flex'],['justify-content','center'],['align-items','center']],'center')),btn('Mettre en ligne','atldchip','Les enfants côte à côte, avec un espace',()=>cssWrite([['display','flex'],['gap','12px'],['flex-wrap','wrap']],'row')),btn('Grille de cartes','atldchip','Autant de colonnes que la largeur permet',()=>cssWrite([['display','grid'],['grid-template-columns','repeat(auto-fit, minmax(200px, 1fr))'],['gap','16px']],'gridc')));return g})()));
+   if(/flex/.test(d)){o.push(seg('flex-direction',[['row','→ En ligne'],['column','↓ En colonne'],['row-reverse','← Inversé']],'Sens'));o.push(seg('justify-content',[['flex-start','Début'],['center','Centre'],['flex-end','Fin'],['space-between','Écartés']],'Répartition'));o.push(seg('align-items',[['stretch','Étirés'],['flex-start','Début'],['center','Centre'],['flex-end','Fin']],'Alignement'));o.push(seg('flex-wrap',[['nowrap','Une ligne'],['wrap','À la ligne si besoin']],'Retour à la ligne'));o.push(num('gap','Espace entre',{u:['px','rem'],min:0}))}
+   if(/grid/.test(d)){o.push(seg('grid-template-columns',[['1fr','1'],['1fr 1fr','2'],['repeat(3, 1fr)','3'],['repeat(4, 1fr)','4'],['repeat(auto-fit, minmax(200px, 1fr))','Auto']],'Colonnes'));o.push(seg('grid-template-columns',[['1fr 2fr','1 + 2'],['2fr 1fr','2 + 1'],['200px 1fr','Menu + contenu']],'Colonnes inégales'));o.push(num('gap','Espace entre',{u:['px','rem'],min:0}));o.push(seg('align-items',[['stretch','Étirés'],['start','Haut'],['center','Centre'],['end','Bas']],'Alignement'))}
+   if(d==='none')o.push(E('p','atldwarn','Caché : l\'élément n\'apparaît plus dans la page (il reste dans le code). Utile par ex. seulement sur téléphone.'));return o},
+  enfant:n=>{const pd=compP('display');const o=[];if(/flex/.test(pd)){o.push(seg('flex',[['1','Prend la place libre'],['none','Garde sa taille']],'Taille dans la ligne'));o.push(seg('align-self',[['flex-start','Début'],['center','Centre'],['flex-end','Fin'],['stretch','Étiré']],'Alignement seul'))}
+   if(/grid/.test(pd)){o.push(seg('grid-column',[['span 1','1 colonne'],['span 2','2 colonnes'],['span 3','3 colonnes'],['1 / -1','Toute la ligne']],'Largeur dans la grille'))}if(!o.length)o.push(E('p','atldtip','Son parent n\'est ni flex ni grille : rien à régler ici.'));return o},
+  pos:n=>{const p=ex.position||comp('position');const o=[seg('position',[['static','Normale','Suit le flux de la page'],['relative','Décalée','Se décale sans gêner les autres'],['sticky','Collée en haut','Reste visible en faisant défiler (ex. menu)'],['absolute','Par-dessus','Placée par-dessus, par rapport au parent « Décalée »'],['fixed','Fixe à l\'écran','Ne bouge jamais (ex. bouton en bas)']],'Position')];
+   if(p&&p!=='static'){['top','right','bottom','left'].forEach((s2,k)=>o.push(num(s2,['Haut','Droite','Bas','Gauche'][k],{u:['px','%','rem']})));o.push(num('z-index','Devant / derrière',{u:[''],free:true,step:1}))}
+   if(p==='sticky'&&ex.top==null)o.push(E('p','atldwarn','Pour « Collée en haut », mets aussi Haut = 0.'));return o},
+  effets:n=>{const o=[range('opacity','Opacité',0,1,.05,v=>Math.round(v*100)+' %'),seg('transform',[['none','Aucune'],['scale(1.05)','Agrandie'],['translateY(-3px)','Montée'],['rotate(-2deg)','Penchée']],'Transformation'),
+    seg('transition',[['all 0.2s ease','Douce'],['all 0.5s ease','Lente'],['none','Aucune']],'Changement'),seg('cursor',[['pointer','Main 👆'],['default','Flèche'],['not-allowed','Interdit']],'Souris'),seg('overflow',[['visible','Visible'],['hidden','Coupé'],['auto','Défilement']],'Si ça dépasse')];
+   const A2=[['','Aucune'],['atl-fondu','Fondu'],['atl-monte','Monte'],['atl-zoom','Zoom']],KF={'atl-fondu':'@keyframes atl-fondu {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}','atl-monte':'@keyframes atl-monte {\n  from { opacity: 0; transform: translateY(16px); }\n  to { opacity: 1; transform: none; }\n}','atl-zoom':'@keyframes atl-zoom {\n  from { opacity: 0; transform: scale(0.9); }\n  to { opacity: 1; transform: none; }\n}'};
+   const cur=(ex.animation||'').split(/\s+/)[0];const g=E('div','atldseg2');A2.forEach(([k,t])=>{const b=btn(t,'atldsb');b.setAttribute('aria-pressed',String((cur||'')===k&&(!!ex.animation||!k)));b.onclick=()=>{if(k&&ensureCss()){const css=files()[cf];if(css.indexOf('@keyframes '+k)<0){snap({[cf]:css},'anim');A.setSrc(cf,atlDEnsure(css,'@keyframes '+k,KF[k]));lastKey='anim';lastT=Date.now()}}cssWrite1('animation',k?k+' 0.6s ease both':'','anim')};g.append(b)});
+   o.push(row('À l\'apparition','animation',g,ex.animation!=null));if(D.st==='n')o.push(E('p','atldtip','Astuce : choisis l\'état « Au survol » en haut, puis « Agrandie » + « Douce » : l\'élément grossit quand la souris passe dessus.'));return o}};
+ const setAttr=(name,v)=>{const n=node();if(!n)return;htmlWrite(atlAttrSet(html(),n,name,v),'','✓ '+name+'="'+v+'" écrit dans '+page)};
+ const drawInsp=soft=>{if(!on)return;const ae=document.activeElement;let fk='';if(soft&&dr.contains(ae)){if(/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){pendingInsp=true;return}fk=ae.dataset&&ae.dataset.k||''}const keep=dr.scrollTop;dr.textContent='';const n=node();
+  if(!n){const w=E('div','atldempty');w.append(E('b',null,'Clique un élément de ta page'),E('p',null,'Un clic le choisit (cadre bleu). Double-clic sur un texte pour l\'écrire directement. Tu peux aussi le choisir dans « Calques ».'));
+   const b=tree&&tree.all.find(x=>x.tag==='body');if(b)w.append(btn('Régler la page entière (<body>)','chip on',null,()=>select(b.start,'insp')));dr.append(w);return}
+  ex=exAll();const s=selector();
+  // en-tête : l'élément et ses actions
+  const hd=E('div','atldhd');if(isSmall())hd.append(btn('▾ Fermer','chip atldclose','Fermer les réglages',()=>dz.classList.remove('ropen')));const nm=E('code','atldnm','<'+n.tag+(atlDAttr(n,'id')?' id="'+atlDAttr(n,'id')+'"':'')+(atlDClasses(n).length?' class="'+atlDClasses(n).join(' ')+'"':'')+'>');hd.append(nm);
+  const acts=E('div','atldacts');const sib=n.parent?n.parent.children:[],ix=sib.indexOf(n),ok=!ATL_NOEDIT.test(n.tag);
+  const a=(t,tt,fn,dis)=>{const b=btn(t,'atldact',tt,fn);b.disabled=!!dis;acts.append(b)};
+  a('↑','Monter (avant l\'élément précédent)',()=>htmlWrite(atlOp(html(),n,'up'),'','↑ Monté'),!ok||ix<1);a('↓','Descendre (après l\'élément suivant)',()=>htmlWrite(atlOp(html(),n,'down'),'','↓ Descendu'),!ok||ix<0||ix>=sib.length-1);
+  a('⤴','Choisir le parent (Échap)',()=>select(n.parent.start,'insp'),!n.parent||n.parent.tag==='#root'||n.parent.tag==='html');a('✎','Écrire le texte dans la page (double-clic ou Entrée)',()=>startText(),!ok||n.void||!!n.children.length);
+  a('⧉','Dupliquer (Ctrl+D)',()=>htmlWrite(atlOp(html(),n,'dup'),'','⧉ Dupliqué'),!ok);a('🗑','Supprimer (Suppr)',()=>delEl(),!ok);a('</>','Voir ce code dans l\'éditeur',()=>{exit();A.openAt(page,n.start)});hd.append(acts);dr.append(hd);
+  // ce que je modifie : écran, état, règle
+  const sc=E('div','atldscope');const s1=E('div','atldseg2 small');s1.setAttribute('role','group');s1.setAttribute('aria-label','Écrans concernés');
+  [['pc','Tous les écrans'],['tab','Tablette et moins'],['tel','Téléphone']].forEach(([k,t])=>{const b=btn(t,'atldsb');b.setAttribute('aria-pressed',String((D.scope||D.dev)===k));b.onclick=()=>{D.scope=k;force();drawInsp()};s1.append(b)});
+  const s2=E('div','atldseg2 small');s2.setAttribute('role','group');s2.setAttribute('aria-label','État');Object.keys(ATL_DST).forEach(k=>{const b=btn(ATL_DST[k].t,'atldsb');b.setAttribute('aria-pressed',String(D.st===k));b.onclick=()=>{D.st=k;force();drawInsp()};s2.append(b)});
+  sc.append(E('small',null,'Je modifie :'),s1,s2);
+  const cls=atlDClasses(n);if(cls.length>1){const c2=E('div','atldpre');c2.append(E('small',null,'Règle :'));cls.forEach(c=>{const b=btn('.'+c,'atldchip');b.setAttribute('aria-pressed',String(curCls===c));b.onclick=()=>{curCls=c;force();drawInsp()};c2.append(b)});sc.append(c2)}
+  let cnt=0;try{cnt=s&&doc?doc.querySelectorAll(s).length:0}catch(e){}
+  const info=E('p','atldrule');if(s){info.append('Règle ',E('code',null,s+ATL_DST[D.st].s),' dans '+(cf||'style.css (créé au 1er réglage)')+(scope().m?', dans @media '+scope().m:''));if(cnt>1){info.append(' · '+cnt+' éléments ont '+(s[0]==='.'?'cette classe':'ce nom')+' : ils changent tous. ');info.append(btn('Seulement celui-ci','chip',null,()=>{const nm0=(curCls||n.tag)+'-',fl=html()+(files()[cf]||'');let k=2;while(new RegExp('[\\s".]'+nm0+k+'(?![\\w-])').test(fl))k++;const nm=nm0+k;const r=atlAttrSet(html(),n,'class',(cls.join(' ')+' '+nm).trim());curCls=nm;htmlWrite(r,'','✓ Nouvelle classe « '+nm+' » : tes réglages ne changent que cet élément.')}))}}
+  else info.append('Pas encore de classe : au 1er réglage, je lui en donne une (ex. « '+atlDClassName(n.tag,html(),files()[cf]||'')+' »).');sc.append(info);
+  if(scope().m&&ATL_DDEV[D.dev].m!==scope().m&&D.dev==='pc')sc.append(E('p','atldwarn','Tu règles « '+(D.scope==='tel'?'Téléphone':'Tablette')+' » mais l\'aperçu est sur PC : choisis l\'écran '+(D.scope==='tel'?'Téléphone':'Tablette')+' en haut pour voir le résultat.'));
+  dr.append(sc);
+  // sections
+  const pd=compP('display');const L=SECS.filter(([k])=>k!=='texte'||!TXT.test(n.tag)).filter(([k])=>k!=='enfant'||/flex|grid/.test(pd));
+  if(isSmall()){const tabs=E('div','atldstabs');tabs.setAttribute('role','tablist');if(!L.some(x=>x[0]===D.tab))D.tab=L[1]?L[1][0]:L[0][0];L.forEach(([k,t])=>{const b=btn(t,'atldstab');b.setAttribute('role','tab');b.setAttribute('aria-selected',String(D.tab===k));b.onclick=()=>{D.tab=k;drawInsp()};tabs.append(b)});dr.append(tabs);const bd=E('div','atldsec');secBody[D.tab](n).forEach(x=>bd.append(x));dr.append(bd)}
+  else L.forEach(([k,t])=>{const d=E('details','atldsec');if(D.open[k])d.open=true;const sm=E('summary',null,t);const cntSet=Object.keys(ex).filter(p=>(SECP[k]||[]).some(q=>p===q||p.indexOf(q+'-')===0)).length;if(cntSet)sm.append(E('span','atldn',String(cntSet)));d.append(sm);d.addEventListener('toggle',()=>{D.open[k]=d.open?1:0;A.save();if(d.open&&!d.__f){d.__f=1;secBody[k](n).forEach(x=>d.append(x))}});if(d.open){d.__f=1;secBody[k](n).forEach(x=>d.append(x))}dr.append(d)});
+  dr.scrollTop=keep;if(fk){const t=[...dr.querySelectorAll('[data-k]')].find(x=>x.dataset.k===fk);if(t)t.focus()}};
+ const SECP={texte:['font','color','text','line-height','letter-spacing'],fond:['background'],espaces:['margin','padding'],taille:['width','max-width','height','min-height','object-fit','aspect-ratio'],bord:['border','box-shadow'],dispo:['display','flex-direction','justify-content','align-items','flex-wrap','gap','grid-template-columns'],enfant:['flex','align-self','grid-column'],pos:['position','top','right','bottom','left','z-index'],effets:['opacity','transform','transition','cursor','overflow','animation']};
+ // mode « Naviguer » : un lien vers une autre page du projet ouvre cette page
+ window.addEventListener('message',e=>{if(!on||!win||e.source!==win||!e.data||typeof e.data.atl!=='string')return;const f=e.data.atl;if(files()[f]!=null){P().prev=f;pos=-1;A.save();reload()}});
+ // ---------- entrer / sortir ----------
+ const seg0=E('div','atldmode');seg0.setAttribute('role','group');seg0.setAttribute('aria-label','Mode de l\'Atelier');
+ const bC=btn('Code','atldsb','Écrire le code'),bD=btn('Design','atldsb','Mode Design : modifier la page à la souris');bC.onclick=()=>exit();bD.onclick=()=>enter();seg0.append(bC,bD);
+ const paintSeg=()=>{bC.setAttribute('aria-pressed',String(!on));bD.setAttribute('aria-pressed',String(on))};paintSeg();
+ const enter=()=>{if(on)return;if(!htmls().length){A.msg('Crée d\'abord une page HTML (index.html) pour utiliser le mode Design.');return}on=true;paintSeg();root.classList.add('atldon');dz.hidden=false;drawLt();drawDevs();paintUR();reload();setTimeout(fit,30);if(!S.set.dzSeen){S.set.dzSeen=1;A.save();A.msg('🎨 Mode Design : clique un élément de ta page pour le régler. Chaque réglage écrit du vrai code CSS (montré en bas).')}};
+ const exit=()=>{if(!on)return;if(editing)commitText();on=false;paintSeg();root.classList.remove('atldon');dz.hidden=true;dz.classList.remove('lopen','ropen');doc=win=null;ov=null;fr.srcdoc='';A.afterExit()};
+ return {el:dz,seg:seg0,enter,exit,isOn:()=>on,select:p=>select(p,'api'),pos:()=>pos,keys:onKey}}
+
 /* global D */ // D = données du site (facultatif : sert seulement aux bulles d aide HTML/CSS/JS)
 // ===== Atelier : un mini éditeur de projet plein écran (fichiers, onglets, aperçu, zip) =====
 // Les projets sont gardés dans le navigateur (localStorage, clé « atl-v1 »). Rien n'est envoyé sur internet.
@@ -1014,6 +1572,7 @@ function atlRulesMain(){var INH=/^(color|font|font-[a-z-]+|line-height|letter-sp
   var top=null;out.forEach(function(it){if(it.act&&!it.inh&&(!top||gt([it.sp,it.o],[top.sp,top.o])))top=it});if(top)top.win=true;
   out.sort(function(a,b){return (a.inh-b.inh)||(b.act-a.act)||(b.sp-a.sp)||(b.o-a.o)});
   return {tag:el.tagName.toLowerCase(),id:el.id||'',cls:[].slice.call(el.classList),libs:libs,inl:!!inl.length,rules:out.slice(0,14).map(function(it){return {src:it.src,occ:it.occ,sel:String(it.sel).replace(/^&\s*/,''),media:it.media,act:it.act,inh:it.inh,win:it.win,props:it.props}})}}
+ window.__atlFind=find;
  window.addEventListener('message',function(e){if(!e.data||typeof e.data.atlrules!=='number')return;var t=null,all=document.querySelectorAll('[data-atl-pos]');for(var i=0;i<all.length;i++)if(all[i].getAttribute('data-atl-pos')===String(e.data.atlrules)){t=all[i];break}
   var r=null;try{r=t?find(t):null}catch(z){r=null}parent.postMessage({atlrulesr:{pos:e.data.atlrules,res:r}},'*')})}
 // Dans le texte d'un fichier CSS : chaque règle, avec sa position (pour la surligner dans le code)
@@ -1334,6 +1893,8 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  bSm.onclick=()=>atlPop(bSm,[['📄 Aller au HTML','La ligne HTML de l\'élément est surlignée',()=>{S.set.edGo='html';save()},edGo()==='html'],['🎨 Aller au CSS','Le fichier CSS s\'ouvre sur la règle qui gagne',()=>{S.set.edGo='css';save()},edGo()==='css']].concat(small()?[]:[['◫ Les deux','HTML à gauche, CSS à droite (côte à côte)',()=>{S.set.edGo='both';save()},edGo()==='both']]),{host:root,label:'Quand je clique un élément'});
  const rbx=atlEl('div','atlrbx');rbx.hidden=true;rbx.setAttribute('role','region');rbx.setAttribute('aria-label','Règles CSS de l\'élément');
  rbx.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();cssClear()}});
+ // ▾ Réduire / ▴ Agrandir un panneau du bas de l'aperçu (on n'en a pas toujours besoin)
+ const minBtn=(box,key,lab)=>{const b=atlEl('button','chip atlminb');b.type='button';const paint=()=>{const m=!!S.set[key];box.classList.toggle('atlmin',m);b.textContent=m?'▴ Agrandir':'▾ Réduire';b.setAttribute('aria-expanded',String(!m));b.title=(m?'Agrandir':'Réduire')+' : '+lab};b.onclick=()=>{S.set[key]=!S.set[key];paint();if(!manual())save();try{fit()}catch(e){}};paint();return b};
  let cssM={},cssWant=null;
  const cssAsk=(pos,jump,tag,k)=>{if(!pick&&lay.hidden)return;cssWant={pos,jump,tag:tag||'',k:k||0,f:P().prev};try{fr.contentWindow.postMessage({atlrules:pos},'*')}catch(e){}};
  const paintCss=()=>{try{if(cm&&cm.marks){const m=cssM[P().active];cm.marks(m?m.list:[],m&&m.at!=null?m.at:null);if(m)m.at=null}if(cm2&&cm2.marks){const m=cssM[f2];cm2.marks(m?m.list:[],m&&m.at!=null?m.at:null);if(m&&m.at!=null)m.at=null}}catch(e){}};
@@ -1405,7 +1966,7 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
   const where=it=>{const f=it.src.f!=null?it.src.f:page;let list;if(it.src.f!=null){if(fl[f]==null)return null;list=maps[f]||(maps[f]=atlCssMap(fl[f]))}else list=blocks[it.src.k]||[];const m=list.filter(x=>x.norm===nrm(it.sel))[it.occ];return m?{f,a:m.a,b:m.b}:{f,a:null,b:null}};
   const rows=r.rules.map(it=>Object.assign({},it,{w:where(it)})).filter(x=>x.w);
   const tg='<'+r.tag+(r.id?' id="'+r.id+'"':'')+(r.cls.length?' class="'+r.cls.join(' ')+'"':'')+'>';
-  const hd=atlEl('div','atlrbh');const ti=atlEl('b',null,'🎨 '+(rows.length?rows.length+' règle'+(rows.length>1?'s':'')+' CSS pour ce ':'Aucune règle CSS pour ce ')+tg);const x=atlEl('button','chip','✕');x.type='button';x.setAttribute('aria-label','Fermer les règles CSS');x.onclick=cssClear;hd.append(ti,x);rbx.append(hd);
+  const hd=atlEl('div','atlrbh');const ti=atlEl('b',null,'🎨 '+(rows.length?rows.length+' règle'+(rows.length>1?'s':'')+' CSS pour ce ':'Aucune règle CSS pour ce ')+tg);const x=atlEl('button','chip','✕');x.type='button';x.setAttribute('aria-label','Fermer les règles CSS');x.onclick=cssClear;hd.classList.add('atlpanh');hd.append(ti,minBtn(rbx,'rbMin','règles CSS'),x);rbx.append(hd);
   const go=(w,k)=>{if(!w||w.a==null)return;cssM[w.f]=cssM[w.f]||{list:[]};cssM[w.f].at=w.a;if(!cssM[w.f].list.some(x=>x.a===w.a))cssM[w.f].list.push({a:w.a,b:w.b,c:'cm-cssyes'});if(P().active===w.f){paintCss();if(cm&&cm.select)cm.select(w.a,w.a)}else openFile(w.f)};
   const fwin={};rows.forEach(it=>{if(it.act&&!it.inh&&it.w.a!=null&&!fwin[it.w.f])fwin[it.w.f]=it});
   // dans le code, on ne colore que les règles qui touchent VRAIMENT l'élément (pas les héritées, pas les @media inactives) : elles restent dans la liste
@@ -1593,7 +2154,7 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  // change un fichier « comme si on l'avait tapé » : Ctrl+Z / ↶ peut l'annuler, même si le fichier n'était pas ouvert
  const setSrc=(f,src)=>{const p=P(),old=p.files[f];p.files[f]=src;if(p.active===f&&cm&&cm.set){if(cm.get()!==src)cm.set(src)}
   else if(old!=null&&old!==src&&!atlIsBin(f)){const k=S.cur+'|'+f,o=states[k];if(o&&o.st&&o.doc===old&&o.st.update){try{o.st=o.st.update({changes:{from:0,to:o.st.doc.length,insert:src}}).state;o.doc=src}catch(e){delete states[k]}}else states[k]={prev:o&&o.prev!=null&&o.doc===old?o.prev:old,doc:src}}if(manual()){dirty=true;paintSv()}else save();later()};
- const drawLay=()=>{lay.textContent='';const f=layFile();if(!f){lay.append(atlEl('p','none','Ouvre un aperçu HTML (index.html…) pour voir ses calques.'));return}ltree=atlTree(P().files[f]);
+ const drawLay=()=>{lay.textContent='';{const h=atlEl('div','atlrbh atlpanh');h.append(atlEl('b',null,'🧱 Calques et style'),minBtn(lay,'layMin','calques et style'));const x=atlEl('button','chip','✕');x.type='button';x.setAttribute('aria-label','Fermer les calques');x.onclick=()=>bL.click();h.append(x);lay.append(h)}const f=layFile();if(!f){lay.append(atlEl('p','none','Ouvre un aperçu HTML (index.html…) pour voir ses calques.'));return}ltree=atlTree(P().files[f]);
   const bodyN=ltree.all.find(n=>n.tag==='body'),list=ltree.all.filter(n=>{if(!bodyN)return true;for(let q=n;q;q=q.parent)if(q===bodyN)return true;return false}),d0=bodyN?bodyN.depth:0;
   const ul=atlEl('ul','laytree');const cur=nodeAt(sel0);
   list.forEach(n=>{const li=atlEl('li'),b=atlEl('button');b.type='button';b.style.paddingLeft=(8+Math.max(0,n.depth-d0)*12)+'px';const at=n.attrs||'',id=/\sid\s*=\s*["']?([\w-]+)/i.exec(' '+at),cl=/\sclass\s*=\s*["']([^"']+)/i.exec(' '+at);b.textContent='<'+n.tag+'>'+(id?' #'+id[1]:'')+(cl?' .'+cl[1].trim().split(/\s+/)[0]:'');if(n===cur)b.setAttribute('aria-current','true');b.onclick=()=>{sel0=n.start;flash(n.start);drawLay()};li.append(b);ul.append(li)});
@@ -1735,10 +2296,63 @@ const row=(lab,inp)=>{const l=atlEl('label',null,lab+' ');l.append(inp);g.append
      p.editAt=Date.now();save();drawTree();openFile(nw);render();msg('✓ '+nw+' créé'+(fk==='html'?' et relié à '+f.split('/').pop():'')+'.')});
    b('Remplacer '+f+' quand même',false,()=>{setSrc(f,txt);msg('✓ '+f+' remplacé (↶ pour annuler).')});b('Annuler',false,()=>{});bd.append(r)});
   return true};
+ // ↧ Insérer (assistant) : le code va dans le bon fichier (CSS → la feuille de style de la page, JS → son script, HTML → la page)
+ // et au bon endroit (règle CSS existante complétée, nouvelle règle avant les @media, JS à la fin, HTML dans <body> ou <head>)
+ const pageOf=()=>{const p=P();if(kindOf(p.active)==='html')return p.active;if(p.prev&&kindOf(p.prev)==='html'&&p.files[p.prev]!=null)return p.prev;return Object.keys(p.files).filter(f=>kindOf(f)==='html').sort((a,b)=>(b==='index.html')-(a==='index.html'))[0]||''};
+ const jsLinked=(h,pg)=>{const re=/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi;let m;while((m=re.exec(h))){const r=atlResolve(pg,m[1]);if(r&&P().files[r]!=null&&/\.m?js$/i.test(r))return r}return ''};
+ const insPlan=(txt,lang,force)=>{const p=P(),pg=pageOf(),kind=force?kindOf(force):(atlCodeKind(txt,lang)||kindOf(p.active)||'html');let f=force||'',create=false,link=false;
+  if(!f){if(kind==='html')f=pg;else{const linked=pg?(kind==='css'?atlCssLinked(p.files[pg],p.files,pg):jsLinked(p.files[pg],pg)):'';
+    if(linked)f=linked;else{const dir=pg&&pg.includes('/')?pg.slice(0,pg.lastIndexOf('/')+1):'',all=Object.keys(p.files).filter(x=>kindOf(x)===kind&&!x.endsWith(ATL_KEEP)).sort((a,b)=>(b.split('/').pop()===KD[kind])-(a.split('/').pop()===KD[kind]));f=all[0]||dir+KD[kind];create=!all.length;link=!!pg}}}
+  return {kind:kindOf(f)||kind,f,create,link,page:pg}};
+ const linkTo=(pg,f,kind)=>{const p=P();let h=p.files[pg];const rel=atlDRel(pg,f);if(kind==='css'){if(atlCssLinked(h,p.files,pg)===f)return;const t=atlTree(h),hd=t.all.find(n=>n.tag==='head');const r=hd?atlDPlace(h,hd,'inside','<link rel="stylesheet" href="'+rel+'">'):{src:'<link rel="stylesheet" href="'+rel+'">\n'+h};setSrc(pg,r.src)}
+  else{if(jsLinked(h,pg)===f)return;const t=atlTree(h),bd=t.all.find(n=>n.tag==='body');const tag='<script src="'+rel+'"><\/script>';const r=bd?atlDPlace(h,bd,'inside',tag):{src:h+'\n'+tag+'\n'};setSrc(pg,r.src)}};
+ const posLine=(t,at)=>t.slice(0,Math.max(0,at)).split('\n').length;
+ const smartInsert=(txt,lang,force)=>{const p=P(),pl=insPlan(txt,lang,force),f=pl.f;txt=String(txt).replace(/\s+$/,'');if(!f){msg('Crée d\'abord une page HTML.');return}
+  if(pl.create){p.files[f]=pl.kind==='css'?'':'';drawTree()}if(pl.link&&pl.page&&pl.kind!=='html')linkTo(pl.page,f,pl.kind);
+  const old=p.files[f]||'';let src=old,at=0,how='';
+  if(pl.kind==='css'){const r=atlDMergeCss(old,txt);src=r.css;at=Math.max(0,r.at);how=r.n?'règles fusionnées avec celles qui existaient':''}
+  else if(pl.kind==='js'){if(old.includes(txt)){msg('Ce code est déjà dans '+f+'.');openAt(f,old.indexOf(txt));return}const b=old.replace(/\s+$/,'');at=b.length+(b?2:0);src=b+(b?'\n\n':'')+txt+'\n';how='ajouté à la fin'}
+  else{if(/^\s*(<!doctype|<html[\s>])/i.test(txt)){sure('Ce code est une page complète : remplacer tout « '+f+' » ? (↶ pour annuler)','Remplacer').then(y=>{if(y){setSrc(f,txt);openFile(f);msg('✓ '+f+' remplacé.')}});return}
+   const t=atlTree(old),onlyHead=/^(\s*<(link|meta|title|base|style)\b[\s\S]*?(>|<\/style>)\s*)+$/i.test(txt);
+   const hd=t.all.find(n=>n.tag==='head'),bd=t.all.find(n=>n.tag==='body');let r=null;
+   if(onlyHead&&hd){r=atlDPlace(old,hd,'inside',txt);how='dans <head>'}
+   else if(p.active===f&&cm&&cm.getState&&bd){const c=cm.getState().selection.main.head;if(c>bd.openEnd&&c<=bd.closeStart){cm.insert(txt);msg('✓ Inséré dans '+f+' à l\'endroit du curseur.');return}}
+   if(!r&&bd){let last=null;for(let i=bd.children.length-1;i>=0&&bd.children[i].tag==='script';i--)last=bd.children[i];r=last?atlDPlace(old,last,'before',txt):atlDPlace(old,bd,'inside',txt);how='en bas de <body>'+(last?', avant les scripts':'')}
+   if(!r){src=old.replace(/\s+$/,'')+'\n'+txt+'\n';at=old.length}else{src=r.src;at=r.start}}
+  if(src===old){msg('Rien à ajouter : '+f+' contient déjà ce code.');return}
+  setSrc(f,src);openAt(f,at);if(f===p.prev||pl.kind!=='html')later();
+  msg('✓ Inséré dans '+f+' (ligne '+posLine(src,at)+(how?', '+how:'')+')'+(pl.create?' — fichier créé'+(pl.link?' et relié à '+pl.page:''):pl.link&&pl.kind!=='html'?' — relié à '+pl.page:'')+'. ↶ pour annuler.')};
+ // ⇄ Remplacer : retrouve l'ancien code dans le projet
+ const txtFiles=()=>{const p=P();return Object.keys(p.files).filter(f=>kindOf(f)&&!atlIsBin(f)&&typeof p.files[f]==='string')};
+ const findLoose=(code)=>{const toks=String(code).trim().split(/\s+/).filter(Boolean);if(toks.join('').length<8)return null;const re=new RegExp(toks.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+'));const p=P(),pg=pageOf();
+  const L=txtFiles().sort((a,b)=>(b===p.active)-(a===p.active)||(b===pg)-(a===pg));for(const f of L){const m=re.exec(p.files[f]);if(m)return {f,a:m.index,b:m.index+m[0].length}}return null};
+ const jsDecl=t=>{const m=/(?:^|\n)\s*(?:async\s+)?function\s+([\w$]+)\s*\(|(?:^|\n)\s*(?:const|let|var)\s+([\w$]+)\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|[\w$]+\s*=>)|(?:^|\n)\s*class\s+([\w$]+)/.exec(t);return m?(m[1]||m[2]||m[3]):''};
+ const braceEnd=(t,k)=>{let d=0;for(let j=k;j<t.length;j++){const c=t[j];if(c==='"'||c==="'"||c==='`'){const q=c;j++;while(j<t.length&&t[j]!==q){if(t[j]==='\\')j++;j++}continue}if(c==='/'&&t[j+1]==='/'){j=t.indexOf('\n',j);if(j<0)return t.length;continue}if(c==='/'&&t[j+1]==='*'){j=t.indexOf('*/',j+2);if(j<0)return t.length;j++;continue}if(c==='{')d++;else if(c==='}'){d--;if(!d)return j+1}}return -1};
+ const replPlan=(txt,lang,prev)=>{const p=P();txt=String(txt);
+  for(let i=prev.length-1;i>=0;i--){const o=findLoose(prev[i]);if(o)return Object.assign(o,{txt,what:'l\'ancien code cité au-dessus',line:posLine(p.files[o.f],o.a)})}
+  const kind=atlCodeKind(txt,lang);
+  if(kind==='css'){const R=atlDParse(txt).rules;if(!R.length)return null;const pl=insPlan(txt,lang);const L=[pl.f].concat(txtFiles().filter(f=>kindOf(f)==='css'&&f!==pl.f));
+   for(const f of L){const css=p.files[f];if(css==null)continue;const have=atlDParse(css).rules;const hit=R.filter(r=>have.some(h=>atlDNs(h.sel)===atlDNs(r.sel)&&atlDNm(h.media)===atlDNm(r.media)));if(hit.length){const h0=have.find(h=>atlDNs(h.sel)===atlDNs(hit[0].sel)&&atlDNm(h.media)===atlDNm(hit[0].media));return {f,css:true,txt,what:'la règle '+hit.map(r=>r.sel).slice(0,3).join(', ')+(hit.length<R.length?' (et ajoute les nouvelles)':''),line:posLine(css,h0.a)}}}return null}
+  if(kind==='js'){const nm=jsDecl(txt);if(!nm)return null;const re=new RegExp('(^|\\n)([ \\t]*)((?:async\\s+)?function\\s+'+nm.replace(/\$/g,'\\$')+'\\s*\\(|(?:const|let|var)\\s+'+nm.replace(/\$/g,'\\$')+'\\s*=|class\\s+'+nm.replace(/\$/g,'\\$')+'\\b)');
+   for(const f of txtFiles().filter(f=>kindOf(f)==='js'||kindOf(f)==='html')){const t=p.files[f],m=re.exec(t);if(!m)continue;const a=m.index+m[1].length+m[2].length,k=t.indexOf('{',a);if(k<0)continue;let b=braceEnd(t,k);if(b<0)continue;while(b<t.length&&/[ \t;)]/.test(t[b]))b++;return {f,a,b,txt,what:(/^class/.test(m[3])?'la classe ':'la fonction ')+nm,line:posLine(t,a)}}return null}
+  if(kind==='html'){const m=/^\s*<([a-z][\w-]*)\b[^>]*\bid\s*=\s*["']([^"']+)["']/i.exec(txt);if(!m)return null;for(const f of txtFiles().filter(f=>kindOf(f)==='html')){const t=p.files[f],n=atlTree(t).all.find(x=>atlDAttr(x,'id')===m[2]);if(n)return {f,a:n.start,b:n.end,txt,what:'l\'élément #'+m[2],line:posLine(t,n.start)}}}
+  return null};
+ const applyReplace=rp=>{const p=P(),old=p.files[rp.f];if(old==null)return;let src,at;
+  if(rp.css){src=old;at=-1;const add=rp.txt,R=atlDParse(add).rules;
+   // règle par règle : celles qui existent sont remplacées entièrement, les autres ajoutées au bon endroit
+   R.slice().reverse().forEach(r=>{const have=atlDParse(src).rules.filter(h=>atlDNs(h.sel)===atlDNs(r.sel)&&atlDNm(h.media)===atlDNm(r.media)).pop();if(have){const ind=atlDInd(src,have.a)||'';const body=atlDDecls(add.slice(r.bs,r.be));const txt=have.sel+' {\n'+body.map(d=>ind+'  '+d.p+': '+d.v+';').join('\n')+'\n'+ind+'}';src=src.slice(0,have.a)+txt+src.slice(have.b);at=have.a}});
+   const rest=R.filter(r=>!atlDParse(old).rules.some(h=>atlDNs(h.sel)===atlDNs(r.sel)&&atlDNm(h.media)===atlDNm(r.media))).map(r=>(r.media?'@media '+r.media+' {\n':'')+add.slice(r.a,r.b)+(r.media?'\n}':'')).join('\n\n');if(rest){const m=atlDMergeCss(src,rest);src=m.css;if(at<0)at=m.at}}
+  else{const ind=atlDInd(old,rp.a)||'';const nt=atlDReind(rp.txt.trim(),(rp.txt.match(/^[ \t]*/)||[''])[0],ind);src=old.slice(0,rp.a)+nt+old.slice(rp.b);at=rp.a}
+  if(src===old){msg('Rien à changer : c\'est déjà ce code.');return}setSrc(rp.f,src);openAt(rp.f,Math.max(0,at));later();msg('✓ Remplacé dans '+rp.f+' (ligne '+posLine(src,Math.max(0,at))+') : '+rp.what+'. ↶ pour annuler.')};
+ const insMenu=(btn,txt,lang)=>{const p=P(),pl=insPlan(txt,lang),fs=Object.keys(p.files).filter(x=>kindOf(x)&&!x.endsWith(ATL_KEEP)).sort((a,b)=>(kindOf(b)===pl.kind)-(kindOf(a)===pl.kind)||a.localeCompare(b));
+  const items=fs.map(f=>[f,f===pl.f?'Conseillé : '+(KN[pl.kind]||'ce code')+' va ici':kindOf(f)===pl.kind?'Même type de fichier':'Autre type de fichier',()=>smartInsert(txt,lang,f),f===pl.f]);
+  if(!fs.includes(pl.f))items.unshift(['＋ '+pl.f,'Nouveau fichier, relié à la page',()=>smartInsert(txt,lang),true]);
+  if(cm&&cm.insert&&p.active)items.push(['-'],['À l\'endroit du curseur','Dans '+p.active+', là où se trouve le curseur',()=>{cm.insert(txt);msg('✓ Inséré au curseur dans '+p.active+'.')}]);
+  atlPop(btn,items,{host:root,label:'Où insérer ce code'})};
  // 👁 Avant / après : l'aperçu de ta page avec et sans les modifications proposées par le robot
  const prevPair=ch=>{const p=P(),bef=p.files,aft=Object.assign({},bef);ch.forEach(x=>{aft[x.file]=x.after});const htmlCh=ch.map(x=>x.file).find(f=>/\.html?$/i.test(f));let pg=p.prev&&bef[p.prev]!=null?p.prev:(htmlCh||'index.html');if(htmlCh&&!ch.some(x=>x.file===pg)&&!/\.(css|js)$/i.test(ch[0].file))pg=htmlCh;
   modal('👁 Avant / après',(bd,shut)=>{bd.append(atlEl('p','none','Page : '+pg+'. À gauche ta page maintenant, à droite avec les modifications proposées.'));const g=atlEl('div','atlpp');[['Avant',bef],['Après (proposé)',aft]].forEach(([t,F])=>{const c=atlEl('div','atlppc');c.append(atlEl('b',null,t));const f=atlEl('iframe');f.setAttribute('sandbox','allow-scripts');f.title='Aperçu '+t;f.srcdoc=F[pg]!=null?atlBuild(F,pg):'<p style="font:14px system-ui;padding:12px">Pas de page '+pg+'.</p>';c.append(f);g.append(c)});bd.append(g)})};
- const ia=atlIaPanel({nat:NAT,preview:ch=>prevPair(ch),file:()=>{const p=P(),f=p.active;if(!f||p.files[f]==null||atlIsBin(f))return null;return {name:f,text:p.files[f],problems:atlCheck(f,p.files[f])}},replace:src=>{const p=P(),f=p.active;if(f&&p.files[f]!=null)setSrc(f,src)},insert:t=>{if(cm&&cm.insert)cm.insert(t);else msg('Ouvre un fichier de code.')},msg:t=>msg(t),sure:(m,l)=>sure(m,l),smartReplace:(t,k)=>smartReplace(t,k),files:()=>{const p=P(),o={};Object.keys(p.files).forEach(k=>{if(typeof p.files[k]==='string'&&!atlIsBin(k))o[k]=p.files[k]});return o},isDisk:()=>!!P().dir,undoCount:()=>aiUndo.length,
+ const ia=atlIaPanel({nat:NAT,preview:ch=>prevPair(ch),file:()=>{const p=P(),f=p.active;if(!f||p.files[f]==null||atlIsBin(f))return null;return {name:f,text:p.files[f],problems:atlCheck(f,p.files[f])}},replace:src=>{const p=P(),f=p.active;if(f&&p.files[f]!=null)setSrc(f,src)},insert:t=>{if(cm&&cm.insert)cm.insert(t);else msg('Ouvre un fichier de code.')},msg:t=>msg(t),sure:(m,l)=>sure(m,l),smartReplace:(t,k)=>smartReplace(t,k),insertPlan:(t,l)=>{try{return insPlan(t,l)}catch(e){return null}},replacePlan:(t,l,pv)=>{try{return replPlan(t,l,pv)}catch(e){return null}},applyReplace:rp=>applyReplace(rp),smartInsert:(t,l)=>smartInsert(t,l),insertMenu:(b,t,l)=>insMenu(b,t,l),files:()=>{const p=P(),o={};Object.keys(p.files).forEach(k=>{if(typeof p.files[k]==='string'&&!atlIsBin(k))o[k]=p.files[k]});return o},isDisk:()=>!!P().dir,undoCount:()=>aiUndo.length,
   apply:ch=>{const p=P(),snap={cur:S.cur,files:{}};ch.forEach(x=>{snap.files[x.file]=p.files[x.file]==null?null:p.files[x.file]});aiUndo.push(snap);if(aiUndo.length>10)aiUndo.shift();let first='';ch.forEach(x=>{if(p.files[x.file]==null){p.files[x.file]=x.src;if(!first)first=x.file}else setSrc(x.file,x.src)});save();drawTree();if(first)openFile(first);render();msg('✎ '+ch.length+' fichier'+(ch.length>1?'s':'')+' modifié'+(ch.length>1?'s':'')+' par l\'IA (↶ pour annuler)');return ch.length},
   undo:()=>{const s0=aiUndo.pop();if(!s0||s0.cur!==S.cur)return false;const p=P();Object.keys(s0.files).forEach(f=>{const v=s0.files[f];if(v==null){delete p.files[f];delete states[S.cur+'|'+f];p.open=p.open.filter(x=>x!==f);if(p.active===f)p.active=p.open[p.open.length-1]||''}else setSrc(f,v)});save();drawTabs();drawTree();mount();render();return true},
   onClose:()=>pClose('ia'),onFloat:()=>pFloat('ia'),onWin:()=>iaWin()});
@@ -2330,7 +2944,11 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|doc
  bX.onclick=close;
  const rail=atlEl('nav','atlrail');rail.setAttribute('aria-label','Raccourcis de l\'Atelier');applyW();
  body.prepend(rail);drawRails();
- document.body.append(root);snapSaved();atlHist.open(()=>{if(ATL)close()});ATL={close,gh:()=>ghPanel(),tryNow:o=>tryNow(o),libs:id=>libOpen(id)};drawSel();drawTabs();drawTree();mount();render();sync();save();loadDisk();drawProb();
+ // 🎨 mode Design (fichier design.js) : bouton Code / Design en haut
+ const DZ=atlDesign({P,S,root,setSrc,msg,sure,tell,askText,colors:()=>{try{return colorsList()}catch(e){return []}},save:()=>{if(!manual())save()},
+  openAt:(f,p)=>{openAt(f,p);if(small()&&root.dataset.v!=='code'){root.dataset.v='code';sync()}},afterExit:()=>{try{render();mount()}catch(e){}}});
+ root.insertBefore(DZ.el,nav);top.insertBefore(DZ.seg,sel.nextSibling);toolItems.unshift(['🎨 Mode Design','Modifier ta page à la souris : chaque réglage écrit du vrai CSS',()=>DZ.enter()]);
+ document.body.append(root);snapSaved();atlHist.open(()=>{if(ATL)close()});ATL={design:DZ,close,gh:()=>ghPanel(),tryNow:o=>tryNow(o),libs:id=>libOpen(id)};drawSel();drawTabs();drawTree();mount();render();sync();save();loadDisk();drawProb();
  if(!S.seen&&!navigator.webdriver){S.seen=1;welcome();save()}
  atlIdbGet().then(r=>{skipIdb=false;if(r&&r.projects&&r.projects[r.cur]&&r.t>t0){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,r);drawSel();drawTabs();drawTree();mount();render();loadDisk();msg('✓ Projet restauré (stockage étendu)')}shareTake();tryTake();setTimeout(backupNag,1500)},()=>{skipIdb=false;shareTake();tryTake();setTimeout(backupNag,1500)});
  atlWithCM(()=>{try{window.CM.help=atlHelp()}catch(e){}try{window.CM.classesFn=()=>{const p=P();return p?atlClassList(p.files,p.active):[]}}catch(e){}},()=>{});
