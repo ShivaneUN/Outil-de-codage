@@ -967,7 +967,7 @@ b>span.icol,strong>span.icol,b>span.icol span.icow{color:inherit!important;font-
 .atlsplith{display:flex;align-items:center;gap:6px;padding:3px 6px;border-bottom:1px solid var(--line);background:var(--card)}.atlsplith select{flex:1;min-width:0;font:inherit;font-size:.85rem;padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .atlsplit .atlhost{flex:1;min-height:0}
 .atltabs .atlsplitb{margin-left:auto;align-self:center;padding:2px 9px}.atltabs .atlsplitb.on{background:var(--acc,#2563eb);color:#fff}
-@media (max-width:900px){.atlsplit,.atltabs .atlsplitb{display:none!important}}
+@media (max-width:900px){.atlsplit,.atltabw .atlsplitb{display:none!important}}
 /* palette de commandes */
 .atlpal button{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;width:100%;text-align:left}.atlpal button span{color:var(--mute);font-size:.85em}.atlpal kbd{margin-left:auto;font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--mute)}
 /* partage */
@@ -1315,6 +1315,16 @@ div.atldsec{padding:6px 10px}
 .atlmod:focus-visible{border-color:var(--acc);background:var(--hov);outline:2px solid var(--acc);outline-offset:2px}
 .atlmod b span{color:inherit;font-size:inherit}
 b>span.icol,strong>span.icol,b>span.icol span.icow{color:inherit!important;font-size:inherit!important}
+/* barre d'onglets : seuls les onglets défilent ; barre de défilement fine ; actions toujours visibles à droite */
+.atltabw{display:flex;align-items:stretch;flex:none;min-width:0;border-bottom:1px solid var(--line);background:var(--card)}
+.atltabw>.atltabs{flex:1;min-width:0;border-bottom:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 45%,transparent) transparent;overscroll-behavior-x:contain}
+.atltabw>.atltabs::-webkit-scrollbar{height:4px}.atltabw>.atltabs::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mute) 45%,transparent);border-radius:4px}.atltabw>.atltabs::-webkit-scrollbar-track{background:transparent}
+.atltabw>.atltabact{flex:none;display:flex;align-items:center;gap:2px;padding:0 6px;margin-left:0;border-left:1px solid var(--line)}
+.atltabw>.atltabs>.atltab{flex:none}
+@media (min-width:901px){.atltabw{background:var(--bg);min-height:38px}}
+.atlsym{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 45%,transparent) transparent;overscroll-behavior-x:contain}
+.atlsym::-webkit-scrollbar{height:3px}.atlsym::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mute) 45%,transparent);border-radius:3px}.atlsym::-webkit-scrollbar-track{background:transparent}
+.atltabw>.atltabs{position:relative}
 </style></head><body>
 <script>(function(){var n=0;function show(m){if(n++>2)return;var d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;z-index:99999;left:8px;right:8px;top:8px;background:#7a1010;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:10px 12px;border-radius:10px;box-shadow:0 4px 18px #0008;user-select:text;-webkit-user-select:text';d.textContent='Erreur de l\'outil : '+m+'  (envoie-moi une capture de ce message)';var b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','Fermer');b.style.cssText='float:right;margin-left:8px;background:none;border:0;color:#fff;font-size:18px';b.onclick=function(){d.remove()};d.prepend(b);(document.body||document.documentElement).appendChild(d)}
 window.addEventListener('error',function(e){var m=String(e.message||'');if(/ResizeObserver/.test(m)||/codemirror/.test(String(e.filename||'')))return;show(m+(e.lineno?' [ligne '+e.lineno+(e.colno?':'+e.colno:'')+']':''))});
@@ -4306,7 +4316,9 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  const fx=atlEl('div','atlfx');fx.setAttribute('role','region');fx.setAttribute('aria-label','Fichiers du projet');
  const fh=atlEl('div','atlfh');fh.append(atlEl('b',null,'FICHIERS'));const bNf=atlEl('button','chip','＋ Fichier'),bUp=atlEl('button','chip atlic'),bNw=atlEl('button','chip atlnew atlic');srT(bUp,'⬆','Importer');srT(bNw,'＋','Nouveau');bNw.title='Nouveau fichier ou dossier';[bNf,bUp,bNw].forEach(b=>b.type='button');bNw.setAttribute('aria-haspopup','dialog');bUp.setAttribute('aria-haspopup','dialog');bUp.title='Importer des fichiers ou un dossier (ou glisse-les dans l\'Atelier)';fh.append(bNw,bUp);const fi=atlEl('input');fi.type='file';fi.multiple=true;fi.hidden=true;fi.accept='.zip,.html,.htm,.css,.js,.json,.txt,.md,.svg,.xml,.png,.jpg,.jpeg,.gif,.webp,.ico,text/*,image/*';fx.append(fh,fi);const tree=atlEl('div','atltree');fx.append(tree);
  // éditeur
- const ed=atlEl('div','atled');const tabs=atlEl('div','atltabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Fichiers ouverts');const host=atlEl('div','atlhost');const hint=atlEl('p','atlhint atlsr');
+ const ed=atlEl('div','atled');const tabs=atlEl('div','atltabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Fichiers ouverts');
+ // beaucoup d'onglets : seuls les onglets défilent (molette = gauche/droite), ✨ et ◫ restent toujours visibles à droite
+ const tabw=atlEl('div','atltabw');tabw.append(tabs);tabs.addEventListener('wheel',e=>{if(tabs.scrollWidth<=tabs.clientWidth+1||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;tabs.scrollLeft+=e.deltaY;e.preventDefault()},{passive:false});const host=atlEl('div','atlhost');const hint=atlEl('p','atlhint atlsr');
  const sym=atlEl('div','atlsym');sym.setAttribute('role','toolbar');sym.setAttribute('aria-label','Symboles rapides');
  const tl=atlEl('div','atltools');const bAi=atlEl('button','chip','🤖 Expliquer / corriger');bAi.type='button';bAi.title='Envoie ce fichier (et ses erreurs) à l\'assistant IA du site';const bFd=atlEl('button','chip','🔎 Chercher / remplacer');bFd.type='button';bFd.setAttribute('aria-expanded','false');const bUn=atlEl('button','chip','↶'),bRe=atlEl('button','chip','↷');[[bUn,'Annuler la dernière modification (quel que soit le fichier)'],[bRe,'Rétablir']].forEach(([b,t])=>{b.type='button';b.title=t;b.setAttribute('aria-label',t);b.onpointerdown=e=>e.preventDefault()});const bTb=atlEl('button','chip atltb','🛠 Outils');bTb.type='button';bTb.setAttribute('aria-haspopup','dialog');bTb.title='IA, chercher/remplacer, fichiers, publier, réglages…';[[bUn,'Z'],[bRe,'Y']].forEach(([b,k])=>{b.title+=' — '+ATL_MOD+'+'+k});const bUnM=atlEl('button','chip atlunm','▾');bUnM.type='button';bUnM.hidden=true;bUnM.setAttribute('aria-haspopup','menu');bUnM.setAttribute('aria-label','Annuler : choisir le fichier (gauche, droite ou les deux)');bUnM.title='Annuler dans quel fichier ?';bUnM.onpointerdown=e=>e.preventDefault();const ung=atlEl('span','atlung');ung.append(bUn,bUnM);const bFmt=atlEl('button','chip','✨');bFmt.type='button';bFmt.title='Ranger le code : indentation propre du fichier ouvert (Maj+Alt+F)';bFmt.setAttribute('aria-label','Ranger le code (Maj+Alt+F)');bFmt.onpointerdown=e=>e.preventDefault();bFmt.onclick=()=>{const C=curCm();if(C&&C.format)C.format();else tell('Le rangement automatique a besoin du fichier codemirror.js.')};tl.hidden=true;
  const pb=atlEl('div','atlprob');pb.hidden=true;const pbB=atlEl('button','atlpbb'),pbL=atlEl('div','atlpbl');pbB.type='button';pbB.setAttribute('aria-expanded','false');pbL.hidden=true;pbL.setAttribute('role','list');pbL.setAttribute('aria-label','Soucis détectés');pb.append(pbB,pbL);const pbLive=atlEl('span','atlsr');pbLive.setAttribute('role','status');pb.append(pbLive);
@@ -4346,7 +4358,7 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  const edFor=f=>two2()&&f===f2?cm2:(f===P().active?cm:null);
  const gUndo=()=>{let e=H.u.pop(),C=e?edFor(e.f):null;if(!C){if(e)e=null;C=curCm()}if(!C||!C.undo)return;H.busy=true;try{C.undo()}finally{H.busy=false}H.r.push(e||{f:curF(),t:Date.now()});if(C===cm2)setPane('split');else if(two2())setPane('main')};
  const gRedo=()=>{let e=H.r.pop(),C=e?edFor(e.f):null;if(!C)C=curCm();if(!C||!C.redo)return;H.busy=true;try{C.redo()}finally{H.busy=false}if(e)H.u.push(e);if(C===cm2)setPane('split');else if(two2())setPane('main')};const curF=()=>two2()&&pane==='split'?f2:P().active;const curCm=()=>two2()&&pane==='split'?cm2:cm;
- const bot=atlEl('div','atlbot');bot.hidden=true;ed.append(tabs,tl,sym,fd,hw,pb,bot,sb,hint);
+ const bot=atlEl('div','atlbot');bot.hidden=true;ed.append(tabw,tl,sym,fd,hw,pb,bot,sb,hint);
  // aperçu
  const pv=atlEl('div','atlpv');const ph=atlEl('div','atlph');ph.append(atlEl('b',null,'APERÇU'));const ps=atlEl('select');ps.setAttribute('aria-label','Page affichée dans l\'aperçu');const bS=atlEl('button','chip');srT(bS,'✏️','Éditeur');bS.title='Éditeur : clique un élément de l\'aperçu (ou dans la liste des calques) pour le modifier sans écrire de code ; il s\'affiche en surbrillance dans le code';bS.setAttribute('aria-label','Éditeur de l\'aperçu : calques et styles');bS.setAttribute('aria-pressed','false');const bR=atlEl('button','chip','↻');bR.title='Rafraîchir l\'aperçu';bR.setAttribute('aria-label','Rafraîchir l\'aperçu');const bO=atlEl('button','chip',NAT&&NAT.preview?'↗':'🌐');bO.title=NAT&&NAT.preview?'Ouvrir dans une fenêtre de l\'application':'Ouvrir l\'aperçu dans un nouvel onglet';bO.setAttribute('aria-label',NAT&&NAT.preview?'Ouvrir l\'aperçu dans une fenêtre de l\'application':'Ouvrir l\'aperçu dans un nouvel onglet');[bS,bR,bO].forEach(b=>b.type='button');ph.append(ps,bS,bR);
  // ✏️ Éditeur ▾ : où aller quand on clique un élément (HTML, CSS, les deux) + encadré des règles CSS
@@ -4514,7 +4526,10 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
   const mv=(src,to)=>{const o=p.open,a=o.indexOf(src),b2=o.indexOf(to);if(a<0||b2<0||a===b2)return false;o.splice(a,1);o.splice(o.indexOf(to)+(a<b2?1:0),0,src);save();drawTabs();return true};
   w.addEventListener('drop',e=>{const src=e.dataTransfer.getData('text/atl-tab');if(!src)return;e.preventDefault();w.classList.remove('dropz');mv(src,f)});
   b.addEventListener('keydown',e=>{if(!e.altKey||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;e.preventDefault();const i=p.open.indexOf(f),to=p.open[i+(e.key==='ArrowLeft'?-1:1)];if(to&&mv(f,to)){const nb=[...tabs.querySelectorAll('.atltab > button:first-child')].find(x=>x.dataset.f===f);if(nb)nb.focus()}});
-  w.append(b,x);tabs.append(w)});tabs.append(tabAct);paintDots();try{paintPane()}catch(e){}};
+  w.append(b,x);tabs.append(w)});if(tabAct.parentNode!==tabw)tabw.append(tabAct);paintDots();try{paintPane()}catch(e){}
+  // l'onglet ouvert reste visible même s'il y en a beaucoup
+  tabSee();setTimeout(tabSee,80)};
+ const tabSee=()=>{const c=tabs.querySelector('.atltab.act')||tabs.querySelector('.atltab[aria-current=true]');if(!c||tabs.scrollWidth<=tabs.clientWidth+1)return;const a=c.offsetLeft,b=a+c.offsetWidth;if(a<tabs.scrollLeft)tabs.scrollLeft=Math.max(0,a-8);else if(b>tabs.scrollLeft+tabs.clientWidth)tabs.scrollLeft=b-tabs.clientWidth+8};
  // côte à côte : un clic sur un onglet ouvre le fichier du côté où tu écris
  const tabGo=f=>{if(sp2.hidden||!cm2){openFile(f);return}const p=P();if(f===f2){setPane('split');if(cm2)cm2.focus();return}if(f===p.active){setPane('main');if(cm)cm.focus();return}if(pane==='split'){s2focus=true;splitOpen(f);setPane('split');drawTabs()}else openFile(f)};
  // éditeur du fichier actif
