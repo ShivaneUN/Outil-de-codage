@@ -554,6 +554,21 @@ div.atldsec{padding:6px 10px}
 .atlover p{margin:0}.atlover code{font-size:.78rem;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
 .atloverb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.atloverb .chip{font-size:.8rem;padding:4px 10px}
 .atlfittag{margin:8px 8px 0;padding:5px 10px;border-radius:8px;background:var(--h);color:var(--acc);font-size:.8rem;font-weight:500;flex:none}.atlfittag[hidden]{display:none}
+/* état « actif » bien visible dans tous les thèmes (en sombre, le fond bleu nuit ne se voyait pas) */
+.atl{--onbg:var(--acc);--onfg:var(--bg);--hov:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.atl[data-th=light],.atl:not([data-th]){--onfg:#fff}
+@media (min-width:901px){
+ .atl .atlph .chip.on,.atl .atlph .chip[aria-pressed=true],.atl .atltabact .atlsplitb.on{background:var(--onbg);color:var(--onfg);border-color:var(--onbg)}
+ .atl .atlph .chip.on:hover,.atl .atlph .chip[aria-pressed=true]:hover,.atl .atltabact .atlsplitb.on:hover{background:var(--onbg);filter:brightness(1.08)}
+ .atl .atlrail button[aria-pressed=true]{background:var(--hov);color:var(--acc)}
+}
+.atl .atlph .chip:focus-visible,.atl .atltabact .chip:focus-visible,.atl .atlundo .chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* menus (Projet, Nouveau…) : l'élément survolé ou choisi au clavier se voit, titres tous pareils */
+.atlmod b{color:var(--ink);font-size:.95rem;font-weight:600}
+.atlmod:hover{border-color:var(--acc);background:var(--hov)}
+.atlmod:focus-visible{border-color:var(--acc);background:var(--hov);outline:2px solid var(--acc);outline-offset:2px}
+.atlmod b span{color:inherit;font-size:inherit}
+b>span.icol,strong>span.icol,b>span.icol span.icow{color:inherit!important;font-size:inherit!important}
 
 </style>
 </head>
@@ -854,9 +869,37 @@ const ATL_IA_EDIT={ask:'Demander à chaque fois (tu vois avant/après et tu acce
 const ATL_IA_PROTO='\n\nTu peux MODIFIER le projet. Pour cela, écris un bloc par fichier, exactement dans ce format (rien d\'autre dans le bloc) :\n[[modifier chemin/fichier.ext]]\n<<<<<<< CHERCHE\n(texte à remplacer, copié EXACTEMENT depuis le fichier fourni)\n=======\n(nouveau texte)\n>>>>>>> REMPLACE\n[[fin]]\nTu peux mettre plusieurs groupes CHERCHE/REMPLACE dans un même bloc [[modifier]]. Pour créer un nouveau fichier :\n[[créer chemin/nouveau.ext]]\n(contenu complet)\n[[fin]]\nN\'écris un bloc que si tu modifies vraiment quelque chose. Le texte CHERCHE doit être court, unique dans le fichier et identique au caractère près. Explique en une ou deux phrases ce que tu changes, en dehors des blocs. Tu ne peux ni supprimer de fichier ni lancer de commande.';
 function atlIaEditOk(c){return c.edit!=='never'&&c.mode!=='strict'}
 // Lit les blocs de modification d'une réponse. Renvoie {text (sans les blocs), edits:[{kind:'patch',file,pairs:[{a,b}]}|{kind:'create',file,content}]}.
+// Les petits modèles (OpenRouter gratuits…) n'écrivent pas toujours le format exact : on accepte les variantes courantes
+// (SEARCH/REPLACE, « CHERCHE : » + bloc de code, moins de <<<, code entre ```), sinon on garde le code donné pour un remplacement « intelligent ».
+const atlIaUnfence=t=>{t=String(t);const m=/^\s*```[\w-]*[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```\s*$/.exec(t);return m?m[1]:t};
+function atlIaPairs(body){const pairs=[],W1='(?:CHERCHE|CHERCHER|RECHERCHE|SEARCH|FIND|AVANT|ANCIEN)',W2='(?:REMPLACE|REMPLACER|REPLACE|APR[ÈE]S|NOUVEAU)';
+ const re=new RegExp('<{3,9}[ \\t]*'+W1+'[ \\t:]*\\r?\\n([\\s\\S]*?)\\r?\\n[ \\t]*={3,9}[ \\t]*\\r?\\n([\\s\\S]*?)\\r?\\n?[ \\t]*>{3,9}[ \\t]*'+W2,'gi');let x;
+ while((x=re.exec(body)))pairs.push({a:atlIaUnfence(x[1]),b:atlIaUnfence(x[2])});
+ if(!pairs.length){const re2=new RegExp('(?:^|\\n)[ \\t>*#_-]*'+W1+'[ \\t*_]*:?[ \\t*_]*\\r?\\n[ \\t]*```[\\w-]*[ \\t]*\\r?\\n([\\s\\S]*?)\\r?\\n[ \\t]*```[\\s\\S]*?\\n[ \\t>*#_-]*'+W2+'[ \\t*_]*:?[ \\t*_]*\\r?\\n[ \\t]*```[\\w-]*[ \\t]*\\r?\\n([\\s\\S]*?)\\r?\\n[ \\t]*```','gi');
+  while((x=re2.exec(body)))pairs.push({a:x[1],b:x[2]})}
+ if(pairs.length)return {pairs,full:null};
+ const F=[];const rf=/```[\w-]*[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```/g;while((x=rf.exec(body)))F.push(x[1]);
+ if(F.length>=2&&F.length%2===0){for(let i=0;i<F.length;i+=2)pairs.push({a:F[i],b:F[i+1],guess:true});return {pairs,full:null}}
+ const full=F.length===1?F[0]:(!/<{3,}|={5,}|>{3,}/.test(body)&&body.trim()?body:null);return {pairs:[],full}}
+// Pas de bloc CHERCHE/REMPLACE mais du code : CSS → chaque règle remplace celle du même nom (les nouvelles s'ajoutent) ;
+// HTML → page complète = tout le fichier, sinon l'élément qui a le même id ; JS → chaque fonction remplace celle du même nom.
+function atlIaSmart(file,src,code){code=String(code).replace(/\s+$/,'')+'\n';const x=(file.split('.').pop()||'').toLowerCase(),pairs=[];
+ if(x==='css'&&typeof atlDParse==='function'){const R=atlDParse(code).rules;if(!R.length)return null;let out=src;const add=[];
+  R.forEach(r=>{const have=atlDParse(out).rules.filter(h=>atlDNs(h.sel)===atlDNs(r.sel)&&atlDNm(h.media)===atlDNm(r.media));const txt=code.slice(r.a,r.b);
+   if(have.length){const h=have[have.length-1];pairs.push({a:out.slice(h.a,h.b),b:txt});out=out.slice(0,h.a)+txt+out.slice(h.b)}else add.push((r.media?'@media '+r.media+' {\n':'')+txt+(r.media?'\n}':''))});
+  if(add.length){const m=typeof atlDMergeCss==='function'?atlDMergeCss(out,add.join('\n\n')):{css:out.replace(/\s*$/,'\n\n')+add.join('\n\n')+'\n'};out=m.css;pairs.push({a:'',b:add.join('\n\n')})}
+  return out===src?null:{src:out,pairs}}
+ if(/^html?$/.test(x)){if(/<!doctype|<html[\s>]|<body[\s>]/i.test(code))return code.trim()===src.trim()?null:{src:code,pairs:[{a:src,b:code}]};
+  const m=/^\s*<([a-z][\w-]*)\b[^>]*\bid\s*=\s*["']([^"']+)["']/i.exec(code);if(m&&typeof atlTree==='function'){const n=atlTree(src).all.find(q=>q.id===m[2]||(src.slice(q.start,q.openEnd||q.start+200).match(/\bid\s*=\s*["']([^"']+)["']/i)||[])[1]===m[2]);if(n){const old=src.slice(n.start,n.end);return {src:src.slice(0,n.start)+code.trim()+src.slice(n.end),pairs:[{a:old,b:code.trim()}]}}}return null}
+ if(/^m?js$/.test(x)){let out=src;const rd=/(?:^|\n)[ \t]*(?:async\s+)?function\s+([\w$]+)\s*\(|(?:^|\n)[ \t]*(?:const|let|var)\s+([\w$]+)\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|[\w$]+\s*=>)/g;let d;const names=[];while((d=rd.exec(code)))names.push(d[1]||d[2]);
+  const end=(t,k)=>{let dp=0;for(let j=k;j<t.length;j++){const ch=t[j];if(ch==='"'||ch==="'"||ch==='`'){const q=ch;j++;while(j<t.length&&t[j]!==q){if(t[j]==='\\')j++;j++}continue}if(ch==='{')dp++;else if(ch==='}'){dp--;if(!dp)return j+1}}return -1};
+  const blk=(t,nm)=>{const r=new RegExp('(^|\\n)[ \\t]*((?:async\\s+)?function\\s+'+nm.replace(/\$/g,'\\$')+'\\s*\\(|(?:const|let|var)\\s+'+nm.replace(/\$/g,'\\$')+'\\s*=)');const m=r.exec(t);if(!m)return null;const a=m.index+m[1].length,k=t.indexOf('{',a);if(k<0)return null;let b=end(t,k);if(b<0)return null;while(b<t.length&&/[ \t;)]/.test(t[b]))b++;return {a,b}};
+  names.forEach(nm=>{const o=blk(out,nm),n=blk(code,nm);if(!o||!n)return;const txt=code.slice(n.a,n.b);pairs.push({a:out.slice(o.a,o.b),b:txt});out=out.slice(0,o.a)+txt+out.slice(o.b)});
+  return pairs.length&&out!==src?{src:out,pairs}:null}
+ return null}
 function atlIaParse(text){text=String(text||'').replace(/```[\w-]*[ \t]*\r?\n(\[\[(?:modifier|créer|creer)\s[\s\S]*?\[\[fin\]\])[ \t]*\r?\n```/gi,'$1');const edits=[];
  const out=text.replace(/\[\[(modifier|créer|creer)[ \t]+([^\]\r\n]+?)[ \t]*\]\][ \t]*\r?\n([\s\S]*?)\r?\n?[ \t]*\[\[fin\]\]/gi,(m,k,f,body)=>{
-  if(/^modifier$/i.test(k)){const pairs=[],re=/<{5,9} ?CHERCHE[ \t]*\r?\n([\s\S]*?)\r?\n={5,9}[ \t]*\r?\n([\s\S]*?)\r?\n?>{5,9} ?REMPLACE/g;let x;while((x=re.exec(body)))pairs.push({a:x[1],b:x[2]});edits.push({kind:'patch',file:f,pairs})}
+  if(/^modifier$/i.test(k)){const r=atlIaPairs(body);edits.push({kind:'patch',file:f,pairs:r.pairs,full:r.full})}
   else edits.push({kind:'create',file:f,content:body.replace(/^```[\w-]*[ \t]*\r?\n/,'').replace(/\r?\n```[ \t]*$/,'')});
   return '';});
  return {text:out.replace(/\n{3,}/g,'\n\n').trim(),edits}}
@@ -869,7 +912,7 @@ const atlIaNameOk=n=>{n=String(n||'');return !!n&&n.length<=80&&!/^\/|\/$|(^|\/)
 function atlIaPlan(files,edits){const cur=Object.assign({},files),res=[];
  edits.forEach(e=>{if(e.kind==='create'){if(!atlIaNameOk(e.file))res.push({file:e.file,kind:'create',ok:false,why:'nom de fichier refusé'});else if(cur[e.file]!=null)res.push({file:e.file,kind:'create',ok:false,why:'ce fichier existe déjà (utilise « modifier »)'});else if(e.content.length>200000)res.push({file:e.file,kind:'create',ok:false,why:'trop gros'});else{cur[e.file]=e.content;res.push({file:e.file,kind:'create',ok:true,before:null,after:e.content})}return}
   if(cur[e.file]==null||typeof cur[e.file]!=='string'){res.push({file:e.file,kind:'patch',ok:false,why:'fichier introuvable dans le projet'});return}
-  if(!e.pairs.length){res.push({file:e.file,kind:'patch',ok:false,why:'aucun bloc CHERCHE/REMPLACE lisible'});return}
+  if(!e.pairs.length){const sm=e.full!=null?atlIaSmart(e.file,cur[e.file],e.full):null;if(sm){res.push({file:e.file,kind:'patch',ok:true,before:cur[e.file],after:sm.src,pairs:sm.pairs,smart:true});cur[e.file]=sm.src}else res.push({file:e.file,kind:'patch',ok:false,why:e.full!=null?'le robot n\'a pas dit quel code remplacer':'format non reconnu'});return}
   let src=cur[e.file],why='';for(const q of e.pairs){const r=atlIaReplace(src,q.a,q.b);if(r.err){why=r.err;break}src=r.src}
   if(why)res.push({file:e.file,kind:'patch',ok:false,why,pairs:e.pairs});else{res.push({file:e.file,kind:'patch',ok:true,before:cur[e.file],after:src,pairs:e.pairs});cur[e.file]=src}});
  return res}
@@ -1018,6 +1061,7 @@ function atlIaPanel(ctx){const root=atlEl('aside','atlai');root.hidden=true;root
    const n=ctx.apply(gp.map(x=>({file:x.file,src:x.after,created:x.kind==='create'})));head.textContent='✓ Modifications appliquées ('+n+' fichier'+(n>1?'s':'')+')';done();const bu=atlEl('button','chip','↶ Annuler');bu.type='button';bu.onclick=()=>{if(ctx.undo()){head.textContent='↶ Modifications annulées';done();refreshUndo()}};bar.append(bu);refreshUndo()};
   if(good.length&&ctx.preview){const pv=atlEl('button','chip','👁 Voir l\'aperçu avant/après');pv.type='button';pv.onclick=()=>ctx.preview(good.map(x=>({file:x.file,after:x.after})));bar.append(pv)}
   if(good.length){const ok=atlEl('button','chip on',plan.some(x=>!x.ok)?'Appliquer ce qui est possible':'✓ Appliquer'),no=atlEl('button','chip','Refuser');ok.type='button';no.type='button';ok.onclick=doApply;no.onclick=()=>{head.textContent='Modifications refusées';box.querySelectorAll('.atlaid').forEach(e=>e.remove());done()};bar.append(ok,no)}
+  if(plan.some(x=>!x.ok)){const ag=atlEl('button','chip','↻ Redemander au bon format');ag.type='button';ag.title='Demande au robot de réécrire ses modifications avec le format que l\'Atelier sait appliquer';ag.onclick=()=>{ag.disabled=true;send('Ta modification pour '+plan.filter(x=>!x.ok).map(x=>x.file).join(', ')+' n\'a pas pu être appliquée ('+plan.filter(x=>!x.ok).map(x=>x.why).join(' ; ')+'). Réécris-la exactement dans ce format, un bloc par fichier :\n[[modifier chemin/fichier.ext]]\n<<<<<<< CHERCHE\n(texte actuel, copié exactement)\n=======\n(nouveau texte)\n>>>>>>> REMPLACE\n[[fin]]')};bar.append(ag)}
   box.append(bar);log.append(box);log.scrollTop=log.scrollHeight;
   if(c.edit==='auto'&&!(ctx.isDisk&&ctx.isDisk())&&good.length&&good.length===plan.length&&!good.some(x=>x.kind==='create'))doApply()}
  let sendFiles=[],sendThumbs=[];
@@ -2264,7 +2308,9 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
   let i=pos;while(i>0&&!/[;{}\n]/.test(doc[i-1]))i--;let j=pos;while(j<doc.length&&!/[;{}\n]/.test(doc[j]))j++;const seg=doc.slice(i,j),m=/^(\s*)([a-z-]+)(\s*:\s*)(.*?)\s*$/.exec(seg);if(!m)return null;
   if(!m[4]||/!important/.test(m[4]))return null;const L=valsOf(m[2]);if(!L.length)return null;const from=i+m[1].length+m[2].length+m[3].length,to=from+m[4].length;if(pos<i+m[1].length||pos>to)return null;return {cm:C,prop:m[2],from,to,val:m[4],L}};
  const vHide=()=>{vChip.hidden=true;vAt=null};
- const vPlace=()=>{if(!vAt||!vAt.cm||!vAt.cm.view||root.classList.contains('atldon')||!vAt.cm.view.dom.offsetParent)return vHide();vChip.setAttribute('aria-label','Autres choix pour « '+(vAt.val.length>30?vAt.val.slice(0,30)+'…':vAt.val)+' »');const c=vAt.cm.view.coordsAtPos(vAt.to),r=root.getBoundingClientRect();if(!c)return vHide();vChip.style.left=Math.min(c.right-r.left+6,r.width-110)+'px';vChip.style.top=(c.top-r.top-2)+'px';vChip.hidden=false};
+ const vPlace=()=>{if(!vAt||!vAt.cm||!vAt.cm.view||root.classList.contains('atldon')||!vAt.cm.view.dom.offsetParent)return vHide();vChip.setAttribute('aria-label','Autres choix pour « '+(vAt.val.length>30?vAt.val.slice(0,30)+'…':vAt.val)+' »');const c=vAt.cm.view.coordsAtPos(vAt.to),r=root.getBoundingClientRect(),sr=vAt.cm.view.scrollDOM.getBoundingClientRect();if(!c||c.bottom<sr.top+2||c.top>sr.bottom-8)return vHide();
+ // la ▾ reste DANS l'éditeur : si la ligne est trop longue (coupée à droite), elle se cale contre le bord droit du code
+ const cw=vChip.offsetWidth||28,x=Math.max(sr.left+4,Math.min(c.right+6,sr.right-cw-6));vChip.style.left=(x-r.left)+'px';vChip.style.top=(c.top-r.top-2)+'px';vChip.hidden=false};
  const valsLater=()=>{clearTimeout(vT);vT=setTimeout(()=>{if(vList)return;vAt=valsSpot();if(vAt)vPlace();else vHide()},120)};
  const vClose=(keep)=>{if(!vList)return;const L=vList;vList=null;L.remove();document.removeEventListener('pointerdown',vOut,true);if(!keep&&L._orig&&L._cm&&L._cm.view)L._set(L._orig.val);const fc=L._cm||cm;if(fc)fc.focus();valsLater()};
  const vOut=e=>{if(vList&&!vList.contains(e.target)&&e.target!==vChip&&!vChip.contains(e.target))vClose(true)};
