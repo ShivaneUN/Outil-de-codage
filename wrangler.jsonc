@@ -8,4 +8,9 @@
     "directory": "./A-publier",
     "binding": "ASSETS"
   }
+  // Clés d'IA gardées sur le site : enlève les deux // des 3 lignes ci-dessous et colle l'ID de ton espace KV (voir LISEZ-MOI.md).
+  // L'ID n'est pas un secret. Tant que ces lignes restent en commentaire, le site marche, sans la sauvegarde des clés.
+  // ,"kv_namespaces": [
+  //   { "binding": "CLES", "id": "COLLE-ICI-L-ID-DE-TON-ESPACE-KV" }
+  // ]
 }

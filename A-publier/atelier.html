@@ -579,6 +579,33 @@ b>span.icol,strong>span.icol,b>span.icol span.icow{color:inherit!important;font-
 .atlsym{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 45%,transparent) transparent;overscroll-behavior-x:contain}
 .atlsym::-webkit-scrollbar{height:3px}.atlsym::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mute) 45%,transparent);border-radius:3px}.atlsym::-webkit-scrollbar-track{background:transparent}
 .atltabw>.atltabs{position:relative}
+/* synchro GitHub : point d'état (site + Atelier) */
+.sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8e8e93;flex:none}
+.sdot.ok{background:#28a745}.sdot.busy{background:#0a84ff}.sdot.warn{background:#f59e0b}
+.atlsync{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--bg,rgba(127,127,127,.08));font-size:.9rem}
+.atlsync>span:not(.sdot){flex:1;min-width:0}
+/* 🧩 Extensions : liste des aides au code */
+.atlext{list-style:none;margin:2px 0 0;padding:0}
+.atlextg{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 0 0}
+.atlextk{flex:none;align-self:center;font:.72rem ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--mute);white-space:nowrap}
+@media (max-width:520px){.atlextk{display:none}}
+.atlext li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.atlext li:first-child{border-top:0}
+.atlexti{width:32px;height:32px;border-radius:9px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:1.05rem;flex:none}
+.atlextt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.atlextt b{font-weight:600}.atlextt span{color:var(--mute);font-size:.9rem}
+.atlextt code{align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:.8rem ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin-top:2px}
+.atlsw{flex:none;display:inline-flex}
+.atlsw input{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .15s}
+.atlsw input::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
+.atlsw input:checked{background:var(--acc)}.atlsw input:checked::after{left:18px}
+.atlsw input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* aides au code dans l'éditeur */
+@media (max-width:700px){.cm-lens{display:none!important}}
+.cm-nomatch .cm-matchingBracket,.cm-nomatch .cm-nonmatchingBracket{background:none!important;outline:none!important;color:inherit!important}
+.atl[data-th=light],.atl[data-th=sepia]{--cm-warn:#8a5a00}.atl[data-th=dark],.atl[data-th=night]{--cm-warn:#d29922}
+
+.cm-nounder .cm-lintRange{background:none!important}
 
 </style>
 </head>
@@ -595,7 +622,7 @@ function atlWithCM(ok,ko){if(window.CM){setTimeout(ok,0);return}if(atlCmEtat===3
  const fin=v=>{atlCmEtat=v?2:3;if(!v){window.CM=undefined;atlCmKo()}const q=atlCmFile;atlCmFile=[];q.forEach(x=>setTimeout(x[v?0:1],0))};
  // d'abord avec la version (?v=…) pour éviter une vieille copie ; si le serveur refuse, sans la version
  const load=(src,next)=>{const s=document.createElement('script');s.src=src;s.onload=()=>{if(window.CM)fin(true);else if(next)next();else fin(false)};s.onerror=()=>{s.remove();if(next)next();else fin(false)};document.head.append(s)};
- if(/^https?:$/.test(location.protocol))load('codemirror.js?v=c1e295e573',()=>load('codemirror.js'));else load('codemirror.js')}
+ if(/^https?:$/.test(location.protocol))load('codemirror.js?v=4985962138',()=>load('codemirror.js'));else load('codemirror.js')}
 // codemirror.js introuvable : on le dit clairement (sinon le code reste en noir et blanc sans explication)
 function atlCmKo(){try{if(document.getElementById('atlcmko'))return;const d=document.createElement('div');d.id='atlcmko';d.setAttribute('role','alert');d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;max-width:min(560px,94vw);background:#fff4ce;color:#3a2a00;border:1px solid #e0b400;border-radius:12px;padding:10px 38px 10px 14px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.2)';d.textContent='⚠ Le fichier codemirror.js est introuvable : le code n\'est plus en couleur ni surligné. Il doit être à côté de la page (dans A-publier), avec exactement ce nom.';const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Fermer');x.style.cssText='position:absolute;right:8px;top:6px;border:0;background:none;font:20px system-ui;cursor:pointer;color:inherit';x.onclick=()=>d.remove();d.append(x);document.body.append(d)}catch(e){}}
 // Garde placée dans l'aperçu : un lien ne quitte jamais l'aperçu (elle simule un mini-navigateur).
@@ -1854,7 +1881,15 @@ async function atlUnzip(buf){const v=new DataView(buf),u8=new Uint8Array(buf);le
 function atlHelp(){const h={};['htmlref','cssref','jsref'].forEach(k=>{((typeof D!=='undefined'&&D[k])||[]).forEach(x=>{String(x.d||'').split('\n').forEach(L=>{const m=/^\s*[•▪-]\s+(.*)$/.exec(L);if(!m)return;const parts=m[1].split(' · ');(parts.every(q=>/^\S.{0,28}?\s:\s/.test(q))?parts:[m[1]]).forEach(q=>{const mm=/^(\S.{0,28}?)\s:\s+([\s\S]+)$/.exec(q);if(!mm)return;const nm=mm[1].replace(/^<|>$/g,'').replace(/[()]/g,'').trim().toLowerCase();if(/^[a-z][\w:.@-]*$/.test(nm)&&!h[nm])h[nm]=mm[2].replace(/\s+/g,' ').slice(0,90)})})})});return h}
 // Vérifications simples en français (pas un vrai compilateur : signale les erreurs évidentes).
 function atlLineOf(t,i){let n=1;for(let k=0;k<i&&k<t.length;k++)if(t.charCodeAt(k)===10)n++;return n}
-function atlCheck(name,t,files){const out=[],lang=atlLang(name);const add=(i,m,sev)=>out.push({line:atlLineOf(t,i),msg:m,sev:sev||'error'});
+// CSS : propriété inconnue (« colr » → rouge, avec la bonne si c'est une faute de frappe) et unité oubliée (« padding: 10 » → jaune).
+// Liste des propriétés = celle de VS Code (window.CM.cssNames, chargée avec l'éditeur ; sans elle, on ne vérifie pas).
+const ATL_LEN=/^(?:(?:margin|padding)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?|width|height|(?:min|max)-(?:width|height)|top|right|bottom|left|inset|gap|row-gap|column-gap|font-size|letter-spacing|word-spacing|text-indent|outline-width|outline-offset|flex-basis|border-width|border-(?:top|right|bottom|left)-width|border-radius|border-(?:top|bottom)-(?:left|right)-radius)$/;
+function atlNear(w,N){let best='',bd=3;for(const n of N){if(Math.abs(n.length-w.length)>2)continue;const a=w,b=n,d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}const v=d[a.length][b.length];if(v<bd||(v===bd&&best&&n.length<best.length)){bd=v;best=n}}return bd<=2?best:''}
+function atlCssDecl(c,add){const N=window.CM&&window.CM.cssNames;if(!N||!N.size)return;const re=/(^|[{;\s])([a-zA-Z][\w-]*)(\s*:\s*)([^;{}]*)(?=[;}])/g;let m,n=0;
+ while((m=re.exec(c))&&n<60){const prop=m[2].toLowerCase(),at=m.index+m[1].length;
+  if(!N.has(prop)){const g=atlNear(prop,N);add(at,g?'« '+m[2]+' » n\'existe pas en CSS : tu voulais « '+g+' » ?':'« '+m[2]+' » n\'est pas une propriété CSS connue (faute de frappe ?).','error',at+m[2].length);n++;continue}
+  const v=m[4];if(!ATL_LEN.test(prop)||/[(]/.test(v))continue;const tk=/(^|\s)(\d*\.?\d+)(?=\s|$)/.exec(v);if(tk&&parseFloat(tk[2])!==0){const a=at+m[2].length+m[3].length+tk.index+tk[1].length;add(a,'Il manque l\'unité : « '+tk[2]+' » → « '+tk[2]+'px » ?','warning',a+tk[2].length);n++}}}
+function atlCheck(name,t,files){const out=[],lang=atlLang(name);const add=(i,m,sev,end)=>out.push({line:atlLineOf(t,i),msg:m,sev:sev||'error',at:i,end});
  if(/\.json$/i.test(name)){try{JSON.parse(t)}catch(e){const m=/position (\d+)/.exec(e.message);add(m?+m[1]:0,'JSON invalide : vérifie les virgules, les guillemets doubles "" et les accolades.')}return out}
  if(lang==='js'&&/\.m?js$/i.test(name)){try{new Function(t)}catch(e){let m=String(e.message),f=m;if(/Unexpected end of input/.test(m))f='Il manque une fermeture ) ] ou } (la fin du fichier arrive trop tôt).';else if(/Unexpected token/.test(m))f='Symbole inattendu ('+(/'(.*)'/.exec(m)||[0,'?'])[1]+') : regarde la ligne et la précédente (virgule, parenthèse, guillemet oublié ?).';else if(/Invalid or unexpected token/.test(m))f='Caractère ou guillemet invalide : un texte "…" est peut-être mal fermé.';else if(/missing \) after argument list/.test(m))f='Il manque une parenthèse ) ou une virgule dans l\'appel de fonction.';else if(/already been declared/.test(m))f='Ce nom est déjà utilisé : change le nom de la variable.';else if(/Unexpected identifier/.test(m))f='Mot inattendu : il manque sans doute une virgule, un point-virgule ou un opérateur avant.';return out.concat([{line:0,msg:'Erreur JavaScript : '+f}])}return out.concat(atlJsHints(t,files))}
  if(lang==='css'){const c=t.replace(/\/\*[\s\S]*?\*\//g,x=>x.replace(/[^\n]/g,' ')).replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,x=>x.replace(/[^\n]/g,' '));
@@ -1868,7 +1903,8 @@ function atlCheck(name,t,files){const out=[],lang=atlLang(name);const add=(i,m,s
    else if(ch==='}'){if(!st.length)add(i,'Accolade fermante } en trop.');else st.pop();hs=i+1}
    else if(ch===';')hs=i+1}
   if(st.length&&!out.some(x=>x.nest))add(st[st.length-1].at,'Il manque une accolade fermante } (celle ouverte ici n\'est jamais fermée).');
-  if(/\/\*/.test(t.replace(/\/\*[\s\S]*?\*\//g,'')))add(t.lastIndexOf('/*'),'Commentaire /* jamais fermé par */.');return out}
+  if(/\/\*/.test(t.replace(/\/\*[\s\S]*?\*\//g,'')))add(t.lastIndexOf('/*'),'Commentaire /* jamais fermé par */.');
+  atlCssDecl(c,add);return out}
  if(lang==='html'&&!/\.(svg|xml)$/i.test(name)){const VOID=/^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/,st=[];const re=/<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/g;let m;const raw=/^(script|style|textarea|title)$/i;
   while((m=re.exec(t))){if(m[0][1]==='!')continue;const tag=m[2].toLowerCase();if(m[1]){const k=st.map(x=>x.t).lastIndexOf(tag);if(k<0){add(m.index,'Balise fermante </'+tag+'> sans balise ouvrante.')}else{for(let j=st.length-1;j>k;j--)if(!/^(p|li|dt|dd|tr|td|th|option|thead|tbody|tfoot)$/.test(st[j].t))add(st[j].i,'La balise <'+st[j].t+'> n\'est pas fermée (il manque </'+st[j].t+'>).');st.length=k}}else if(!VOID.test(tag)&&!/\/\s*$/.test(m[3])){st.push({t:tag,i:m.index});if(raw.test(tag)){const e=t.toLowerCase().indexOf('</'+tag,re.lastIndex);if(e>0)re.lastIndex=e}}}
   st.forEach(x=>{if(!/^(p|li|dt|dd|tr|td|th|option|html|body|head)$/.test(x.t))add(x.i,'La balise <'+x.t+'> n\'est pas fermée (il manque </'+x.t+'>).')});
@@ -2305,7 +2341,7 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
   if(atlIsBin(f)){const w=atlEl('div','atlimg');const im=atlEl('img');im.src=p.files[f];im.alt=f;w.append(atlEl('p',null,f+' · image (non modifiable ici)'),im);host.append(w);return}
   const key=S.cur+'|'+f;mounted=key;drawProb();const lang=atlLang(f),val=p.files[f];const ta=atlEl('textarea','ed atlta');ta.value=val;ta.spellcheck=false;ta.setAttribute('aria-label','Code de '+f);host.append(ta);
   let cur=wrapC(null,ta);cm=cur;applyMark();if(pendingPos!=null){const q=pendingPos;if(atlCmEtat===3)pendingPos=null;setTimeout(()=>{if(cm===cur)cur.goto(q)},0)}ta.addEventListener('input',()=>{if(cm===cur)onEdit()});['keyup','click'].forEach(ev=>ta.addEventListener(ev,()=>hlLater(ta.selectionStart)));
-  atlWithCM(()=>{if(cm!==cur||!ta.isConnected)return;try{const old=states[key],ok=old&&old.st&&old.doc===ta.value,pv=old&&!old.st&&old.prev!=null&&old.doc===ta.value;const c=window.CM.create(host,{doc:pv?old.prev:ta.value,state:ok?old.st:undefined,scroll:ok?old.scroll:0,lang,label:'Code de '+f,rows:12,lint:t=>atlCheck(f,t,P().files),onChange:()=>{if(cm===c2){hPush(P().active);onEdit()}},onCursor:pos=>{hlLater(pos);setLC(pos);valsLater()}});ta.remove();const c2=wrapC(c,null);cm=c2;if(pv)c.set(ta.value);applyMark();if(pendingPos!=null){const q=pendingPos;pendingPos=null;c2.goto(q)}hint.textContent='Clavier : Tab = indenter, ou développer une abréviation Emmet (! = page complète, ul>li*3, div.carte, lorem, df).  Pour sortir de l\'éditeur sans souris : Échap, puis Tab.'}catch(e){}},()=>{hint.textContent='Éditeur simple. Pour les couleurs et les numéros de ligne, garde le fichier codemirror.js à côté de outil-de-codage.html.'})};
+  atlWithCM(()=>{if(cm!==cur||!ta.isConnected)return;try{const old=states[key],ok=old&&old.st&&old.doc===ta.value,pv=old&&!old.st&&old.prev!=null&&old.doc===ta.value;const c=window.CM.create(host,{doc:pv?old.prev:ta.value,state:ok?old.st:undefined,scroll:ok?old.scroll:0,lang,label:'Code de '+f,file:f,rows:12,lint:t=>atlCheck(f,t,P().files),onChange:()=>{if(cm===c2){hPush(P().active);onEdit()}},onCursor:pos=>{hlLater(pos);setLC(pos);valsLater()}});ta.remove();const c2=wrapC(c,null);cm=c2;if(pv)c.set(ta.value);applyMark();if(pendingPos!=null){const q=pendingPos;pendingPos=null;c2.goto(q)}hint.textContent='Clavier : Tab = indenter, ou développer une abréviation Emmet (! = page complète, ul>li*3, div.carte, lorem, df).  Pour sortir de l\'éditeur sans souris : Échap, puis Tab.'}catch(e){}},()=>{hint.textContent='Éditeur simple. Pour les couleurs et les numéros de ligne, garde le fichier codemirror.js à côté de outil-de-codage.html.'})};
  const loadDisk=()=>{const p=P();if(!p.dir||!NAT)return;NAT.readFolder(p.dir).then(r=>{if(!r){msg('⚠ Dossier introuvable ou non autorisé : '+p.dir+' (rouvre-le avec « 📂 Dossier »)');return}p.files=r.files;dstate[S.cur]=Object.assign({},r.files);p.open=p.open.filter(f=>p.files[f]!=null);if(!p.open.length&&p.files['index.html']!=null)p.open=['index.html'];if(p.files[p.active]==null)p.active=p.open[0]||'';drawTabs();drawTree();mount();render();msg('✓ Dossier lu : '+Object.keys(r.files).length+' fichier(s)'+(r.ignores?' · '+r.ignores+' ignoré(s) (trop gros ou binaires)':''))}).catch(()=>msg('⚠ Dossier illisible'))};
  ['Tab','←','→','<','>','/','"','=','{','}','(',')','[',']',';',':','#','.','-','_','!','&','\'','$','`'].forEach(k=>{const b=atlEl('button',null,k);b.type='button';b.setAttribute('aria-label',k==='Tab'?'Tab : indenter, ou développer une abréviation Emmet (!, ul>li*3…)':k==='←'?'Curseur à gauche':k==='→'?'Curseur à droite':'Insérer '+k);b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{const C=curCm();if(!C)return;if(k==='Tab')C.indent();else if(k==='←')C.move(-1);else if(k==='→')C.move(1);else C.insert(k)};sym.append(b)});
 
@@ -2323,7 +2359,7 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
   let i=pos;while(i>0&&!/[;{}\n]/.test(doc[i-1]))i--;let j=pos;while(j<doc.length&&!/[;{}\n]/.test(doc[j]))j++;const seg=doc.slice(i,j),m=/^(\s*)([a-z-]+)(\s*:\s*)(.*?)\s*$/.exec(seg);if(!m)return null;
   if(!m[4]||/!important/.test(m[4]))return null;const L=valsOf(m[2]);if(!L.length)return null;const from=i+m[1].length+m[2].length+m[3].length,to=from+m[4].length;if(pos<i+m[1].length||pos>to)return null;return {cm:C,prop:m[2],from,to,val:m[4],L}};
  const vHide=()=>{vChip.hidden=true;vAt=null};
- const vPlace=()=>{if(!vAt||!vAt.cm||!vAt.cm.view||root.classList.contains('atldon')||!vAt.cm.view.dom.offsetParent)return vHide();vChip.setAttribute('aria-label','Autres choix pour « '+(vAt.val.length>30?vAt.val.slice(0,30)+'…':vAt.val)+' »');const c=vAt.cm.view.coordsAtPos(vAt.to),r=root.getBoundingClientRect(),sr=vAt.cm.view.scrollDOM.getBoundingClientRect();if(!c||c.bottom<sr.top+2||c.top>sr.bottom-8)return vHide();
+ const vPlace=()=>{if(S.set.aides&&S.set.aides.chip===false)return vHide();if(!vAt||!vAt.cm||!vAt.cm.view||root.classList.contains('atldon')||!vAt.cm.view.dom.offsetParent)return vHide();vChip.setAttribute('aria-label','Autres choix pour « '+(vAt.val.length>30?vAt.val.slice(0,30)+'…':vAt.val)+' »');const c=vAt.cm.view.coordsAtPos(vAt.to),r=root.getBoundingClientRect(),sr=vAt.cm.view.scrollDOM.getBoundingClientRect();if(!c||c.bottom<sr.top+2||c.top>sr.bottom-8)return vHide();
  // la ▾ reste DANS l'éditeur : si la ligne est trop longue (coupée à droite), elle se cale contre le bord droit du code
  const cw=vChip.offsetWidth||28,x=Math.max(sr.left+4,Math.min(c.right+6,sr.right-cw-6));vChip.style.left=(x-r.left)+'px';vChip.style.top=(c.top-r.top-2)+'px';vChip.hidden=false};
  const valsLater=()=>{clearTimeout(vT);vT=setTimeout(()=>{if(vList)return;vAt=valsSpot();if(vAt)vPlace();else vHide()},120)};
@@ -2384,7 +2420,7 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  // publier
  const bPub=atlEl('button','chip','🚀 Publier');bPub.type='button';bPub.title='Mettre ton site en ligne (GitHub Pages)';
  bPub.onclick=()=>modal('Mettre ton site en ligne',(bd,shut)=>{bd.append(atlEl('p',null,'Ton projet est déjà un site complet. Pour le publier gratuitement avec GitHub Pages :'));const ol=atlEl('ol');['Télécharge ton projet en .zip (bouton ci-dessous) puis décompresse-le.','Crée un compte sur github.com, puis un dépôt public (New repository).','Envoie tes fichiers dans le dépôt (Add file → Upload files). Il faut un fichier index.html à la racine.','Dans le dépôt : Settings → Pages → Branch « main » → Save.','Après une ou deux minutes, ton site est à l\'adresse indiquée sur cette page.'].forEach(t=>ol.append(atlEl('li',null,t)));bd.append(ol);const r=atlEl('div','atlrow');const z=atlEl('button','chip on','⬇ Télécharger le zip');z.type='button';z.onclick=()=>{shut();bZ.click()};const a=atlEl('a','chip','Guide officiel GitHub Pages ↗');a.href='https://docs.github.com/en/pages/getting-started-with-github-pages';a.target='_blank';a.rel='noopener noreferrer';r.append(z,a);bd.append(r);bd.append(atlEl('p','none','Vérifie : index.html doit être à la racine (pas dans un sous-dossier), et les liens vers tes images/CSS doivent être relatifs (css/style.css, pas C:\\…).'))});
- const toolItems=[['🤖 Expliquer / corriger','Envoie ce fichier et ses erreurs à l\'assistant IA',()=>bAi.click()],['🔎 Chercher / remplacer','Dans tout le projet (Ctrl+Maj+F)',()=>bFd.click()],['📄 Aller à un fichier','Recherche rapide (Ctrl+P)',()=>bQo.click()],['🚀 Publier','Mettre ton site en ligne',()=>bPub.click()],['⚙ Réglages','Thème, taille du texte, enregistrement…',()=>bSet.click()],['❓ Aide','Comment ça marche, en 4 étapes',()=>welcome()],['🎛 Toutes les commandes','Chercher une action par son nom',()=>palette()],['🔗 Partager par un lien','Le projet entier dans un lien',()=>shareOpen()],['📚 Ajouter une bibliothèque','Bootstrap, Tailwind, icônes, graphiques… en un clic',()=>libOpen()]];
+ const toolItems=[['🤖 Expliquer / corriger','Envoie ce fichier et ses erreurs à l\'assistant IA',()=>bAi.click()],['🧩 Extensions','Aides au code : balise de fin, noms de fichiers, erreurs, balise jumelle',()=>extOpen()],['🔎 Chercher / remplacer','Dans tout le projet (Ctrl+Maj+F)',()=>bFd.click()],['📄 Aller à un fichier','Recherche rapide (Ctrl+P)',()=>bQo.click()],['🚀 Publier','Mettre ton site en ligne',()=>bPub.click()],['⚙ Réglages','Thème, taille du texte, enregistrement…',()=>bSet.click()],['❓ Aide','Comment ça marche, en 4 étapes',()=>welcome()],['🎛 Toutes les commandes','Chercher une action par son nom',()=>palette()],['🔗 Partager par un lien','Le projet entier dans un lien',()=>shareOpen()],['📚 Ajouter une bibliothèque','Bootstrap, Tailwind, icônes, graphiques… en un clic',()=>libOpen()]];
 
  // calques + barre de style
  let ltree=null,sel0=-1,lundo=[],lk='',lt=0,tly=0;
@@ -2517,7 +2553,7 @@ const row=(lab,inp)=>{const l=atlEl('label',null,lab+' ');l.append(inp);g.append
  // problèmes
  let tpb=0;const goLine=(ln)=>{if(!cm)return;const t=cm.get();let q=0;for(let k=1;k<ln;k++){const n=t.indexOf('\n',q);if(n<0)break;q=n+1}cm.goto(q)};
  const LANGN={html:'HTML',htm:'HTML',css:'CSS',js:'JavaScript',json:'JSON',md:'Markdown',svg:'SVG',txt:'Texte'};
- const setLC=pos=>{const f=curF(),C=curCm();if(typeof pos!=='number'&&C&&C.view)pos=C.view.state.selection.main.head;sbL.textContent=f?(LANGN[(f.split('.').pop()||'').toLowerCase()]||'Texte'):'';if(!f||typeof pos!=='number'||!C||!C.get){sbC.textContent='';return}const t=C.get().slice(0,pos),ln=t.split('\n').length,col=pos-t.lastIndexOf('\n');sbC.textContent='Ligne '+ln+', col. '+col};
+ const setLC=pos=>{const f=curF(),C=curCm();if(typeof pos!=='number'&&C&&C.view)pos=C.view.state.selection.main.head;sbL.textContent=f?(LANGN[(f.split('.').pop()||'').toLowerCase()]||'Texte'):'';if(!f||typeof pos!=='number'||!C||!C.get){sbC.textContent='';return}const t=C.get().slice(0,pos),ln=t.split('\n').length,col=pos-t.lastIndexOf('\n');sbC.textContent='Ligne '+ln+', col. '+col;try{const pi=C.pair&&C.pair();if(pi&&!pi.visible)sbC.textContent+=' · '+(pi.open?'ouverte':'fermée')+' ligne '+pi.line}catch(e){}};
  const paintSb=()=>{const m=manual();sbS.textContent='';sbS.append(atlEl('span','atlsbl','Enregistrement : '),(m?'manuel':'auto'+(every()?' · '+every()+' min':'')));sbS.title='Changer le mode d\'enregistrement';sbS.setAttribute('aria-label','Mode d\'enregistrement : '+(m?'manuel':'automatique')+'. Cliquer pour changer');setLC()};
  sbS.onclick=()=>bSet.click();
  sbP.onclick=()=>{if(!PBN)return;if(small()){pbL.hidden=false;pbB.setAttribute('aria-expanded','true');paintPbB();const b=pbL.querySelector('button');if(b)b.focus();return}tProbOpen()};
@@ -2528,7 +2564,7 @@ const row=(lab,inp)=>{const l=atlEl('label',null,lab+' ');l.append(inp);g.append
  const probAll=()=>{const p=P(),cur=curF(),L=Object.keys(p.files).filter(f=>/\.(html?|css|m?js)$/i.test(f)&&typeof p.files[f]==='string'&&!atlIsBin(f)).sort((a,b)=>(b===cur)-(a===cur)).slice(0,40);const out=[];L.forEach(f=>{let r=[];try{r=atlCheck(f,p.files[f],p.files)||[]}catch(e){r=[]}if(r.length)out.push({f,r})});return out};
  const probRow=(f,x,short)=>{const w=atlEl('div','atlpbr');w.setAttribute('role','listitem');const b=atlEl('button','atlpbgo');b.type='button';const wn=x.sev&&x.sev!=='error';const ic=atlEl('span','atlpbi'+(wn?' w':''),wn?'▲':'●');ic.setAttribute('aria-hidden','true');
   b.append(ic,atlEl('span','atlpbl1',(short&&!/\.html?$/i.test(f)?f.split('.').pop()+' ':short?'l. ':'ligne ')+(x.line||'')),atlEl('span','atlpbm',x.msg));b.setAttribute('aria-label',f+(x.line?', ligne '+x.line:'')+' : '+x.msg);
-  if(x.line)b.onclick=()=>{const t=P().files[f];if(typeof t==='string')openAt(f,lineAt(t,x.line))};else b.disabled=true;w.append(b);
+  if(x.line)b.onclick=()=>{const t=P().files[f];if(typeof t==='string')openAt(f,x.at!=null&&atlLineOf(t,x.at)===x.line?x.at:lineAt(t,x.line))};else b.disabled=true;w.append(b);
   if(x.fix){const fx=atlEl('button','chip on',x.fix.lbl||'Corriger');fx.type='button';fx.onclick=()=>{const v=P().files[f];setSrc(f,v.slice(0,x.fix.at)+x.fix.text+v.slice(x.fix.at));msg('✓ Corrigé (↶ pour annuler).')};w.append(fx)}return w};
  const drawProb=()=>{const p=P(),f=curF();if(!f||p.files[f]==null){pb.hidden=true;sbP.textContent='';PBN=0;try{tPbPaint([])}catch(e){}return}const A=probAll();PBN=A.reduce((n,g)=>n+g.r.length,0);
   sbP.textContent=PBN?'⚠ '+PBN+' souci'+(PBN>1?'s':''):'✓ Aucun souci';sbP.classList.toggle('bad',!!PBN);sbP.title=PBN?'Voir les soucis (onglet Problèmes)':'Aucun souci détecté dans le projet';
@@ -2932,7 +2968,7 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|doc
  const splitOpen=f=>{const p=P();if(!f||p.files[f]==null||atlIsBin(f)){splitClose();return}if(!p.open.includes(f)){p.open.push(f);setTimeout(drawTabs,0)}if(cm2)cm2.view.destroy();cm2=null;f2=f;s2p=S.cur;p.split=f;sp2.hidden=false;bSplit.setAttribute('aria-pressed','true');setTimeout(paintPane,0);bSplit.classList.add('on');
   s2s.textContent='';splitFiles().forEach(x=>{const o=atlEl('option',null,x);o.value=x;s2s.append(o)});s2s.value=f;
   s2host.textContent='';const ta=atlEl('textarea','ed atlta');ta.value=p.files[f];ta.spellcheck=false;ta.setAttribute('aria-label','Code de '+f+' (à droite)');ta.oninput=()=>onSplit(ta.value);s2host.append(ta);
-  atlWithCM(()=>{if(f2!==f||!ta.isConnected)return;try{const c=window.CM.create(s2host,{doc:P().files[f],lang:atlLang(f),label:'Code de '+f+' (à droite)',rows:12,lint:t=>atlCheck(f,t,P().files),onChange:()=>{if(cm2===c){hPush(f);onSplit(c.get());drawProb()}},onCursor:pos=>{if(cm2!==c)return;if(pane!=='split')setPane('split');hlLater(pos);setLC(pos);valsLater()}});ta.remove();cm2=c;if(s2focus){s2focus=false;try{c.focus()}catch(e){}}}catch(e){}},()=>{});save()};
+  atlWithCM(()=>{if(f2!==f||!ta.isConnected)return;try{const c=window.CM.create(s2host,{doc:P().files[f],lang:atlLang(f),label:'Code de '+f+' (à droite)',file:f,rows:12,lint:t=>atlCheck(f,t,P().files),onChange:()=>{if(cm2===c){hPush(f);onSplit(c.get());drawProb()}},onCursor:pos=>{if(cm2!==c)return;if(pane!=='split')setPane('split');hlLater(pos);setLC(pos);valsLater()}});ta.remove();cm2=c;if(s2focus){s2focus=false;try{c.focus()}catch(e){}}}catch(e){}},()=>{});save()};
  const splitToggle=()=>{if(!sp2.hidden){splitClose();return}const p=P(),L=splitFiles(),o=L.find(x=>x!==p.active&&p.open.includes(x))||L.find(x=>x!==p.active)||p.active;if(o)splitOpen(o);else tell('Crée d\'abord un 2e fichier.')};
  bSplit.onclick=splitToggle;s2s.onchange=()=>splitOpen(s2s.value);s2x.onclick=splitClose;
  // garde le 2e fichier à jour quand le code change ailleurs (calques, remplacer, assistant, autre projet…)
@@ -3046,8 +3082,14 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|doc
    if(g.ro)bd.append(atlEl('p','none',roTxt(g)));else add('☁ Envoyer mes modifications',ghSend,true);add('⬇ Récupérer la version GitHub',()=>ghPullNow());
    add('Délier ce projet',()=>{delete p.gh;save();paintGh();ghDone(true,'« '+p.name+' » n\'est plus lié à '+g.repo+'. Le dépôt reste sur GitHub.')})}
   else{bd.append(atlEl('p',null,'« '+p.name+' » n\'est pas encore sur GitHub.'));add('☁ Créer un dépôt et envoyer',ghCreate,true)}
-  add('📂 Mes dépôts GitHub',ghRepos);add('Se déconnecter',()=>{atlGh.setToken('');atlGh._me=null;ghDone(true,'Tu es déconnectée de GitHub. Tes dépôts restent sur GitHub.')});bd.append(r);
-  bd.append(atlEl('p','none','Rien n\'est envoyé tout seul : l\'enregistrement automatique reste dans ce navigateur. GitHub reçoit seulement ce que tu envoies.'))});
+  add('📂 Mes dépôts GitHub',ghRepos);add('Se déconnecter',()=>{if(typeof SYNC!=='undefined')SYNC.logout();atlGh.setToken('');atlGh._me=null;ghDone(true,'Tu es déconnectée de GitHub. Tes dépôts restent sur GitHub.')});bd.append(r);
+  // même connexion que le site : état du parcours et des clés d'IA
+  if(typeof SYNC!=='undefined'&&SYNC.avail()){const sy=atlEl('div');const draw=()=>{if(!sy.isConnected&&sy.dataset.on){removeEventListener('atl-sync',draw);return}sy.dataset.on='1';sy.textContent='';
+    const st=SYNC.st(),z=SYNC.state(),l1=atlEl('div','atlsync');l1.append(SYNC.dot(st.err?'warn':st.at?'ok':'off'),atlEl('span',null,st.err?'Parcours · '+z.t:st.at?'Parcours · synchronisé à '+SYNC.hm(st.at)+' (même connexion que le site)':'Parcours · se synchronise depuis le site (même connexion)'));
+    const K=SYNC.kst(),l2=atlEl('div','atlsync');l2.append(SYNC.dot(K.err?'warn':K.on&&!K.off&&K.stored?'ok':'off'),atlEl('span',null,'Clés d\'IA · '+SYNC.kText()));
+    if(!(K.site==='off'||K.err==='site')){const on=!!K.on&&!K.off,b=atlEl('button','chip',on?'Arrêter sur cet appareil':'Garder mes clés sur le site');b.type='button';b.onclick=async()=>{b.disabled=true;await SYNC.keysOn(!on);draw()};l2.append(b)}
+    sy.append(l1,l2)};draw();addEventListener('atl-sync',draw);bd.append(sy)}
+  bd.append(atlEl('p','none','Tes projets ne partent pas tout seuls : GitHub reçoit seulement ce que tu envoies.'))});
  const paintGh=()=>{try{const m=ghMod(P());root.querySelectorAll('.atlrail [data-r=github], .atlvr [data-r=github]').forEach(b=>b.classList.toggle('ghmod',m))}catch(e){}};
  const ghTick=setInterval(()=>{if(!root.isConnected){clearInterval(ghTick);return}paintGh()},2000);
  // ---- 🧪 Essais : projet à part qui reçoit le code des leçons (remplacer, ajouter ou garder dans un nouveau projet)
@@ -3166,6 +3208,20 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|doc
 
  // ===== Barre de gauche à la carte (⚙ Réglages) : 💻 ordinateur et 📱 téléphone, ordre, remise à zéro =====
  const fmtNow=()=>{const C=curCm();if(C&&C.format)C.format();else tell('Le rangement automatique a besoin du fichier codemirror.js.')};
+ // ===== 🧩 Extensions : les aides au code, déjà intégrées (rien à installer), chacune avec son interrupteur =====
+ // [id, icône, nom, exemple court, raccourci] ; 'hl' = le même réglage que l'œil 👁 de l'aperçu
+ const EXTS=[['Écrire plus vite',[['emmet','⚡','Abréviations Emmet','ul>li*3 puis Tab → une liste de 3 éléments','Tab'],['rename','🏷','Renommer la balise de fin','<div> devient <section> : </div> suit (un seul ↶ défait les deux)'],['autoclose','⟨⟩','Fermeture automatique','<p> ajoute </p>, { ajoute }, " ajoute "']]],
+  ['Propositions',[['cssvals','🎨','Valeurs CSS proposées','display: → flex, grid… polices, unités, couleurs','Ctrl+Espace'],['classes','.#','Classes et id proposés','class="…" et .nom en CSS, pris dans ton HTML'],['paths','📁','Noms de fichiers proposés','src="…", href="…", url( ) avec aperçu des images'],['chip','▾','La petite ▾','autres choix pour le mot cliqué','Ctrl+Maj+Espace'],['fr','FR','Explications en français','à côté de chaque proposition']]],
+  ['Voir plus clair',[['swatches','⬤','Pastilles de couleur','un carré cliquable à côté de chaque couleur'],['match','⟷','Balise jumelle encadrée','<ul> encadre aussi </ul>, et { } ; hors de l\'écran : la barre du bas dit où'],['hl','👁','Code ↔ aperçu en surbrillance','curseur dans le code = l\'élément s\'allume dans l\'aperçu']]],
+  ['Erreurs',[['lens','⚠','Erreur au bout de la ligne','le message écrit en clair sur la ligne (sur téléphone : seulement le trait)'],['under','〰','Trait sous les erreurs','rouge = erreur, jaune = conseil (l\'onglet Problèmes reste toujours là)']]]];
+ const aideOn=id=>id==='hl'?S.hl!==false:!(S.set.aides&&S.set.aides[id]===false);
+ const aideSet=(id,on)=>{if(id==='hl'){if((S.hl!==false)!==on)bH.click();return}const o=Object.assign({},S.set.aides||{});o[id]=on;S.set.aides=o;save();try{window.CM&&window.CM.setAides&&window.CM.setAides(o)}catch(e){}if(id==='chip'&&!on)vHide();setLC()};
+ const extOpen=()=>modal('Extensions',(bd)=>{bd.append(atlEl('p','none','Déjà intégrées à l\'Atelier : rien à installer. Coupe celles que tu ne veux pas.'));
+  EXTS.forEach(([g,L])=>{bd.append(atlEl('h3','atlextg',g));const ul=atlEl('ul','atlext');
+   L.forEach(([id,ic,n,d,kb])=>{const li=atlEl('li'),icn=atlEl('span','atlexti',ic);icn.setAttribute('aria-hidden','true');const tx=atlEl('div','atlextt');tx.append(atlEl('b',null,n),atlEl('span',null,d));
+    const lab=atlEl('label','atlsw'),cb=atlEl('input');cb.type='checkbox';cb.setAttribute('role','switch');cb.dataset.ext=id;cb.checked=aideOn(id);cb.setAttribute('aria-label',n);cb.onchange=()=>aideSet(id,cb.checked);lab.append(cb);
+    li.append(icn,tx);if(kb){const k=atlEl('kbd','atlextk',kb);li.append(k)}li.append(lab);ul.append(li)});bd.append(ul)});
+  bd.append(atlEl('p','none','Toujours là : l\'aperçu en direct, ✨ Ranger le code et l\'onglet Problèmes du terminal.'))});
  const RAILS=[
   {id:'projet',ic:'☰',t:'Projet',tip:'Projet : nouveau, renommer, bibliothèques, zip, partager…',fn:()=>bPm.click(),set:b=>{b.classList.add('atlpm');b.setAttribute('aria-haspopup','dialog')}},
   {id:'fichiers',ic:'🗂',t:'Fichiers',tip:'Afficher ou masquer la liste des fichiers',tipT:'Ouvrir la liste des fichiers',fn:()=>{body.classList.toggle('notree');paintRail();setTimeout(fit,30)},fnT:()=>{root.dataset.v='files';sync()}},
@@ -3191,11 +3247,12 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|doc
   {id:'trash',ic:'🗑',t:'Corbeille',tip:'Corbeille : fichiers supprimés (7 jours)',fn:()=>trashOpen()},
   {id:'publier',ic:'🚀',t:'Publier',tip:'Mettre ton site en ligne',fn:()=>bPub.click()},
   {id:'plus',n:'Plus d\'actions',ic:'⋯',t:'Plus',tip:'Plus d\'actions : assistant, aller à un fichier, publier, réglages, aide',fn:()=>bTb.click(),lockT:true},
+  {id:'ext',n:'Extensions',ic:'🧩',t:'Extensions',tip:'Extensions : aides au code (balise de fin, noms de fichiers, erreurs, balise jumelle)',fn:()=>extOpen()},
   {id:'reglages',ic:'⚙',t:'Réglages',tip:'Thème, taille du texte, enregistrement, barre de gauche',fn:()=>bSet.click(),lockP:true},
   {id:'github',n:'GitHub',ic:'☁',t:'GitHub',tip:'GitHub : envoyer ce projet, ouvrir tes dépôts',fn:()=>ghPanel(),only:()=>atlGh.on()}];
- const RAIL_DEF={pc:['projet','fichiers','ouvrir','chercher','couleurs','ia','site','git','publier','reglages','github'],tel:['projet','fichiers','undo','redo','save','chercher','term','plus']};
+ const RAIL_DEF={pc:['projet','fichiers','ouvrir','chercher','couleurs','ia','site','git','publier','ext','reglages','github'],tel:['projet','fichiers','undo','redo','save','chercher','term','plus']};
  const railCfg=()=>{const c=S.set.rail&&typeof S.set.rail==='object'?S.set.rail:{};const ids=RAILS.map(x=>x.id);const o=(Array.isArray(c.o)?c.o:[]).filter(x=>ids.includes(x));ids.forEach(x=>{if(!o.includes(x))o.push(x)});
-  const pc=Array.isArray(c.pc)?c.pc.slice():RAIL_DEF.pc.slice(),tel=Array.isArray(c.tel)?c.tel.slice():RAIL_DEF.tel.slice();if(!pc.includes('reglages'))pc.push('reglages');if(!tel.includes('plus'))tel.push('plus');if(Array.isArray(c.pc)&&!c.gh&&!pc.includes('github'))pc.push('github');return {o,pc,tel,gh:1}};
+  const pc=Array.isArray(c.pc)?c.pc.slice():RAIL_DEF.pc.slice(),tel=Array.isArray(c.tel)?c.tel.slice():RAIL_DEF.tel.slice();if(!pc.includes('reglages'))pc.push('reglages');if(!tel.includes('plus'))tel.push('plus');if(Array.isArray(c.pc)&&!c.gh&&!pc.includes('github'))pc.push('github');if(Array.isArray(c.pc)&&!c.ext&&!pc.includes('ext')){const k=pc.indexOf('reglages');pc.splice(k<0?pc.length:k,0,'ext')}return {o,pc,tel,gh:1,ext:1}};
  const paintRail=()=>{const b=rail.querySelector('[data-r=fichiers]');if(b)b.setAttribute('aria-pressed',String(!body.classList.contains('notree')))};
  const drawRails=()=>{const c=railCfg();rail.textContent='';vr.textContent='';delete RB.ia;delete RB.site;delete RB.term;PN.term.vb=null;window.__atlSvB=[];
   c.o.forEach(id=>{const x=RAILS.find(r=>r.id===id);if(!x||(x.only&&!x.only()))return;
@@ -3225,7 +3282,16 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|doc
  document.body.append(root);snapSaved();atlHist.open(()=>{if(ATL)close()});ATL={design:DZ,close,gh:()=>ghPanel(),tryNow:o=>tryNow(o),libs:id=>libOpen(id)};drawSel();drawTabs();drawTree();mount();render();sync();save();loadDisk();drawProb();
  if(!S.seen&&!navigator.webdriver){S.seen=1;welcome();save()}
  atlIdbGet().then(r=>{skipIdb=false;if(r&&r.projects&&r.projects[r.cur]&&r.t>t0){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,r);drawSel();drawTabs();drawTree();mount();render();loadDisk();msg('✓ Projet restauré (stockage étendu)')}shareTake();tryTake();setTimeout(backupNag,1500)},()=>{skipIdb=false;shareTake();tryTake();setTimeout(backupNag,1500)});
- atlWithCM(()=>{try{window.CM.help=atlHelp()}catch(e){}try{window.CM.classesFn=()=>{const p=P();return p?atlClassList(p.files,curF()):[]}}catch(e){}try{window.CM.ddKey=()=>{if(!valsSpot())return false;vOpen();return true}}catch(e){}try{window.CM.colorsFn=()=>colorsList().map(x=>x.c);window.CM.namesFn=()=>{const p=P(),cls=new Set(),ids=new Set();if(p)Object.keys(p.files).forEach(f=>{const t=p.files[f];if(typeof t!=='string'||!/\.html?$/i.test(f))return;let m;const rc=/\bclass\s*=\s*["']([^"']*)["']/gi;while((m=rc.exec(t)))m[1].split(/\s+/).forEach(c=>{if(/^[A-Za-z_-][\w-]*$/.test(c))cls.add(c)});const ri=/\bid\s*=\s*["']([\w-]+)["']/gi;while((m=ri.exec(t)))ids.add(m[1])});return {cls:[...cls],ids:[...ids]}}}catch(e){}},()=>{});
+ atlWithCM(()=>{try{window.CM.help=atlHelp()}catch(e){}try{window.CM.setAides(S.set.aides||{})}catch(e){}
+  // 🧩 noms de fichiers proposés dans src / href / url( ) : le dossier tapé, vu depuis le fichier ouvert
+  try{window.CM.filesFn=(dir,kind,from)=>{const p=P();if(!p)return [];from=from||curF()||'';const base=from.includes('/')?from.slice(0,from.lastIndexOf('/')+1):'';
+   const parts=(dir.startsWith('/')?'':base).split('/').filter(Boolean);for(const sg of dir.split('/').filter(Boolean)){if(sg==='.')continue;if(sg==='..'){if(!parts.length)return [];parts.pop()}else parts.push(sg)}
+   const pre=parts.length?parts.join('/')+'/':'',ext=f=>(f.split('.').pop()||'').toLowerCase(),isImg=f=>/^(png|jpe?g|gif|webp|svg|avif|ico|bmp)$/.test(ext(f));
+   const ok=f=>kind==='img'?isImg(f):kind==='css'?ext(f)==='css':kind==='js'?/^m?js$/.test(ext(f)):kind==='media'?/^(mp4|webm|ogg|ogv|mp3|wav|m4a|aac)$/.test(ext(f))||isImg(f):true;
+   const size=f=>{const c=p.files[f];if(typeof c!=='string')return '';let b=c.length;const k=c.indexOf(';base64,');if(c.startsWith('data:')&&k>0)b=Math.round((c.length-k-8)*3/4);return b<1024?b+' o':b<1048576?Math.round(b/1024)+' Ko':(b/1048576).toFixed(1).replace('.',',')+' Mo'};
+   const files=[],dirs=new Map();Object.keys(p.files).forEach(f=>{if(!f.startsWith(pre)||f===from)return;const rest=f.slice(pre.length);if(rest.includes('/')){const d=rest.split('/')[0];if(!f.endsWith(ATL_KEEP)&&ok(f))dirs.set(d,1);else if(!dirs.has(d)&&kind==='all')dirs.set(d,1);return}if(f.endsWith(ATL_KEEP)||!ok(rest))return;files.push({n:rest,d:size(f),img:isImg(f)?atlUrl(p.files,f)||undefined:undefined,h:/\.html?$/i.test(rest)})});
+   files.sort((a,b)=>(kind==='page'?(b.h-a.h):0)||a.n.localeCompare(b.n));const L=files.map(x=>({n:x.n,d:x.d,img:x.img}));[...dirs.keys()].sort().forEach(d=>L.push({n:d+'/',dir:true,d:'dossier'}));
+   if(!dir&&base)L.push({n:'../',dir:true,d:'dossier au-dessus'});return L}}catch(e){}try{window.CM.classesFn=()=>{const p=P();return p?atlClassList(p.files,curF()):[]}}catch(e){}try{window.CM.ddKey=()=>{if(S.set.aides&&S.set.aides.chip===false)return false;if(!valsSpot())return false;vOpen();return true}}catch(e){}try{window.CM.colorsFn=()=>colorsList().map(x=>x.c);window.CM.namesFn=()=>{const p=P(),cls=new Set(),ids=new Set();if(p)Object.keys(p.files).forEach(f=>{const t=p.files[f];if(typeof t!=='string'||!/\.html?$/i.test(f))return;let m;const rc=/\bclass\s*=\s*["']([^"']*)["']/gi;while((m=rc.exec(t)))m[1].split(/\s+/).forEach(c=>{if(/^[A-Za-z_-][\w-]*$/.test(c))cls.add(c)});const ri=/\bid\s*=\s*["']([\w-]+)["']/gi;while((m=ri.exec(t)))ids.add(m[1])});return {cls:[...cls],ids:[...ids]}}}catch(e){}},()=>{});
  const b0=root.querySelector('.atlfile,.atlbar select');if(b0)b0.focus()}
 
 // ===== Projets sur GitHub (un projet = un dépôt) =====
@@ -3272,6 +3338,175 @@ const atlGh={
  async read(c,items){const out={},dec=new TextDecoder();for(const it of items){const b=await atlGh.api('/repos/'+c.owner+'/'+c.repo+'/git/blobs/'+it.sha);const raw=Uint8Array.from(atob(String(b.content).replace(/\s/g,'')),ch=>ch.charCodeAt(0)),name=it.path;
   out[name]=ATL_IMG.test(name)?atlBytesToUrl(raw,name):dec.decode(raw)}return out}
 };
+
+/* ===== Synchro : ton parcours et tes clés d'IA sur tous tes appareils =====
+   Seulement sur https://outil-de-codage.juvana.cc (atlGh.on()), jamais dans le .exe ni en fichier local.
+   La connexion GitHub sert seulement à savoir QUI tu es : rien n'est créé ni écrit dans ton GitHub.
+   - Parcours (site) : gardé sur le site (/api/parcours du Worker), une boîte par compte, ÉCRASÉE à chaque envoi (pas d'historique).
+     Envoi seulement si l'avancée a changé (comparaison avec la dernière version envoyée), au plus toutes les 10 minutes
+     et quand on quitte la page. À l'ouverture : on récupère et on fusionne (rien ne se perd).
+   - Clés d'IA (site + Atelier) : gardées chiffrées par le Worker (/api/cles), une boîte par compte.
+     Activé une fois sur un appareil = actif sur tous les appareils où ce compte se connecte.
+   - Les projets de l'Atelier ne passent JAMAIS par ici : ils restent dans le navigateur (et sur GitHub si on les envoie). */
+const SYNC={GAP:(window.SYNC_TEST||{}).GAP||600e3,TICK:(window.SYNC_TEST||{}).TICK||15e3,CALM:(window.SYNC_TEST||{}).CALM||10e3,
+ busy:false,dirty:0,retry:0,pulled:0,kBusy:false,kWait:0,kRetry:0,started:false,
+ ls(k,v){try{if(v===undefined){const o=JSON.parse(localStorage.getItem(k)||'null');return o&&typeof o==='object'?o:{}}if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}return {}},
+ st(){return SYNC.ls('sync-p')},
+ set(p){const o=Object.assign(SYNC.st(),p);SYNC.ls('sync-p',o);SYNC.paint();return o},
+ kst(){return SYNC.ls('cles-sync')},
+ kset(p){const o=Object.assign(SYNC.kst(),p);SYNC.ls('cles-sync',o);SYNC.paint();return o},
+ avail(){return typeof atlGh!=='undefined'&&atlGh.on()&&window.top===window&&!(typeof EMB!=='undefined'&&EMB)},
+ linked(){return SYNC.avail()&&!!atlGh.token()},
+ parOn(){return SYNC.linked()&&typeof progSyncData==='function'},
+ hash(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)+'.'+t.length},
+ // texte toujours écrit dans le même ordre (pour comparer deux versions)
+ stable(v){if(Array.isArray(v))return '['+v.map(SYNC.stable).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+SYNC.stable(v[k])).join(',')+'}';return JSON.stringify(v===undefined?null:v)},
+ // appel au site ; la réponse dit à quel compte GitHub elle correspond
+ async api(url,method,body,keep){const t=body?JSON.stringify(body):undefined;const r=await fetch(url,{method,cache:'no-store',keepalive:!!(keep&&t&&t.length<60000),headers:{Authorization:'Bearer '+atlGh.token(),'Content-Type':'application/json'},body:t});
+  let j=null;try{j=await r.json()}catch(e){}j=j||{};if(j.login)SYNC.account(j.login);return {status:r.status,j}},
+ // autre compte qu'avant sur cet appareil : on repart de zéro (on n'envoie pas le parcours d'une personne dans la boîte d'une autre)
+ account(login){if(SYNC.st().login&&SYNC.st().login!==login){SYNC.ls('sync-p',{});SYNC.dirty=0}if(SYNC.kst().login&&SYNC.kst().login!==login)SYNC.ls('cles-sync',{});if(SYNC.st().login!==login)SYNC.set({login});if(SYNC.kst().login!==login)SYNC.kset({login})},
+ login(){const back=location.origin+location.pathname+'?connexion=parcours';location.href=atlGh.loginUrl()+(atlGh.loginUrl().includes('?')?'&':'?')+'retour='+encodeURIComponent(back)},
+ logout(){atlGh.setToken('');atlGh._me=null;SYNC.ls('sync-p',null);SYNC.ls('cles-sync',null);SYNC.ls('gh-me',null);SYNC.dirty=0;SYNC.paint()},
+ // qui est connecté (nom, photo, numéro de compte GitHub) : demandé à GitHub une fois, gardé dans ce navigateur
+ me(){return SYNC.ls('gh-me')},
+ async who(){if(!SYNC.linked())return null;try{const r=await fetch('https://api.github.com/user',{cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+atlGh.token()}});if(r.status===401){SYNC.set({err:'expire'});return null}if(!r.ok)return null;const u=await r.json();
+  const o={id:u.id,login:u.login,name:u.name||'',avatar:/^https:\/\/avatars\.githubusercontent\.com\//.test(u.avatar_url||'')?u.avatar_url:''};SYNC.account(u.login);o.t=Date.now();SYNC.ls('gh-me',o);SYNC.paint();return o}catch(e){return null}},
+ // « Effacer mes données du site » : la progression et les clés gardées sur le site (pas ce navigateur), puis déconnexion
+ async eraseAll(){const a=await SYNC.api('/api/parcours','DELETE'),b=await SYNC.api('/api/cles','DELETE');const ok=(a.status===200||a.status===503)&&(b.status===200||b.status===503);if(ok)SYNC.logout();return ok},
+ perr(r){return r.status===503?'site':r.status===401?'expire':r.status===429?'souvent':r.status===413?'gros':'reseau'},
+
+ /* ---------- parcours ---------- */
+ local(){return SYNC.stable(progSyncData())},
+ // garde dans ce navigateur ce que dit le site (fusion), et retient sa version
+ async take(data,ts){let rh='';if(data&&data.app==='outil-de-codage'&&data.prog){await progImport(data,true);rh=SYNC.hash(SYNC.stable(data));SYNC.refreshUi()}SYNC.set({ts:ts||0});return rh},
+ async pull(){if(!SYNC.parOn()||SYNC.busy)return;SYNC.busy=true;SYNC.paint();
+  try{const r=await SYNC.api('/api/parcours','GET');let rh='';
+   if(r.status===200){rh=r.j.vide?(SYNC.set({ts:0,size:0}),''):await SYNC.take(r.j.data,r.j.ts);if(!r.j.vide)SYNC.set({cree:r.j.cree||0,size:JSON.stringify(r.j.data).length})}
+   else if(r.status===409)SYNC.set({ts:-1});// illisible (clé de chiffrement changée) : on réécrira par-dessus
+   else{SYNC.set({err:SYNC.perr(r)});SYNC.retry=Date.now()+SYNC.GAP;return}
+   SYNC.pulled=Date.now();const lh=SYNC.hash(SYNC.local());
+   if(lh===rh)SYNC.set({h:lh,at:Date.now(),err:''});else{SYNC.set({h:rh,err:''});SYNC.dirty=SYNC.dirty||Date.now()}}
+  catch(e){SYNC.set({err:'reseau'});SYNC.retry=Date.now()+SYNC.GAP}finally{SYNC.busy=false;SYNC.paint()}},
+ async push(keep){if(!SYNC.parOn()||SYNC.busy)return;let t=SYNC.local();if(SYNC.hash(t)===SYNC.st().h){SYNC.dirty=0;return}
+  SYNC.busy=true;SYNC.paint();
+  try{let r=await SYNC.api('/api/parcours','PUT',{data:JSON.parse(t),base:SYNC.st().ts||0},keep);
+   if(r.status===409&&r.j.erreur==='conflit'){// un autre appareil a enregistré entre-temps : on fusionne et on renvoie
+    await SYNC.take(r.j.data,r.j.ts);t=SYNC.local();r=await SYNC.api('/api/parcours','PUT',{data:JSON.parse(t),base:r.j.ts})}
+   if(r.status!==200){SYNC.set({err:SYNC.perr(r)});SYNC.retry=Date.now()+(r.status===429?20*60e3:SYNC.GAP);return}
+   SYNC.set({ts:r.j.ts,h:SYNC.hash(t),at:Date.now(),sent:Date.now(),err:'',cree:r.j.cree||SYNC.st().cree||Date.now(),size:t.length});SYNC.dirty=0}
+  catch(e){SYNC.set({err:'reseau'});SYNC.retry=Date.now()+SYNC.GAP}finally{SYNC.busy=false;SYNC.paint()}},
+ refreshUi(){try{if(typeof PROG!=='undefined'){PROG.d=null;PROG.refresh();if(typeof curT!=='undefined'&&curT==='par'&&typeof showPar==='function'){const y=scrollY;showPar();scrollTo(0,y)}}if(typeof QZNAV!=='undefined')QZNAV.refresh()}catch(e){}},
+ tick(){if(!SYNC.linked())return;const now=Date.now();
+  if(SYNC.parOn()&&!SYNC.busy){const h=SYNC.hash(SYNC.local());
+   if(h===SYNC.st().h)SYNC.dirty=0;else{SYNC.dirty=SYNC.dirty||now;
+    // groupé : 10 s de calme après le premier changement, et au plus un envoi toutes les 10 minutes
+    if(now>=Math.max(SYNC.dirty+SYNC.CALM,(SYNC.st().sent||0)+SYNC.GAP,SYNC.retry))SYNC.push()}}
+  SYNC.ktick()},
+ async now(){SYNC.retry=0;await SYNC.pull();await SYNC.push();await SYNC.kpull()},
+
+ /* ---------- clés d'IA ---------- */
+ keysData(){const site=SYNC.ls('ai-cfg'),atl=SYNC.ls('atl-ia'),o={};
+  const pick=k=>{const r={};if(k&&typeof k==='object')Object.keys(k).forEach(x=>{const v=String(k[x]==null?'':k[x]).trim();if(v&&x.length<=40)r[x]=v.slice(0,400)});return r};
+  if(Object.keys(pick(site.keys)).length)o.site={p:String(site.p||''),keys:pick(site.keys),models:pick(site.models),custom:(Array.isArray(site.custom)?site.custom:[]).filter(x=>x&&x.id).slice(0,20).map(x=>({id:String(x.id).slice(0,40),n:String(x.n||'').slice(0,60),base:String(x.base||'').slice(0,200),url:String(x.url||'').slice(0,200)}))};
+  if(Object.keys(pick(atl.keys)).length)o.atl={p:String(atl.p||''),keys:pick(atl.keys),models:pick(atl.models)};
+  return o},
+ keysNames(o){const N={anthropic:'Anthropic',openai:'OpenAI',gemini:'Gemini',openrouter:'OpenRouter'},s=new Set();o=o||SYNC.keysData();
+  const cu=((o.site||{}).custom)||[];Object.keys((o.site||{}).keys||{}).forEach(k=>{const c=cu.find(x=>x.id===k);s.add(c&&c.n?c.n:N[k]||k)});Object.keys((o.atl||{}).keys||{}).forEach(k=>s.add(N[k]||k.replace(/^site-/,'')));return [...s]},
+ keysApply(R,mine){// mine : des clés ont changé ici depuis la dernière synchro → on ne les écrase pas, on complète seulement
+  const mg=(L,X)=>{L=L&&typeof L==='object'?L:{};Object.keys(X&&typeof X==='object'?X:{}).forEach(k=>{if(typeof X[k]==='string'&&(!mine||!String(L[k]||'').trim()))L[k]=X[k]});return L};
+  if(R.site&&typeof R.site==='object'){const c=SYNC.ls('ai-cfg');c.keys=mg(c.keys,R.site.keys);c.models=mg(c.models,R.site.models);
+   if(Array.isArray(R.site.custom)){c.custom=Array.isArray(c.custom)?c.custom:[];R.site.custom.forEach(x=>{if(x&&x.id&&!c.custom.some(y=>y&&y.id===x.id))c.custom.push(x)})}
+   if(R.site.p&&(!mine||!String((c.keys||{})[c.p]||'').trim()))c.p=R.site.p;SYNC.ls('ai-cfg',c);if(typeof AI!=='undefined'&&AI)AI.cfg=null}
+  if(R.atl&&typeof R.atl==='object'){const c=SYNC.ls('atl-ia');c.keys=mg(c.keys,R.atl.keys);c.models=mg(c.models,R.atl.models);if(R.atl.p&&(!mine||!String((c.keys||{})[c.p]||'').trim()))c.p=R.atl.p;SYNC.ls('atl-ia',c)}
+  try{window.dispatchEvent(new Event('atl-cles'))}catch(e){}},
+ async kapi(method,data){return SYNC.api('/api/cles',method,data?{data}:undefined)},
+ kerr(r){const m={503:'site',401:'expire',409:'illisible',429:'souvent',413:'gros'};return m[r.status]||'reseau'},
+ async kpull(){if(!SYNC.linked()||SYNC.kBusy)return;SYNC.kBusy=true;
+  try{const r=await SYNC.kapi('GET');
+   if(r.status===503){SYNC.kset({site:'off',err:''});return}
+   if(r.status!==200){SYNC.kset({err:SYNC.kerr(r)});return}
+   const K=SYNC.kst();SYNC.kset({err:'',site:'ok'});
+   if(r.j.vide){if(K.on)SYNC.kWait=Date.now();else SYNC.kset({stored:false});return}
+   if(K.off){SYNC.kset({stored:true});return}// coupé exprès sur cet appareil
+   const lh=SYNC.hash(SYNC.stable(SYNC.keysData())),mine=!!K.h&&lh!==K.h&&!!K.on;
+   if(r.j.ts!==K.ts)SYNC.keysApply(r.j.data,mine);
+   const rh=SYNC.hash(SYNC.stable(r.j.data));SYNC.kset({on:true,stored:true,ts:r.j.ts,h:rh,names:SYNC.keysNames(r.j.data)});
+   if(SYNC.hash(SYNC.stable(SYNC.keysData()))!==rh)SYNC.kWait=Date.now()}
+  catch(e){SYNC.kset({err:'reseau'})}finally{SYNC.kBusy=false}},
+ async kpush(){if(!SYNC.linked()||SYNC.kBusy)return;const d=SYNC.keysData();if(!Object.keys(d).length){SYNC.kWait=0;return}
+  SYNC.kBusy=true;SYNC.kWait=0;
+  try{const r=await SYNC.kapi('PUT',d);if(r.status!==200){SYNC.kset({err:SYNC.kerr(r)});SYNC.kRetry=Date.now()+(r.status===429?20*60e3:SYNC.GAP);return}
+   SYNC.kset({on:true,off:false,stored:true,ts:r.j.ts,h:SYNC.hash(SYNC.stable(d)),err:'',site:'ok',names:SYNC.keysNames(d)})}
+  catch(e){SYNC.kset({err:'reseau'});SYNC.kRetry=Date.now()+SYNC.GAP}finally{SYNC.kBusy=false}},
+ ktick(){const K=SYNC.kst();if(!K.on||K.off||SYNC.kBusy||K.site==='off')return;const now=Date.now();
+  if(SYNC.hash(SYNC.stable(SYNC.keysData()))!==K.h&&!SYNC.kWait)SYNC.kWait=now;
+  if(SYNC.kWait&&now>=Math.max(SYNC.kWait+Math.min(4e3,SYNC.CALM),SYNC.kRetry))SYNC.kpush()},
+ async keysOn(v){if(v){SYNC.kset({on:true,off:false});SYNC.kRetry=0;await SYNC.kpush();await SYNC.kpull()}else SYNC.kset({on:false,off:true})},
+ async keysRemove(){try{const r=await SYNC.kapi('DELETE');if(r.status!==200){SYNC.kset({err:SYNC.kerr(r)});return false}SYNC.kset({on:false,off:true,stored:false,h:'',ts:0,names:[],err:''});return true}catch(e){SYNC.kset({err:'reseau'});return false}},
+
+ /* ---------- affichage ---------- */
+ el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},
+ hm(t){if(!t)return '';const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})},
+ // état court : {c:'ok'|'busy'|'warn'|'off', t:texte}
+ state(){if(!SYNC.linked())return {c:'off',t:'Se connecter à GitHub'};const s=SYNC.st();
+  if(SYNC.busy)return {c:'busy',t:'Synchronisation…'};if(s.err==='expire')return {c:'warn',t:'Reconnecte-toi à GitHub'};if(s.err==='site')return {c:'warn',t:'Synchro pas activée'};if(s.err)return {c:'warn',t:'Synchro en attente'};
+  if(SYNC.dirty||(typeof progSyncData==='function'&&s.h&&SYNC.hash(SYNC.local())!==s.h))return {c:'busy',t:'Envoi bientôt'};return {c:'ok',t:'Parcours à jour',at:s.at}},
+ errText(){const e=SYNC.st().err;return e==='expire'?'Ta connexion GitHub a expiré : reconnecte-toi pour reprendre la synchro.':e==='site'?'La sauvegarde du parcours n\'est pas encore activée sur ce site. Ta progression reste dans ce navigateur.':e==='souvent'?'Beaucoup d\'envois en une heure : ta progression reste dans ce navigateur, nouvel essai dans 20 minutes.':e==='gros'?'Ton parcours est trop gros pour être gardé sur le site. Il reste dans ce navigateur.':e?'Le site ne répond pas pour l\'instant. Ta progression reste dans ce navigateur, nouvel essai dans 10 minutes.':''},
+ kText(){const K=SYNC.kst(),e=K.err;
+  if(e==='site'||K.site==='off')return 'La sauvegarde des clés n\'est pas encore activée sur ce site.';
+  if(e==='illisible')return 'Tes clés gardées sur le site ne sont plus lisibles : enregistre-les à nouveau (retire-les, puis réactive).';
+  if(e==='souvent')return 'Trop d\'enregistrements en une heure : nouvel essai dans 20 minutes.';
+  if(e==='gros')return 'Trop de réglages à garder (8 Ko maximum).';
+  if(e==='expire')return 'Ta connexion GitHub a expiré : reconnecte-toi.';
+  if(e)return 'Le site ne répond pas pour l\'instant : nouvel essai bientôt.';
+  if(K.on&&K.stored)return (K.names&&K.names.length?K.names.join(' · '):'Tes clés')+' : gardées sur le site';
+  if(K.on&&!Object.keys(SYNC.keysData()).length)return 'Aucune clé dans ce navigateur pour l\'instant : ajoute-en une dans les réglages de l\'IA, elle sera gardée toute seule.';
+  if(K.stored&&K.off)return 'Tes clés sont gardées sur le site, mais pas reprises sur cet appareil.';return 'Tes clés restent seulement dans ce navigateur.'},
+ dot(c){const d=SYNC.el('span','sdot '+(c||'off'));d.setAttribute('aria-hidden','true');return d},
+ // carte en haut de « Mon parcours »
+ card(){if(SYNC.linked())return null;const s=SYNC.el('section','aiset2 syncard');s.id='syncCard';SYNC.fill(s);return s},
+ fill(s){s.textContent='';const h=SYNC.el('h3',null,'☁ Ton parcours sur tous tes appareils');s.append(h);
+  if(!SYNC.linked()){s.append(SYNC.el('p',null,'Connecte-toi une fois sur chaque appareil (PC, iPhone) : ton parcours et tes clés d\'IA suivent tout seuls.'));
+   const b=SYNC.el('button','chip on','Se connecter avec GitHub');b.type='button';b.onclick=SYNC.login;const r=SYNC.el('div','bar');r.append(b);s.append(r);
+   s.append(SYNC.el('p','none','GitHub sert seulement à te reconnaître : rien n\'est créé dans ton GitHub. Le .exe garde le transfert par texte (en bas de cette page).'));return}
+  const st=SYNC.st(),z=SYNC.state();
+  s.append(SYNC.el('p','none','Cours, quiz, carnet d\'erreurs et marque-pages sont gardés sur le site, liés à ton compte GitHub (rien n\'est créé dans ton GitHub). Une seule copie, remplacée à chaque envoi.'));
+  const row=SYNC.el('div','syncst');row.append(SYNC.dot(z.c));const tx=SYNC.el('span');const b=SYNC.el('b',null,'Connectée'+(st.login?' : '+st.login:''));tx.append(b);
+  tx.append(document.createTextNode(z.c==='ok'?' · dernière synchro '+SYNC.hm(st.at):' · '+z.t.toLowerCase()));row.append(tx);s.append(row);
+  const er=SYNC.errText();if(er){const p=SYNC.el('p','syncerr',er);p.setAttribute('role','status');s.append(p)}
+  const br=SYNC.el('div','bar'),nb=SYNC.el('button','chip on',SYNC.busy?'Synchronisation…':'↻ Synchroniser maintenant');nb.type='button';nb.disabled=SYNC.busy;nb.onclick=()=>{if(SYNC.st().err==='expire'){SYNC.login();return}SYNC.now()};
+  const lo=SYNC.el('button','chip','Se déconnecter');lo.type='button';lo.onclick=SYNC.logout;br.append(nb,lo);s.append(br);
+  // clés d'IA
+  const K=SYNC.kst(),kb=SYNC.el('div','synckeys');kb.append(SYNC.el('b',null,'🔑 Mes clés d\'IA'),SYNC.el('span','none',' · gardées sur le site, liées à ton compte GitHub'));
+  if(!(K.err==='site'||K.site==='off')){const lab=SYNC.el('label','aichk sswitch'),cb=SYNC.el('input');cb.type='checkbox';cb.setAttribute('role','switch');cb.checked=!!K.on&&!K.off;cb.onchange=async()=>{cb.disabled=true;await SYNC.keysOn(cb.checked)};lab.append(cb,document.createTextNode(' Retrouver mes clés sur mes autres appareils'));kb.append(lab)}
+  const kr=SYNC.el('div','syncst');kr.append(SYNC.dot(K.err?'warn':K.on&&K.stored?'ok':'off'),SYNC.el('span',null,SYNC.kText()));
+  if(K.stored){const rm=SYNC.el('button','chip','Retirer du site');rm.type='button';rm.onclick=async()=>{const ok=typeof aiConfirm==='function'?await aiConfirm('Effacer tes clés gardées sur le site ? Elles restent dans ce navigateur, mais tes autres appareils ne les recevront plus.','Retirer du site'):true;if(ok)await SYNC.keysRemove()};kr.append(rm)}
+  kb.append(kr,SYNC.el('p','none','Tes clés sont gardées chiffrées sur ce site, liées à ton compte GitHub, jamais dans un dépôt GitHub. Personne d\'autre ne peut les lire depuis le site, et tu peux les retirer à tout moment.'));s.append(kb)},
+ paint(){if(SYNC._pt)return;SYNC._pt=requestAnimationFrame(()=>{SYNC._pt=0;
+  const c=document.getElementById('syncCard');if(c){const F=()=>[...c.querySelectorAll('button,input,a')],i=c.contains(document.activeElement)?F().indexOf(document.activeElement):-1;SYNC.fill(c);if(i>=0){const n=F()[i];if(n)n.focus({preventScroll:true})}}
+  const pc=document.getElementById('pcard');if(pc)SYNC.paintCard(pc);try{if(typeof curT!=='undefined'&&curT==='profil'&&typeof profilPaint==='function')profilPaint()}catch(e){}
+  const b=document.getElementById('psync');if(b){b.hidden=!SYNC.avail();const z=SYNC.state();b.textContent='';b.append(SYNC.dot(z.c),document.createTextNode(' ☁ '+z.t));if(z.at)b.append(SYNC.el('small',null,SYNC.hm(z.at)));b.title=z.c==='off'?'Retrouver ton parcours sur tous tes appareils':(SYNC.errText()||'Ton parcours est gardé sur le site, lié à ton compte GitHub')}
+  try{window.dispatchEvent(new Event('atl-sync'))}catch(e){}})},
+ // carte du compte en haut de la barre de gauche : pas connectée → « Se connecter » ; connectée → nom + état, ouvre « Mon profil »
+ avatar(cls){const m=SYNC.me(),a=SYNC.el('span','sav'+(cls?' '+cls:''));a.setAttribute('aria-hidden','true');if(!SYNC.linked()){a.textContent='?';a.classList.add('off');return a}
+  if(m.avatar){const i=SYNC.el('img');i.alt='';i.src=m.avatar+(m.avatar.includes('?')?'&':'?')+'s=96';i.onerror=()=>{i.remove();a.textContent=(m.login||'?')[0].toUpperCase()};a.append(i)}else a.textContent=((m.name||m.login||SYNC.st().login||'?')[0]||'?').toUpperCase();return a},
+ accCard(){const b=SYNC.el('button','pcard');b.id='pcard';b.type='button';b.hidden=true;b.onclick=()=>{if(!SYNC.linked())SYNC.login();else if(typeof go==='function')go('profil')};return b},
+ paintCard(b){b.hidden=!SYNC.avail();if(b.hidden)return;b.textContent='';const z=SYNC.state(),m=SYNC.me(),tx=SYNC.el('span','pct');
+  if(!SYNC.linked()){tx.append(SYNC.el('b',null,'Se connecter'),SYNC.el('small',null,'avec GitHub · ta progression sur tous tes appareils'));b.setAttribute('aria-label','Se connecter avec GitHub pour retrouver ta progression sur tous tes appareils')}
+  else{const sm=SYNC.el('small');sm.append(SYNC.dot(z.c),document.createTextNode(' '+z.t+(z.at?' · '+SYNC.hm(z.at):'')));tx.append(SYNC.el('b',null,m.login||SYNC.st().login||'Mon compte'),sm);b.setAttribute('aria-label','Mon profil : '+(m.login||'')+'. '+z.t)}
+  const ch=SYNC.el('span','pchev','›');ch.setAttribute('aria-hidden','true');b.append(SYNC.avatar(),tx,ch)},
+ // bouton de la barre « Mon suivi »
+ chip(){const b=SYNC.el('button','chip psync');b.id='psync';b.type='button';b.onclick=()=>{if(typeof go==='function'){go('par');setTimeout(()=>{const c=document.getElementById('syncCard');if(c)c.scrollIntoView({block:'start'})},60)}else if(!SYNC.linked())SYNC.login()};b.hidden=true;return b},
+ start(){if(SYNC.started||!SYNC.avail())return;SYNC.paint();
+  // pas encore connectée : on regarde de temps en temps (l'Atelier range le jeton un peu après le chargement)
+  if(!SYNC.linked()){clearTimeout(SYNC._wait);SYNC._wait=setTimeout(SYNC.start,3000);return}SYNC.started=true;
+  SYNC.pull().then(()=>SYNC.kpull());if(!SYNC.me().id||Date.now()-(SYNC.me().t||0)>864e5)SYNC.who();setInterval(SYNC.tick,SYNC.TICK);
+  document.addEventListener('visibilitychange',()=>{if(!SYNC.linked())return;if(document.visibilityState==='hidden'){if(SYNC.parOn()&&SYNC.hash(SYNC.local())!==SYNC.st().h)SYNC.push(true)}
+   else if(Date.now()-SYNC.pulled>SYNC.GAP){SYNC.pull();SYNC.kpull()}});
+  addEventListener('pagehide',()=>{if(SYNC.parOn()&&!SYNC.busy&&SYNC.hash(SYNC.local())!==SYNC.st().h)SYNC.push(true)})}
+};
+setTimeout(()=>{try{SYNC.start()}catch(e){}},0);
 
 (function(){const m=atlEl('main','atl-accueil');m.append(atlEl('h1',null,'Atelier de code'),atlEl('p',null,'Tes fichiers, un éditeur, un aperçu en direct. Tout reste dans ce navigateur.'));const b=atlEl('button','chip on','🚀 Ouvrir l’Atelier');b.type='button';b.onclick=()=>openAtelier(b);m.append(b);document.body.append(m);if(!navigator.webdriver||/^#(partage|gh)=/.test(location.hash))openAtelier(b);if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&window.top===window)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})})();
 </script>
