@@ -606,6 +606,21 @@ b>span.icol,strong>span.icol,b>span.icol span.icow{color:inherit!important;font-
 .atl[data-th=light],.atl[data-th=sepia]{--cm-warn:#8a5a00}.atl[data-th=dark],.atl[data-th=night]{--cm-warn:#d29922}
 
 .cm-nounder .cm-lintRange{background:none!important}
+/* fenêtre de connexion / déconnexion (site et Atelier) */
+.syncdlg{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.syncdlgb{--d-bg:#fff;--d-ink:#1d1d1f;--d-mute:#56565b;--d-line:#d2d2d7;--d-acc:#0066cc;background:var(--d-bg);color:var(--d-ink);border-radius:14px;padding:18px 20px;width:min(460px,100%);max-height:90vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.35);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){.syncdlgb{--d-bg:#1c1c1e;--d-ink:#f2f2f7;--d-mute:#a1a1a6;--d-line:#3a3a3c;--d-acc:#4da3ff}}
+:root[data-theme=light] .syncdlgb{--d-bg:#fff;--d-ink:#1d1d1f;--d-mute:#56565b;--d-line:#d2d2d7;--d-acc:#0066cc}
+:root[data-theme=dark] .syncdlgb{--d-bg:#1c1c1e;--d-ink:#f2f2f7;--d-mute:#a1a1a6;--d-line:#3a3a3c;--d-acc:#4da3ff}
+.syncdlgb h3{margin:0 0 8px;font-size:1.1rem}.syncdlgb p{margin:6px 0;color:var(--d-mute)}
+.syncdlgc{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:10px 12px;border:1px solid var(--d-line);border-radius:10px;cursor:pointer}
+.syncdlgc input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--d-acc)}
+.syncdlgc span{display:flex;flex-direction:column}.syncdlgc small{color:var(--d-mute);font-size:.85rem}
+.syncdlga{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.syncbtn{font:inherit;font-weight:500;border:1px solid var(--d-line);background:transparent;color:var(--d-ink);border-radius:999px;padding:8px 16px;cursor:pointer;min-height:40px}
+.syncbtn.p{background:var(--d-acc);border-color:var(--d-acc);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){.syncbtn.p{color:#0d0d0f}}:root[data-theme=dark] .syncbtn.p{color:#0d0d0f}:root[data-theme=light] .syncbtn.p{color:#fff}
+.syncbtn:focus-visible,.syncdlgc input:focus-visible{outline:2px solid var(--d-acc);outline-offset:2px}
 
 </style>
 </head>
@@ -3076,18 +3091,17 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(png|jpe?g|gif|webp|ico|pdf|zip|doc
   if(st.b.web.length>IMP_MAX){ghDone(false,'« '+g.repo+' » contient trop de fichiers ('+st.b.web.length+') pour l\'Atelier.');return}
   const id='p'+Date.now().toString(36),p=S.projects[id]={name:g.repo,made:Date.now(),files:{},open:[]};S.cur=id;await ghFill(p,g,st);
   ghDone(true,'Dépôt « '+g.repo+' » ouvert ('+ghNb(p.files)+' fichier(s)).'+(p.gh.ro?' '+roTxt(p.gh):' Tes envois iront dans ce dépôt.'))});
- const ghPanel=()=>modal('GitHub',(bd,shut)=>{if(!atlGh.token()){bd.append(atlEl('p',null,'Envoie tes projets de l\'Atelier sur ton compte GitHub (chaque projet devient un dépôt), et ouvre tes dépôts existants ici.'));const b=atlEl('button','chip on','Se connecter avec GitHub');b.type='button';b.onclick=()=>{location.href=atlGh.loginUrl()+(atlGh.loginUrl().includes('?')?'&':'?')+'retour='+encodeURIComponent(location.href.split('#')[0])};bd.append(b);return}
+ const ghPanel=()=>modal('GitHub',(bd,shut)=>{if(!atlGh.token()){bd.append(atlEl('p',null,'Envoie tes projets de l\'Atelier sur ton compte GitHub (chaque projet devient un dépôt), et ouvre tes dépôts existants ici.'));const b=atlEl('button','chip on','Se connecter avec GitHub');b.type='button';b.onclick=()=>{const back=location.href.split('#')[0];if(typeof SYNC!=='undefined'&&SYNC.avail()){shut();SYNC.login(back)}else location.href=atlGh.loginUrl()+(atlGh.loginUrl().includes('?')?'&':'?')+'retour='+encodeURIComponent(back)};bd.append(b);return}
   const p=P(),g=ghLink(p),r=atlEl('div','atlrow'),add=(t,fn,on)=>{const b=atlEl('button','chip'+(on?' on':''),t);b.type='button';b.onclick=()=>{shut();fn()};r.append(b)};
   if(g){const l=atlEl('p');l.append(document.createTextNode('« '+p.name+' » est lié au dépôt '));const a=atlEl('a',null,g.owner+'/'+g.repo+' ↗');a.href=ghUrl(g);a.target='_blank';a.rel='noopener noreferrer';l.append(a,document.createTextNode(' ('+(g.priv?'privé':'public')+').'+(ghMod(p)?' Modifié depuis le dernier envoi.':'')));bd.append(l);
    if(g.ro)bd.append(atlEl('p','none',roTxt(g)));else add('☁ Envoyer mes modifications',ghSend,true);add('⬇ Récupérer la version GitHub',()=>ghPullNow());
    add('Délier ce projet',()=>{delete p.gh;save();paintGh();ghDone(true,'« '+p.name+' » n\'est plus lié à '+g.repo+'. Le dépôt reste sur GitHub.')})}
   else{bd.append(atlEl('p',null,'« '+p.name+' » n\'est pas encore sur GitHub.'));add('☁ Créer un dépôt et envoyer',ghCreate,true)}
-  add('📂 Mes dépôts GitHub',ghRepos);add('Se déconnecter',()=>{if(typeof SYNC!=='undefined')SYNC.logout();atlGh.setToken('');atlGh._me=null;ghDone(true,'Tu es déconnectée de GitHub. Tes dépôts restent sur GitHub.')});bd.append(r);
+  add('📂 Mes dépôts GitHub',ghRepos);add('Se déconnecter',async()=>{if(typeof SYNC!=='undefined'&&SYNC.avail()){shut();await SYNC.logoutAsk();return}atlGh.setToken('');atlGh._me=null;ghDone(true,'Tu es déconnectée de GitHub. Tes dépôts restent sur GitHub.')});bd.append(r);
   // même connexion que le site : état du parcours et des clés d'IA
   if(typeof SYNC!=='undefined'&&SYNC.avail()){const sy=atlEl('div');const draw=()=>{if(!sy.isConnected&&sy.dataset.on){removeEventListener('atl-sync',draw);return}sy.dataset.on='1';sy.textContent='';
     const st=SYNC.st(),z=SYNC.state(),l1=atlEl('div','atlsync');l1.append(SYNC.dot(st.err?'warn':st.at?'ok':'off'),atlEl('span',null,st.err?'Parcours · '+z.t:st.at?'Parcours · synchronisé à '+SYNC.hm(st.at)+' (même connexion que le site)':'Parcours · se synchronise depuis le site (même connexion)'));
-    const K=SYNC.kst(),l2=atlEl('div','atlsync');l2.append(SYNC.dot(K.err?'warn':K.on&&!K.off&&K.stored?'ok':'off'),atlEl('span',null,'Clés d\'IA · '+SYNC.kText()));
-    if(!(K.site==='off'||K.err==='site')){const on=!!K.on&&!K.off,b=atlEl('button','chip',on?'Arrêter sur cet appareil':'Garder mes clés sur le site');b.type='button';b.onclick=async()=>{b.disabled=true;await SYNC.keysOn(!on);draw()};l2.append(b)}
+    const K=SYNC.kst(),l2=atlEl('div','atlsync');l2.append(SYNC.dot(K.err||K.site==='off'?'warn':SYNC.keysSynced()&&K.stored?'ok':'off'),atlEl('span',null,'Clés d\'IA · '+SYNC.kText()));
     sy.append(l1,l2)};draw();addEventListener('atl-sync',draw);bd.append(sy)}
   bd.append(atlEl('p','none','Tes projets ne partent pas tout seuls : GitHub reçoit seulement ce que tu envoies.'))});
  const paintGh=()=>{try{const m=ghMod(P());root.querySelectorAll('.atlrail [data-r=github], .atlvr [data-r=github]').forEach(b=>b.classList.toggle('ghmod',m))}catch(e){}};
@@ -3306,8 +3320,9 @@ const atlGh={
  on:()=>!!(window.ATL_GH_LOGIN||(ATL_GH_CFG.login&&location.protocol==='https:'&&location.hostname===ATL_GH_CFG.host)),
  loginUrl:()=>window.ATL_GH_LOGIN||ATL_GH_CFG.login,
  // jeton reçu après « Se connecter avec GitHub » (il revient dans l'adresse après #gh=, puis on l'enlève)
- token(){try{return localStorage.getItem('gh-tok')||''}catch(e){return ''}},
- setToken(t){try{if(t)localStorage.setItem('gh-tok',t);else localStorage.removeItem('gh-tok')}catch(e){}},
+ // « Rester connectée sur cet appareil » décoché (gh-reste = 0) : le jeton est gardé seulement le temps de l'onglet (sessionStorage)
+ token(){try{return sessionStorage.getItem('gh-tok')||localStorage.getItem('gh-tok')||''}catch(e){return ''}},
+ setToken(t){try{localStorage.removeItem('gh-tok');sessionStorage.removeItem('gh-tok');if(t)(localStorage.getItem('gh-reste')==='0'?sessionStorage:localStorage).setItem('gh-tok',t)}catch(e){}},
  takeFromUrl(){const m=/^#gh=([\w.-]{10,200})$/.exec(location.hash);if(!m)return false;atlGh.setToken(m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true},
  async api(path,opt){opt=opt||{};const r=await fetch('https://api.github.com'+path,{method:opt.method||'GET',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+atlGh.token(),'Content-Type':'application/json'},body:opt.body?JSON.stringify(opt.body):undefined});
   if(r.status===404&&opt.ok404)return null;if(r.status===401)throw new Error('Connexion GitHub expirée : reconnecte-toi.');if(r.status===422){const e=new Error('GitHub a refusé (nom déjà pris ou invalide ?)');e.status=422;throw e}if(!r.ok)throw new Error('GitHub a répondu '+r.status+' ('+path.split('?')[0]+')');return r.status===204?{}:r.json()},
@@ -3345,11 +3360,14 @@ const atlGh={
    - Parcours (site) : gardé sur le site (/api/parcours du Worker), une boîte par compte, ÉCRASÉE à chaque envoi (pas d'historique).
      Envoi seulement si l'avancée a changé (comparaison avec la dernière version envoyée), au plus toutes les 10 minutes
      et quand on quitte la page. À l'ouverture : on récupère et on fusionne (rien ne se perd).
-   - Clés d'IA (site + Atelier) : gardées chiffrées par le Worker (/api/cles), une boîte par compte.
-     Activé une fois sur un appareil = actif sur tous les appareils où ce compte se connecte.
+   - Clés d'IA (site + Atelier) : connectée, elles APPARTIENNENT AU COMPTE (Worker /api/cles, chiffrées, une boîte par compte) :
+     elles partent toutes seules dans le compte et quittent ce navigateur à la déconnexion (elles reviennent à la connexion).
+   - « Rester connectée sur cet appareil » décoché (gh-reste = 0) : jeton gardé le temps des onglets ouverts seulement ;
+     en revenant plus tard, les clés (et le parcours s'il est bien envoyé) sont effacés de ce navigateur.
+   - Jeton refusé par GitHub (déconnexion de tous les appareils, accès retiré) : déconnexion ici aussi, clés effacées.
    - Les projets de l'Atelier ne passent JAMAIS par ici : ils restent dans le navigateur (et sur GitHub si on les envoie). */
 const SYNC={GAP:(window.SYNC_TEST||{}).GAP||600e3,TICK:(window.SYNC_TEST||{}).TICK||15e3,CALM:(window.SYNC_TEST||{}).CALM||10e3,
- busy:false,dirty:0,retry:0,pulled:0,kBusy:false,kWait:0,kRetry:0,started:false,
+ busy:false,dirty:0,retry:0,pulled:0,kBusy:false,kWait:0,kRetry:0,started:false,bc:null,
  ls(k,v){try{if(v===undefined){const o=JSON.parse(localStorage.getItem(k)||'null');return o&&typeof o==='object'?o:{}}if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}return {}},
  st(){return SYNC.ls('sync-p')},
  set(p){const o=Object.assign(SYNC.st(),p);SYNC.ls('sync-p',o);SYNC.paint();return o},
@@ -3363,17 +3381,56 @@ const SYNC={GAP:(window.SYNC_TEST||{}).GAP||600e3,TICK:(window.SYNC_TEST||{}).TI
  stable(v){if(Array.isArray(v))return '['+v.map(SYNC.stable).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+SYNC.stable(v[k])).join(',')+'}';return JSON.stringify(v===undefined?null:v)},
  // appel au site ; la réponse dit à quel compte GitHub elle correspond
  async api(url,method,body,keep){const t=body?JSON.stringify(body):undefined;const r=await fetch(url,{method,cache:'no-store',keepalive:!!(keep&&t&&t.length<60000),headers:{Authorization:'Bearer '+atlGh.token(),'Content-Type':'application/json'},body:t});
-  let j=null;try{j=await r.json()}catch(e){}j=j||{};if(j.login)SYNC.account(j.login);return {status:r.status,j}},
+  let j=null;try{j=await r.json()}catch(e){}j=j||{};if(j.login)SYNC.account(j.login);if(r.status===401&&atlGh.token())SYNC.cut();return {status:r.status,j}},
  // autre compte qu'avant sur cet appareil : on repart de zéro (on n'envoie pas le parcours d'une personne dans la boîte d'une autre)
- account(login){if(SYNC.st().login&&SYNC.st().login!==login){SYNC.ls('sync-p',{});SYNC.dirty=0}if(SYNC.kst().login&&SYNC.kst().login!==login)SYNC.ls('cles-sync',{});if(SYNC.st().login!==login)SYNC.set({login});if(SYNC.kst().login!==login)SYNC.kset({login})},
- login(){const back=location.origin+location.pathname+'?connexion=parcours';location.href=atlGh.loginUrl()+(atlGh.loginUrl().includes('?')?'&':'?')+'retour='+encodeURIComponent(back)},
- logout(){atlGh.setToken('');atlGh._me=null;SYNC.ls('sync-p',null);SYNC.ls('cles-sync',null);SYNC.ls('gh-me',null);SYNC.dirty=0;SYNC.paint()},
+ account(login){const own=SYNC.ls('prog-owner').l;if(own&&own!==login&&typeof progWipe==='function'){progWipe();SYNC.refreshUi()}if(own!==login)SYNC.ls('prog-owner',{l:login});
+  if(SYNC.st().login&&SYNC.st().login!==login){SYNC.ls('sync-p',{});SYNC.dirty=0}if(SYNC.kst().login&&SYNC.kst().login!==login)SYNC.ls('cles-sync',{});if(SYNC.st().login!==login)SYNC.set({login});if(SYNC.kst().login!==login)SYNC.kset({login})},
+ // petite fenêtre (site et Atelier) : {t, p:[…], check:{label, sub, on}, ok, no} → Promise {ok, check}
+ dialog(o){return new Promise(res=>{const prev=document.activeElement,ov=SYNC.el('div','syncdlg'),bx=SYNC.el('div','syncdlgb');bx.setAttribute('role','dialog');bx.setAttribute('aria-modal','true');const h=SYNC.el('h3',null,o.t);h.id='syncdlgt'+Date.now();bx.setAttribute('aria-labelledby',h.id);bx.append(h);
+  (o.p||[]).forEach(x=>bx.append(SYNC.el('p',null,x)));let cb=null;if(o.check){const l=SYNC.el('label','syncdlgc');cb=SYNC.el('input');cb.type='checkbox';cb.checked=o.check.on!==false;const tx=SYNC.el('span');tx.append(SYNC.el('b',null,o.check.label),SYNC.el('small',null,o.check.sub||''));l.append(cb,tx);bx.append(l)}
+  const br=SYNC.el('div','syncdlga'),no=SYNC.el('button','syncbtn',o.no||'Annuler'),ok=SYNC.el('button','syncbtn p',o.ok||'OK');no.type=ok.type='button';br.append(no,ok);bx.append(br);ov.append(bx);document.body.append(ov);
+  const end=v=>{ov.remove();document.removeEventListener('keydown',kd,true);try{prev&&prev.focus&&prev.focus()}catch(e){}res({ok:v,check:cb?cb.checked:null})};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();end(false)}else if(e.key==='Tab'){const F=[...bx.querySelectorAll('button,input')];const i=F.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();F[F.length-1].focus()}else if(!e.shiftKey&&i===F.length-1){e.preventDefault();F[0].focus()}}};
+  document.addEventListener('keydown',kd,true);no.onclick=()=>end(false);ok.onclick=()=>end(true);ov.onclick=e=>{if(e.target===ov)end(false)};ok.focus()})},
+ // « Se connecter » : demande d'abord si on reste connectée sur cet appareil, puis GitHub (qui montre quel compte sera utilisé)
+ async login(back){if(typeof back!=='string')back=location.origin+location.pathname+'?connexion=parcours';
+  const r=await SYNC.dialog({t:'Se connecter avec GitHub',p:['Ta progression et tes clés d\'IA te suivent sur tous tes appareils. GitHub sert seulement à te reconnaître : rien n\'est créé dans ton GitHub.'],check:{label:'Rester connectée sur cet appareil',sub:'Décoche sur un ordinateur partagé (école, formation) : tu seras déconnectée en fermant le site, et tes clés partiront avec toi.',on:true},ok:'Continuer avec GitHub'});
+  if(!r.ok)return;try{localStorage.setItem('gh-reste',r.check?'1':'0')}catch(e){}location.href=atlGh.loginUrl()+(atlGh.loginUrl().includes('?')?'&':'?')+'retour='+encodeURIComponent(back)},
+ keysSynced(){const K=SYNC.kst(),d=SYNC.keysData();return !Object.keys(d).length||(!!K.h&&SYNC.hash(SYNC.stable(d))===K.h)},
+ parSynced(){return typeof progSyncData!=='function'||SYNC.hash(SYNC.local())===SYNC.st().h},
+ // efface de ce navigateur ce qui appartient au compte : les clés (si elles sont bien dans le compte, ou force), et le parcours si demandé
+ wipe(o){o=o||{};if(o.keys){['ai-cfg','atl-ia'].forEach(k=>{const c=SYNC.ls(k);if(c&&c.keys){c.keys={};SYNC.ls(k,c)}});if(typeof AI!=='undefined'&&AI)AI.cfg=null;try{window.dispatchEvent(new Event('atl-cles'))}catch(e){}}
+  if(o.par&&typeof progWipe==='function'){progWipe();SYNC.refreshUi()}
+  SYNC.ls('sync-p',null);SYNC.ls('cles-sync',null);SYNC.ls('gh-me',null);SYNC.dirty=0},
+ endToken(){atlGh.setToken('');atlGh._me=null;try{localStorage.removeItem('gh-reste')}catch(e){}SYNC.paint()},
+ // déconnexion : on envoie d'abord ce qui reste, puis les clés quittent ce navigateur (elles restent dans le compte)
+ async logout(o){o=o||{};if(!o.noSave&&SYNC.linked()){SYNC.retry=0;SYNC.kRetry=0;try{await SYNC.push();if(!SYNC.keysSynced())await SYNC.kpush()}catch(e){}}
+  const kOk=SYNC.keysSynced()&&SYNC.kst().site!=='off';
+  if(!o.noSave&&(!kOk||!SYNC.parSynced())&&Object.keys(SYNC.keysData()).length+(SYNC.parSynced()?0:1)>0&&!o.force){
+   const r=await SYNC.dialog({t:'Tout n\'est pas encore dans ton compte',p:[(SYNC.parSynced()?'':'Tes derniers progrès ')+(kOk?'':(SYNC.parSynced()?'Tes clés d\'IA':' et tes clés d\'IA'))+' n\'ont pas pu partir (le site ne répond pas, ou la sauvegarde n\'est pas activée).','Si tu te déconnectes maintenant, ils restent seulement dans ce navigateur.'],ok:'Se déconnecter quand même'});if(!r.ok)return false}
+  SYNC.wipe({keys:kOk&&!o.keepKeys});SYNC.endToken();return true},
+ async logoutAsk(){const r=await SYNC.dialog({t:'Se déconnecter ?',p:['Tes clés d\'IA quittent ce navigateur. Elles restent dans ton compte : tu les retrouves en te reconnectant. Ta progression reste aussi dans ton compte.','Pour que cet appareil ne te reconnaisse plus du tout, déconnecte-toi aussi de github.com.'],ok:'Se déconnecter'});
+  if(!r.ok)return false;const ok=await SYNC.logout();if(ok&&typeof toast==='function')toast('Tu es déconnectée.');return ok},
+ // « Se déconnecter de tous les appareils » : GitHub annule toutes les connexions de ce site pour ce compte
+ async logoutAll(){const r=await SYNC.dialog({t:'Se déconnecter de tous les appareils ?',p:['Toutes tes connexions à ce site sont coupées : ce PC, ton iPhone, et un ordinateur où tu aurais oublié de te déconnecter. Sur chacun, tes clés d\'IA seront effacées dès sa prochaine ouverture.','Ta progression et tes clés restent dans ton compte.'],ok:'Tout déconnecter'});if(!r.ok)return false;
+  SYNC.retry=0;SYNC.kRetry=0;try{await SYNC.push();if(!SYNC.keysSynced())await SYNC.kpush()}catch(e){}
+  let ok=false;try{const x=await fetch('/api/github/deconnexion',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+atlGh.token()}});ok=x.status===200}catch(e){}
+  if(!ok){if(typeof toast==='function')toast('GitHub n\'a pas pu couper les connexions. Réessaie dans un moment.');return false}
+  SYNC.wipe({keys:SYNC.keysSynced()});SYNC.endToken();if(typeof toast==='function')toast('Toutes tes connexions sont coupées.');return true},
+ // GitHub refuse le jeton (déconnexion de partout, accès retiré) : on se déconnecte ici aussi
+ cut(){if(SYNC._cut)return;SYNC._cut=true;SYNC.wipe({keys:true});SYNC.endToken();if(typeof toast==='function')toast('Ta connexion a été coupée : reconnecte-toi.');setTimeout(()=>{SYNC._cut=false},2000)},
+ // « Rester connectée » décoché : les onglets ouverts se passent le jeton ; quand tout est fermé, il n'y a plus de jeton
+ chan(){if(SYNC.bc||typeof BroadcastChannel==='undefined')return SYNC.bc;try{SYNC.bc=new BroadcastChannel('outil-de-codage-connexion');SYNC.bc.onmessage=e=>{const d=e.data||{};if(d.q==='tok'){let t='';try{t=sessionStorage.getItem('gh-tok')||''}catch(x){}if(t)SYNC.bc.postMessage({tok:t})}}}catch(e){}return SYNC.bc},
+ adopt(){return new Promise(res=>{let ls='';try{ls=localStorage.getItem('gh-reste')}catch(e){}const c=ls==='0'&&SYNC.chan();if(!c)return res(false);const f=e=>{const d=e.data||{};if(d.tok&&/^[\w.-]{10,200}$/.test(d.tok)){try{sessionStorage.setItem('gh-tok',d.tok)}catch(x){}c.removeEventListener('message',f);res(true)}};c.addEventListener('message',f);c.postMessage({q:'tok'});setTimeout(()=>{c.removeEventListener('message',f);res(!!atlGh.token())},300)})},
+ // en arrivant : une connexion « pas retenue » s'est terminée (onglets fermés) → on efface ce qui appartenait au compte
+ sessionEnd(){let ls='';try{ls=localStorage.getItem('gh-reste')}catch(e){}const was=SYNC.me().id||SYNC.st().login||SYNC.kst().login;if(!was)return;
+  SYNC.wipe({keys:true,par:ls==='0'&&SYNC.parSynced()&&!!SYNC.st().h});try{localStorage.removeItem('gh-reste')}catch(e){}},
  // qui est connecté (nom, photo, numéro de compte GitHub) : demandé à GitHub une fois, gardé dans ce navigateur
  me(){return SYNC.ls('gh-me')},
- async who(){if(!SYNC.linked())return null;try{const r=await fetch('https://api.github.com/user',{cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+atlGh.token()}});if(r.status===401){SYNC.set({err:'expire'});return null}if(!r.ok)return null;const u=await r.json();
+ async who(){if(!SYNC.linked())return null;try{const r=await fetch('https://api.github.com/user',{cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+atlGh.token()}});if(r.status===401){SYNC.cut();return null}if(!r.ok)return null;const u=await r.json();
   const o={id:u.id,login:u.login,name:u.name||'',avatar:/^https:\/\/avatars\.githubusercontent\.com\//.test(u.avatar_url||'')?u.avatar_url:''};SYNC.account(u.login);o.t=Date.now();SYNC.ls('gh-me',o);SYNC.paint();return o}catch(e){return null}},
  // « Effacer mes données du site » : la progression et les clés gardées sur le site (pas ce navigateur), puis déconnexion
- async eraseAll(){const a=await SYNC.api('/api/parcours','DELETE'),b=await SYNC.api('/api/cles','DELETE');const ok=(a.status===200||a.status===503)&&(b.status===200||b.status===503);if(ok)SYNC.logout();return ok},
+ async eraseAll(){const a=await SYNC.api('/api/parcours','DELETE'),b=await SYNC.api('/api/cles','DELETE');const ok=(a.status===200||a.status===503)&&(b.status===200||b.status===503);if(ok){SYNC.wipe({});SYNC.endToken()}return ok},
  perr(r){return r.status===503?'site':r.status===401?'expire':r.status===429?'souvent':r.status===413?'gros':'reseau'},
 
  /* ---------- parcours ---------- */
@@ -3414,12 +3471,13 @@ const SYNC={GAP:(window.SYNC_TEST||{}).GAP||600e3,TICK:(window.SYNC_TEST||{}).TI
  keysNames(o){const N={anthropic:'Anthropic',openai:'OpenAI',gemini:'Gemini',openrouter:'OpenRouter'},s=new Set();o=o||SYNC.keysData();
   const cu=((o.site||{}).custom)||[];Object.keys((o.site||{}).keys||{}).forEach(k=>{const c=cu.find(x=>x.id===k);s.add(c&&c.n?c.n:N[k]||k)});Object.keys((o.atl||{}).keys||{}).forEach(k=>s.add(N[k]||k.replace(/^site-/,'')));return [...s]},
  keysApply(R,mine){// mine : des clés ont changé ici depuis la dernière synchro → on ne les écrase pas, on complète seulement
-  const mg=(L,X)=>{L=L&&typeof L==='object'?L:{};Object.keys(X&&typeof X==='object'?X:{}).forEach(k=>{if(typeof X[k]==='string'&&(!mine||!String(L[k]||'').trim()))L[k]=X[k]});return L};
+  const mg=(L,X)=>{L=L&&typeof L==='object'&&mine?L:{};Object.keys(X&&typeof X==='object'?X:{}).forEach(k=>{if(typeof X[k]==='string'&&(!mine||!String(L[k]||'').trim()))L[k]=X[k]});return L};
   if(R.site&&typeof R.site==='object'){const c=SYNC.ls('ai-cfg');c.keys=mg(c.keys,R.site.keys);c.models=mg(c.models,R.site.models);
    if(Array.isArray(R.site.custom)){c.custom=Array.isArray(c.custom)?c.custom:[];R.site.custom.forEach(x=>{if(x&&x.id&&!c.custom.some(y=>y&&y.id===x.id))c.custom.push(x)})}
    if(R.site.p&&(!mine||!String((c.keys||{})[c.p]||'').trim()))c.p=R.site.p;SYNC.ls('ai-cfg',c);if(typeof AI!=='undefined'&&AI)AI.cfg=null}
   if(R.atl&&typeof R.atl==='object'){const c=SYNC.ls('atl-ia');c.keys=mg(c.keys,R.atl.keys);c.models=mg(c.models,R.atl.models);if(R.atl.p&&(!mine||!String((c.keys||{})[c.p]||'').trim()))c.p=R.atl.p;SYNC.ls('atl-ia',c)}
-  try{window.dispatchEvent(new Event('atl-cles'))}catch(e){}},
+  try{window.dispatchEvent(new Event('atl-cles'))}catch(e){}
+  try{if(typeof curT!=='undefined'&&curT==='profil'&&typeof showProfil==='function'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.pfkeys')))showProfil()}catch(e){}},
  async kapi(method,data){return SYNC.api('/api/cles',method,data?{data}:undefined)},
  kerr(r){const m={503:'site',401:'expire',409:'illisible',429:'souvent',413:'gros'};return m[r.status]||'reseau'},
  async kpull(){if(!SYNC.linked()||SYNC.kBusy)return;SYNC.kBusy=true;
@@ -3427,23 +3485,21 @@ const SYNC={GAP:(window.SYNC_TEST||{}).GAP||600e3,TICK:(window.SYNC_TEST||{}).TI
    if(r.status===503){SYNC.kset({site:'off',err:''});return}
    if(r.status!==200){SYNC.kset({err:SYNC.kerr(r)});return}
    const K=SYNC.kst();SYNC.kset({err:'',site:'ok'});
-   if(r.j.vide){if(K.on)SYNC.kWait=Date.now();else SYNC.kset({stored:false});return}
-   if(K.off){SYNC.kset({stored:true});return}// coupé exprès sur cet appareil
-   const lh=SYNC.hash(SYNC.stable(SYNC.keysData())),mine=!!K.h&&lh!==K.h&&!!K.on;
-   if(r.j.ts!==K.ts)SYNC.keysApply(r.j.data,mine);
-   const rh=SYNC.hash(SYNC.stable(r.j.data));SYNC.kset({on:true,stored:true,ts:r.j.ts,h:rh,names:SYNC.keysNames(r.j.data)});
+   if(r.j.vide){SYNC.kset({stored:false,names:[]});if(Object.keys(SYNC.keysData()).length)SYNC.kWait=Date.now();return}
+   const lh=SYNC.hash(SYNC.stable(SYNC.keysData())),mine=!!K.h&&lh!==K.h;
+   if(r.j.ts!==K.ts||!K.h)SYNC.keysApply(r.j.data,mine);
+   const rh=SYNC.hash(SYNC.stable(r.j.data));SYNC.kset({stored:true,ts:r.j.ts,h:rh,names:SYNC.keysNames(r.j.data)});
    if(SYNC.hash(SYNC.stable(SYNC.keysData()))!==rh)SYNC.kWait=Date.now()}
   catch(e){SYNC.kset({err:'reseau'})}finally{SYNC.kBusy=false}},
- async kpush(){if(!SYNC.linked()||SYNC.kBusy)return;const d=SYNC.keysData();if(!Object.keys(d).length){SYNC.kWait=0;return}
-  SYNC.kBusy=true;SYNC.kWait=0;
-  try{const r=await SYNC.kapi('PUT',d);if(r.status!==200){SYNC.kset({err:SYNC.kerr(r)});SYNC.kRetry=Date.now()+(r.status===429?20*60e3:SYNC.GAP);return}
-   SYNC.kset({on:true,off:false,stored:true,ts:r.j.ts,h:SYNC.hash(SYNC.stable(d)),err:'',site:'ok',names:SYNC.keysNames(d)})}
+ async kpush(){if(!SYNC.linked()||SYNC.kBusy)return;const d=SYNC.keysData(),K=SYNC.kst();SYNC.kBusy=true;SYNC.kWait=0;
+  try{// plus aucune clé ici : on vide aussi la boîte du compte (sinon elles reviendraient)
+   if(!Object.keys(d).length){if(K.stored){const r=await SYNC.kapi('DELETE');if(r.status!==200){SYNC.kset({err:SYNC.kerr(r)});SYNC.kRetry=Date.now()+SYNC.GAP;return}}SYNC.kset({stored:false,h:SYNC.hash(SYNC.stable(d)),names:[],err:''});return}
+   const r=await SYNC.kapi('PUT',d);if(r.status!==200){if(r.status===503)SYNC.kset({site:'off'});else SYNC.kset({err:SYNC.kerr(r)});SYNC.kRetry=Date.now()+(r.status===429?20*60e3:SYNC.GAP);return}
+   SYNC.kset({stored:true,ts:r.j.ts,h:SYNC.hash(SYNC.stable(d)),err:'',site:'ok',names:SYNC.keysNames(d)})}
   catch(e){SYNC.kset({err:'reseau'});SYNC.kRetry=Date.now()+SYNC.GAP}finally{SYNC.kBusy=false}},
- ktick(){const K=SYNC.kst();if(!K.on||K.off||SYNC.kBusy||K.site==='off')return;const now=Date.now();
+ ktick(){const K=SYNC.kst();if(!SYNC.linked()||SYNC.kBusy||K.site==='off')return;const now=Date.now();
   if(SYNC.hash(SYNC.stable(SYNC.keysData()))!==K.h&&!SYNC.kWait)SYNC.kWait=now;
   if(SYNC.kWait&&now>=Math.max(SYNC.kWait+Math.min(4e3,SYNC.CALM),SYNC.kRetry))SYNC.kpush()},
- async keysOn(v){if(v){SYNC.kset({on:true,off:false});SYNC.kRetry=0;await SYNC.kpush();await SYNC.kpull()}else SYNC.kset({on:false,off:true})},
- async keysRemove(){try{const r=await SYNC.kapi('DELETE');if(r.status!==200){SYNC.kset({err:SYNC.kerr(r)});return false}SYNC.kset({on:false,off:true,stored:false,h:'',ts:0,names:[],err:''});return true}catch(e){SYNC.kset({err:'reseau'});return false}},
 
  /* ---------- affichage ---------- */
  el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},
@@ -3453,38 +3509,23 @@ const SYNC={GAP:(window.SYNC_TEST||{}).GAP||600e3,TICK:(window.SYNC_TEST||{}).TI
   if(SYNC.busy)return {c:'busy',t:'Synchronisation…'};if(s.err==='expire')return {c:'warn',t:'Reconnecte-toi à GitHub'};if(s.err==='site')return {c:'warn',t:'Synchro pas activée'};if(s.err)return {c:'warn',t:'Synchro en attente'};
   if(SYNC.dirty||(typeof progSyncData==='function'&&s.h&&SYNC.hash(SYNC.local())!==s.h))return {c:'busy',t:'Envoi bientôt'};return {c:'ok',t:'Parcours à jour',at:s.at}},
  errText(){const e=SYNC.st().err;return e==='expire'?'Ta connexion GitHub a expiré : reconnecte-toi pour reprendre la synchro.':e==='site'?'La sauvegarde du parcours n\'est pas encore activée sur ce site. Ta progression reste dans ce navigateur.':e==='souvent'?'Beaucoup d\'envois en une heure : ta progression reste dans ce navigateur, nouvel essai dans 20 minutes.':e==='gros'?'Ton parcours est trop gros pour être gardé sur le site. Il reste dans ce navigateur.':e?'Le site ne répond pas pour l\'instant. Ta progression reste dans ce navigateur, nouvel essai dans 10 minutes.':''},
- kText(){const K=SYNC.kst(),e=K.err;
-  if(e==='site'||K.site==='off')return 'La sauvegarde des clés n\'est pas encore activée sur ce site.';
-  if(e==='illisible')return 'Tes clés gardées sur le site ne sont plus lisibles : enregistre-les à nouveau (retire-les, puis réactive).';
+ kText(){const K=SYNC.kst(),e=K.err,n=Object.keys(SYNC.keysData()).length;
+  if(K.site==='off'||e==='site')return 'La sauvegarde des clés n\'est pas encore activée sur ce site : elles restent dans ce navigateur.';
+  if(e==='illisible')return 'Tes clés gardées sur le site ne sont plus lisibles : retape-les ici, elles seront enregistrées à nouveau.';
   if(e==='souvent')return 'Trop d\'enregistrements en une heure : nouvel essai dans 20 minutes.';
   if(e==='gros')return 'Trop de réglages à garder (8 Ko maximum).';
-  if(e==='expire')return 'Ta connexion GitHub a expiré : reconnecte-toi.';
   if(e)return 'Le site ne répond pas pour l\'instant : nouvel essai bientôt.';
-  if(K.on&&K.stored)return (K.names&&K.names.length?K.names.join(' · '):'Tes clés')+' : gardées sur le site';
-  if(K.on&&!Object.keys(SYNC.keysData()).length)return 'Aucune clé dans ce navigateur pour l\'instant : ajoute-en une dans les réglages de l\'IA, elle sera gardée toute seule.';
-  if(K.stored&&K.off)return 'Tes clés sont gardées sur le site, mais pas reprises sur cet appareil.';return 'Tes clés restent seulement dans ce navigateur.'},
+  if(!n)return 'Aucune clé pour l\'instant.';
+  if(!SYNC.keysSynced())return 'Enregistrement dans ton compte…';
+  return (K.names&&K.names.length?K.names.join(' · '):'Tes clés')+' : dans ton compte (chiffrées)'},
  dot(c){const d=SYNC.el('span','sdot '+(c||'off'));d.setAttribute('aria-hidden','true');return d},
  // carte en haut de « Mon parcours »
  card(){if(SYNC.linked())return null;const s=SYNC.el('section','aiset2 syncard');s.id='syncCard';SYNC.fill(s);return s},
- fill(s){s.textContent='';const h=SYNC.el('h3',null,'☁ Ton parcours sur tous tes appareils');s.append(h);
-  if(!SYNC.linked()){s.append(SYNC.el('p',null,'Connecte-toi une fois sur chaque appareil (PC, iPhone) : ton parcours et tes clés d\'IA suivent tout seuls.'));
-   const b=SYNC.el('button','chip on','Se connecter avec GitHub');b.type='button';b.onclick=SYNC.login;const r=SYNC.el('div','bar');r.append(b);s.append(r);
-   s.append(SYNC.el('p','none','GitHub sert seulement à te reconnaître : rien n\'est créé dans ton GitHub. Le .exe garde le transfert par texte (en bas de cette page).'));return}
-  const st=SYNC.st(),z=SYNC.state();
-  s.append(SYNC.el('p','none','Cours, quiz, carnet d\'erreurs et marque-pages sont gardés sur le site, liés à ton compte GitHub (rien n\'est créé dans ton GitHub). Une seule copie, remplacée à chaque envoi.'));
-  const row=SYNC.el('div','syncst');row.append(SYNC.dot(z.c));const tx=SYNC.el('span');const b=SYNC.el('b',null,'Connectée'+(st.login?' : '+st.login:''));tx.append(b);
-  tx.append(document.createTextNode(z.c==='ok'?' · dernière synchro '+SYNC.hm(st.at):' · '+z.t.toLowerCase()));row.append(tx);s.append(row);
-  const er=SYNC.errText();if(er){const p=SYNC.el('p','syncerr',er);p.setAttribute('role','status');s.append(p)}
-  const br=SYNC.el('div','bar'),nb=SYNC.el('button','chip on',SYNC.busy?'Synchronisation…':'↻ Synchroniser maintenant');nb.type='button';nb.disabled=SYNC.busy;nb.onclick=()=>{if(SYNC.st().err==='expire'){SYNC.login();return}SYNC.now()};
-  const lo=SYNC.el('button','chip','Se déconnecter');lo.type='button';lo.onclick=SYNC.logout;br.append(nb,lo);s.append(br);
-  // clés d'IA
-  const K=SYNC.kst(),kb=SYNC.el('div','synckeys');kb.append(SYNC.el('b',null,'🔑 Mes clés d\'IA'),SYNC.el('span','none',' · gardées sur le site, liées à ton compte GitHub'));
-  if(!(K.err==='site'||K.site==='off')){const lab=SYNC.el('label','aichk sswitch'),cb=SYNC.el('input');cb.type='checkbox';cb.setAttribute('role','switch');cb.checked=!!K.on&&!K.off;cb.onchange=async()=>{cb.disabled=true;await SYNC.keysOn(cb.checked)};lab.append(cb,document.createTextNode(' Retrouver mes clés sur mes autres appareils'));kb.append(lab)}
-  const kr=SYNC.el('div','syncst');kr.append(SYNC.dot(K.err?'warn':K.on&&K.stored?'ok':'off'),SYNC.el('span',null,SYNC.kText()));
-  if(K.stored){const rm=SYNC.el('button','chip','Retirer du site');rm.type='button';rm.onclick=async()=>{const ok=typeof aiConfirm==='function'?await aiConfirm('Effacer tes clés gardées sur le site ? Elles restent dans ce navigateur, mais tes autres appareils ne les recevront plus.','Retirer du site'):true;if(ok)await SYNC.keysRemove()};kr.append(rm)}
-  kb.append(kr,SYNC.el('p','none','Tes clés sont gardées chiffrées sur ce site, liées à ton compte GitHub, jamais dans un dépôt GitHub. Personne d\'autre ne peut les lire depuis le site, et tu peux les retirer à tout moment.'));s.append(kb)},
+ fill(s){s.textContent='';s.append(SYNC.el('h3',null,'☁ Ton parcours sur tous tes appareils'),SYNC.el('p',null,'Connecte-toi une fois sur chaque appareil (PC, iPhone) : ton parcours et tes clés d\'IA suivent tout seuls.'));
+  const b=SYNC.el('button','chip on','Se connecter avec GitHub');b.type='button';b.onclick=()=>SYNC.login();const r=SYNC.el('div','bar');r.append(b);s.append(r);
+  s.append(SYNC.el('p','none','GitHub sert seulement à te reconnaître : rien n\'est créé dans ton GitHub. Le .exe garde le transfert par texte (en bas de cette page).'))},
  paint(){if(SYNC._pt)return;SYNC._pt=requestAnimationFrame(()=>{SYNC._pt=0;
-  const c=document.getElementById('syncCard');if(c){const F=()=>[...c.querySelectorAll('button,input,a')],i=c.contains(document.activeElement)?F().indexOf(document.activeElement):-1;SYNC.fill(c);if(i>=0){const n=F()[i];if(n)n.focus({preventScroll:true})}}
+  const c=document.getElementById('syncCard');if(c&&SYNC.linked()){c.remove()}else if(c){const F=()=>[...c.querySelectorAll('button,input,a')],i=c.contains(document.activeElement)?F().indexOf(document.activeElement):-1;SYNC.fill(c);if(i>=0){const n=F()[i];if(n)n.focus({preventScroll:true})}}
   const pc=document.getElementById('pcard');if(pc)SYNC.paintCard(pc);try{if(typeof curT!=='undefined'&&curT==='profil'&&typeof profilPaint==='function')profilPaint()}catch(e){}
   const b=document.getElementById('psync');if(b){b.hidden=!SYNC.avail();const z=SYNC.state();b.textContent='';b.append(SYNC.dot(z.c),document.createTextNode(' ☁ '+z.t));if(z.at)b.append(SYNC.el('small',null,SYNC.hm(z.at)));b.title=z.c==='off'?'Retrouver ton parcours sur tous tes appareils':(SYNC.errText()||'Ton parcours est gardé sur le site, lié à ton compte GitHub')}
   try{window.dispatchEvent(new Event('atl-sync'))}catch(e){}})},
@@ -3494,14 +3535,16 @@ const SYNC={GAP:(window.SYNC_TEST||{}).GAP||600e3,TICK:(window.SYNC_TEST||{}).TI
  accCard(){const b=SYNC.el('button','pcard');b.id='pcard';b.type='button';b.hidden=true;b.onclick=()=>{if(!SYNC.linked())SYNC.login();else if(typeof go==='function')go('profil')};return b},
  paintCard(b){b.hidden=!SYNC.avail();if(b.hidden)return;b.textContent='';const z=SYNC.state(),m=SYNC.me(),tx=SYNC.el('span','pct');
   if(!SYNC.linked()){tx.append(SYNC.el('b',null,'Se connecter'),SYNC.el('small',null,'avec GitHub · ta progression sur tous tes appareils'));b.setAttribute('aria-label','Se connecter avec GitHub pour retrouver ta progression sur tous tes appareils')}
-  else{const sm=SYNC.el('small');sm.append(SYNC.dot(z.c),document.createTextNode(' '+z.t+(z.at?' · '+SYNC.hm(z.at):'')));tx.append(SYNC.el('b',null,m.login||SYNC.st().login||'Mon compte'),sm);b.setAttribute('aria-label','Mon profil : '+(m.login||'')+'. '+z.t)}
+  else{const sm=SYNC.el('small');sm.append(SYNC.dot(z.c),document.createTextNode(' '+z.t+(z.at?' · '+SYNC.hm(z.at):'')));tx.append(SYNC.el('b',null,m.login||SYNC.st().login||'Vérification…'),sm);b.setAttribute('aria-label','Mon profil : '+(m.login||'')+'. '+z.t)}
   const ch=SYNC.el('span','pchev','›');ch.setAttribute('aria-hidden','true');b.append(SYNC.avatar(),tx,ch)},
  // bouton de la barre « Mon suivi »
  chip(){const b=SYNC.el('button','chip psync');b.id='psync';b.type='button';b.onclick=()=>{if(typeof go==='function'){go('par');setTimeout(()=>{const c=document.getElementById('syncCard');if(c)c.scrollIntoView({block:'start'})},60)}else if(!SYNC.linked())SYNC.login()};b.hidden=true;return b},
- start(){if(SYNC.started||!SYNC.avail())return;SYNC.paint();
+ async start(){if(SYNC.started||!SYNC.avail())return;
+  if(!SYNC._first){SYNC._first=1;if(!atlGh.token())await SYNC.adopt();if(!atlGh.token())SYNC.sessionEnd()}
+  if(atlGh.token())SYNC.chan();SYNC.paint();
   // pas encore connectée : on regarde de temps en temps (l'Atelier range le jeton un peu après le chargement)
   if(!SYNC.linked()){clearTimeout(SYNC._wait);SYNC._wait=setTimeout(SYNC.start,3000);return}SYNC.started=true;
-  SYNC.pull().then(()=>SYNC.kpull());if(!SYNC.me().id||Date.now()-(SYNC.me().t||0)>864e5)SYNC.who();setInterval(SYNC.tick,SYNC.TICK);
+  if(!SYNC.me().id||Date.now()-(SYNC.me().t||0)>864e5)SYNC.who();SYNC.pull().then(()=>SYNC.kpull());setInterval(SYNC.tick,SYNC.TICK);
   document.addEventListener('visibilitychange',()=>{if(!SYNC.linked())return;if(document.visibilityState==='hidden'){if(SYNC.parOn()&&SYNC.hash(SYNC.local())!==SYNC.st().h)SYNC.push(true)}
    else if(Date.now()-SYNC.pulled>SYNC.GAP){SYNC.pull();SYNC.kpull()}});
   addEventListener('pagehide',()=>{if(SYNC.parOn()&&!SYNC.busy&&SYNC.hash(SYNC.local())!==SYNC.st().h)SYNC.push(true)})}

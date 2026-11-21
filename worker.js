@@ -30,6 +30,8 @@ function login(request, env) {
   auth.searchParams.set('redirect_uri', url.origin + '/api/github/callback')
   auth.searchParams.set('scope', 'repo')
   auth.searchParams.set('state', state)
+  // GitHub montre quel compte va être utilisé (et permet d'en choisir un autre), au lieu de reconnecter sans rien dire
+  auth.searchParams.set('prompt', 'select_account')
   const cookie = COOKIE + '=' + encodeURIComponent(state + '|' + retour) + '; Path=/api/github; HttpOnly; Secure; SameSite=Lax; Max-Age=600'
   return new Response(null, { status: 302, headers: { Location: auth.toString(), 'Set-Cookie': cookie, 'Cache-Control': 'no-store' } })
 }
@@ -58,6 +60,22 @@ async function callback(request, env) {
   } })
 }
 
+// ===== « Se déconnecter de tous les appareils » =====
+// Demande à GitHub d'annuler TOUTES les connexions de ce site pour ce compte (tous les jetons, sur tous les appareils).
+// Il faut le secret de l'application : c'est pour ça que ça passe par ici et pas par le navigateur.
+async function deconnexionPartout(request, env) {
+  if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) return refus('La connexion GitHub n\'est pas encore réglée.', 500)
+  const m = /^Bearer\s+([\w.-]{10,200})$/.exec(request.headers.get('Authorization') || '')
+  if (!m) return json({ erreur: 'connexion', message: 'Connexion GitHub expirée.' }, 401)
+  const r = await fetch('https://api.github.com/applications/' + env.GITHUB_CLIENT_ID + '/grant', {
+    method: 'DELETE',
+    headers: { Authorization: 'Basic ' + btoa(env.GITHUB_CLIENT_ID + ':' + env.GITHUB_CLIENT_SECRET), Accept: 'application/vnd.github+json', 'User-Agent': 'outil-de-codage', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ access_token: m[1] })
+  })
+  if (r.status === 204 || r.status === 404) return json({ ok: true })
+  return json({ erreur: 'github', message: 'GitHub n\'a pas pu couper les connexions (' + r.status + '). Réessaie dans un moment.' }, 502)
+}
+
 // ===== Boîtes par compte GitHub : clés d'IA et progression =====
 // Le navigateur envoie son jeton GitHub ; on demande à GitHub « qui est-ce ? » et on n'ouvre QUE les boîtes de ce compte
 // (rangées sous son numéro de compte, qui ne change jamais). Chaque compte a sa propre clé de chiffrement (AES-256-GCM),
@@ -76,7 +94,9 @@ async function compteGitHub(request) {
   const m = /^Bearer\s+([\w.-]{10,200})$/.exec(request.headers.get('Authorization') || '')
   if (!m) return null
   const r = await fetch('https://api.github.com/user', { headers: { Authorization: 'Bearer ' + m[1], Accept: 'application/vnd.github+json', 'User-Agent': 'outil-de-codage' } })
-  if (!r.ok) return null
+  // 401 = jeton vraiment refusé (déconnecté de partout, accès retiré) ; autre souci de GitHub = panne passagère (pas une déconnexion)
+  if (r.status === 401) return null
+  if (!r.ok) throw new Error('github ' + r.status)
   const u = await r.json().catch(() => null)
   return u && Number.isInteger(u.id) ? { id: u.id, login: String(u.login || '') } : null
 }
@@ -140,6 +160,7 @@ export default {
     const p = new URL(request.url).pathname
     if (p === '/api/github/login' && request.method === 'GET') return login(request, env)
     if (p === '/api/github/callback' && request.method === 'GET') return callback(request, env)
+    if (p === '/api/github/deconnexion' && request.method === 'POST') return deconnexionPartout(request, env).catch(() => json({ erreur: 'panne', message: 'Le site n\'a pas pu répondre.' }, 500))
     if (p === '/api/cles' || p === '/api/parcours') return boiteDuCompte(request, env, p === '/api/cles' ? 'cles' : 'parcours').catch(() => json({ erreur: 'panne', message: 'Le site n\'a pas pu répondre. Réessaie dans un moment.' }, 500))
     if (p.startsWith('/api/')) return refus('Adresse inconnue', 404)
     return env.ASSETS.fetch(request)
