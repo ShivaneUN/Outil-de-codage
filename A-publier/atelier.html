@@ -3468,7 +3468,7 @@ const SYNC={GAP:(window.SYNC_TEST||{}).GAP||600e3,TICK:(window.SYNC_TEST||{}).TI
   if(Object.keys(pick(site.keys)).length)o.site={p:String(site.p||''),keys:pick(site.keys),models:pick(site.models),custom:(Array.isArray(site.custom)?site.custom:[]).filter(x=>x&&x.id).slice(0,20).map(x=>({id:String(x.id).slice(0,40),n:String(x.n||'').slice(0,60),base:String(x.base||'').slice(0,200),url:String(x.url||'').slice(0,200)}))};
   if(Object.keys(pick(atl.keys)).length)o.atl={p:String(atl.p||''),keys:pick(atl.keys),models:pick(atl.models)};
   return o},
- keysNames(o){const N={anthropic:'Anthropic',openai:'OpenAI',gemini:'Gemini',openrouter:'OpenRouter'},s=new Set();o=o||SYNC.keysData();
+ keysNames(o){const N={anthropic:'Claude (Anthropic)',openai:'ChatGPT (OpenAI)',gemini:'Gemini (Google)',openrouter:'OpenRouter'},s=new Set();try{if(typeof AI!=='undefined'&&AI.P)Object.keys(AI.P).forEach(k=>{if(AI.P[k]&&AI.P[k].n)N[k]=AI.P[k].n})}catch(e){}o=o||SYNC.keysData();
   const cu=((o.site||{}).custom)||[];Object.keys((o.site||{}).keys||{}).forEach(k=>{const c=cu.find(x=>x.id===k);s.add(c&&c.n?c.n:N[k]||k)});Object.keys((o.atl||{}).keys||{}).forEach(k=>s.add(N[k]||k.replace(/^site-/,'')));return [...s]},
  keysApply(R,mine){// mine : des clés ont changé ici depuis la dernière synchro → on ne les écrase pas, on complète seulement
   const mg=(L,X)=>{L=L&&typeof L==='object'&&mine?L:{};Object.keys(X&&typeof X==='object'?X:{}).forEach(k=>{if(typeof X[k]==='string'&&(!mine||!String(L[k]||'').trim()))L[k]=X[k]});return L};
@@ -3510,14 +3510,14 @@ const SYNC={GAP:(window.SYNC_TEST||{}).GAP||600e3,TICK:(window.SYNC_TEST||{}).TI
   if(SYNC.dirty||(typeof progSyncData==='function'&&s.h&&SYNC.hash(SYNC.local())!==s.h))return {c:'busy',t:'Envoi bientôt'};return {c:'ok',t:'Parcours à jour',at:s.at}},
  errText(){const e=SYNC.st().err;return e==='expire'?'Ta connexion GitHub a expiré : reconnecte-toi pour reprendre la synchro.':e==='site'?'La sauvegarde du parcours n\'est pas encore activée sur ce site. Ta progression reste dans ce navigateur.':e==='souvent'?'Beaucoup d\'envois en une heure : ta progression reste dans ce navigateur, nouvel essai dans 20 minutes.':e==='gros'?'Ton parcours est trop gros pour être gardé sur le site. Il reste dans ce navigateur.':e?'Le site ne répond pas pour l\'instant. Ta progression reste dans ce navigateur, nouvel essai dans 10 minutes.':''},
  kText(){const K=SYNC.kst(),e=K.err,n=Object.keys(SYNC.keysData()).length;
-  if(K.site==='off'||e==='site')return 'La sauvegarde des clés n\'est pas encore activée sur ce site : elles restent dans ce navigateur.';
+  if(K.site==='off'||e==='site')return 'La sauvegarde des clés n\'est pas encore activée sur ce site.';
   if(e==='illisible')return 'Tes clés gardées sur le site ne sont plus lisibles : retape-les ici, elles seront enregistrées à nouveau.';
   if(e==='souvent')return 'Trop d\'enregistrements en une heure : nouvel essai dans 20 minutes.';
   if(e==='gros')return 'Trop de réglages à garder (8 Ko maximum).';
   if(e)return 'Le site ne répond pas pour l\'instant : nouvel essai bientôt.';
-  if(!n)return 'Aucune clé pour l\'instant.';
-  if(!SYNC.keysSynced())return 'Enregistrement dans ton compte…';
-  return (K.names&&K.names.length?K.names.join(' · '):'Tes clés')+' : dans ton compte (chiffrées)'},
+  if(!n)return 'Aucune clé';
+  if(!SYNC.keysSynced())return 'Enregistrement…';
+  return '✓ '+(K.names&&K.names.length?K.names.join(', '):'Clés enregistrées')},
  dot(c){const d=SYNC.el('span','sdot '+(c||'off'));d.setAttribute('aria-hidden','true');return d},
  // carte en haut de « Mon parcours »
  card(){if(SYNC.linked())return null;const s=SYNC.el('section','aiset2 syncard');s.id='syncCard';SYNC.fill(s);return s},
