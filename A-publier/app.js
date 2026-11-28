@@ -25,12 +25,19 @@ function noNav(f){try{const d=f.contentDocument;if(!d||d.__nn)return;d.__nn=1;if
  d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';e.preventDefault();if(h.charAt(0)==='#'){const id=decodeURIComponent(h.slice(1));const t=id?(d.getElementById(id)||d.getElementsByName(id)[0]):d.documentElement;if(t&&t.scrollIntoView)t.scrollIntoView({block:'start'});return}if(/^javascript:/i.test(h))return;say('Lien désactivé dans l\'exemple (href="'+h.slice(0,40)+'"). Sur ton site, il ouvrirait cette adresse.')},true);
  d.addEventListener('submit',e=>{e.preventDefault();say('Envoi du formulaire désactivé dans l\'exemple.')},true)}catch(e){}}
 // Filet de sécurité : si un exemple a quand même quitté sa page (lien, redirection), on remet l'exemple d'origine au lieu de laisser une page d'erreur grandir sans fin.
-function healNav(f){let away=false;try{away=f.contentWindow.location.href!=='about:srcdoc'}catch(e){away=true}
+function healNav(f){let away=false;try{away=f.contentWindow.location.href!=='about:srcdoc'}catch(e){away=false/* cadre isolé : illisible, la garde (GUARD) empêche déjà de partir */}
  if(!away){f._h=0;return false}
  f._h=(f._h||0)+1;const o=f.getAttribute('srcdoc');if(f._h<=3&&o!==null)f.srcdoc=o;else{f.removeAttribute('srcdoc');f.srcdoc='<!doctype html><p style="font:14px Arial;padding:8px">Cet exemple a été arrêté (un lien a essayé de quitter la page).</p>'}return true}
 // Crée un cadre (iframe) qui montre le résultat d'un exemple de code, isolé du reste de la page.
-function frame(doc,w,h0,scripts){const mk=()=>{const f=el('iframe');f.setAttribute('sandbox','allow-same-origin allow-scripts'+(scripts?' allow-forms':''));f.srcdoc=/<\/body>/i.test(doc)?doc.replace(/<\/body>/i,()=>GUARD+'</body>'):doc+GUARD;f.title='Aperçu du résultat de l\'exemple';f.style.height=(h0||120)+'px';if(w){f.style.maxWidth=w+'px'}
- f.onload=()=>{if(!f.hasAttribute('srcdoc'))return;if(healNav(f))return;noNav(f);try{const d=f.contentDocument.documentElement;const set=()=>{const sh=d.scrollHeight;if(f.style.height&&sh<=d.clientHeight+1)return;const h=Math.min(2200,Math.max(60,sh+2))+'px';if(f.style.height!==h)f.style.height=h};set();let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(set)};new MutationObserver(later).observe(f.contentDocument.documentElement,{subtree:true,childList:true,attributes:true,characterData:true});f.contentWindow.addEventListener('load',later);f.contentWindow.addEventListener('resize',later);setTimeout(later,300);setTimeout(later,1200)}catch(e){}};return f};
+// Un cadre isolé ajoute une étape d'historique à chaque nouveau contenu (« Retour » ferait défiler les anciennes versions) :
+// on retire le cadre, on change son contenu, on le remet → cadre tout neuf, rien dans l'historique.
+function setSrcdoc(f,html){const p=f.parentNode,n=f.nextSibling;if(p&&f._used)p.removeChild(f);f._used=1;f.srcdoc=html;if(p&&!f.parentNode)p.insertBefore(f,n)}
+// La hauteur des exemples arrive par message (le cadre est isolé : on ne peut plus lire sa page)
+addEventListener('message',e=>{if(!e.data||typeof e.data.skh!=='number')return;const f=[...document.querySelectorAll('iframe[data-skh]')].find(x=>x.contentWindow===e.source);if(!f)return;
+ const sh=e.data.skh;if(f.style.height&&sh<=f.clientHeight+1)return;const h=Math.min(2200,Math.max(60,sh+2))+'px';if(f.style.height!==h)f.style.height=h});
+function skitIn(doc){return /<head[^>]*>/i.test(doc)?doc.replace(/<head[^>]*>/i,m=>m+SKIT):SKIT+doc}
+function frame(doc,w,h0,scripts){const mk=()=>{const f=el('iframe');f.setAttribute('sandbox','allow-scripts'+(scripts?' allow-forms':''));f.dataset.skh='1';doc=skitIn(doc);f.srcdoc=/<\/body>/i.test(doc)?doc.replace(/<\/body>/i,()=>GUARD+'</body>'):doc+GUARD;f.title='Aperçu du résultat de l\'exemple';f.style.height=(h0||120)+'px';if(w){f.style.maxWidth=w+'px'}
+ return f};
  if(!LZ||!doc||scripts)return mk();
  const ph=el('div','lzf');ph.setAttribute('aria-hidden','true');ph.style.height=(h0||120)+'px';if(w)ph.style.maxWidth=w+'px';ph._mk=mk;LZ.observe(ph);return ph}
 /* ---- Valeurs en direct (fiches CSS) : la valeur dans le code est un menu ⌄ comme les suggestions de l'éditeur ----
@@ -98,7 +105,7 @@ function cmCompare(c,h,g,x,sp,cc,docFor){const L=sp.opts.filter(o=>o.can);if(L.l
  b1.onclick=()=>set(false);b2.onclick=()=>set(true)}
 // Recherche « flex-direction column » : la fiche s'ouvre sur la valeur cherchée
 function cmPickFor(x){const k=window.CM_PICK;if(!k||Date.now()-k.at>8000||k.title!==x.cmd)return '';const names=PS.nz(x.cmd).split(' ');const vs=(x.vals||[]).map(v=>PS.nz(String(v[0]).replace(/^[a-z-]+\s*:\s*/,'')));const t=k.toks.filter(t=>!names.includes(t)).join(' ');return vs.includes(t)?t:(k.toks.find(t=>vs.includes(t))||'')}
-function frameSet(f,doc){if(f&&f.tagName==='IFRAME')f.srcdoc=/<\/body>/i.test(doc)?doc.replace(/<\/body>/i,()=>GUARD+'</body>'):doc+GUARD}
+function frameSet(f,doc){if(f&&f.tagName==='IFRAME'){doc=skitIn(doc);setSrcdoc(f,/<\/body>/i.test(doc)?doc.replace(/<\/body>/i,()=>GUARD+'</body>'):doc+GUARD)}}
 // « Plus d'infos ⌄ » : astuces, notes et pièges repliés pour alléger les fiches (une flèche pour ouvrir)
 function moreBox(kids,extra){const d=el('details','more');const s=el('summary',null,'Plus d\'infos'+(extra?' · '+extra:''));d.append(s);kids.forEach(k=>d.append(k));requestAnimationFrame(()=>moreFlat(d));return d}
 // Pas de repli inutile : si la fiche n'a rien d'autre à montrer, ou si le texte replié tient en une ligne, on l'affiche directement
@@ -1358,7 +1365,26 @@ function guardMain(){var d=document,H=d.documentElement,old=null,page=null;H.set
  d.addEventListener('keydown',function(e){if(e.key==='Escape'&&page)close()});
  d.addEventListener('submit',function(e){e.preventDefault();toast('Envoi du formulaire désactivé dans l\'exemple.')},true)}
 const GUARD='<script>('+guardMain.toString()+')()<\/script>';
-function exDoc(h,c,j,con){return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:8px}\n'+c+'</style></head><body>'+h+(con?"<pre id='__c' style='display:none;background:#111a2b;color:#cfe;font:12px/1.5 monospace;padding:8px;border-radius:6px;margin-top:10px;white-space:pre-wrap'></pre>"+SHIM2:'')+GUARD+(j?'<script>'+j.replace(/<\/script/gi,'<\\/script')+'<\/script>':'')+'</body></html>'}
+// SÉCURITÉ : les cadres où tourne du code (exemples, éditeur, exercices, leçons) sont isolés (sandbox SANS allow-same-origin) :
+// le code ne peut lire ni les clés d'IA ni la progression du site. Ce petit script, mis dans chaque cadre, fait le lien par messages :
+// stockage et cookies en mémoire (les vrais sont interdits à un cadre isolé), hauteur de la page, vérifications d'exercice faites sur place.
+function siteKit(){var tell=function(m){try{parent.postMessage(m,'*')}catch(e){}};
+ try{window.localStorage.length}catch(e){var mk=function(){var D={};var s={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(D,k)?D[k]:null},setItem:function(k,v){D[String(k)]=String(v)},removeItem:function(k){delete D[String(k)]},clear:function(){D={}},key:function(i){return Object.keys(D)[i]||null}};Object.defineProperty(s,'length',{get:function(){return Object.keys(D).length}});return s};
+  try{Object.defineProperty(window,'localStorage',{value:mk(),configurable:true});Object.defineProperty(window,'sessionStorage',{value:mk(),configurable:true})}catch(x){}}
+ try{document.cookie}catch(e){try{var CK={};Object.defineProperty(document,'cookie',{configurable:true,get:function(){return Object.keys(CK).map(function(k){return k+'='+CK[k]}).join('; ')},set:function(v){var p=String(v).split(';')[0],i=p.indexOf('=');if(i>0)CK[p.slice(0,i).trim()]=p.slice(i+1).trim()}})}catch(x){}}
+ // console de la page → panneau Console du mini-atelier (le texte seulement)
+ ['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){try{tell({skcon:{k:k,t:Array.prototype.map.call(arguments,function(x){try{return x&&typeof x==='object'?JSON.stringify(x):String(x)}catch(z){return String(x)}}).join(' ').slice(0,500)}})}catch(z){}return o.apply(console,arguments)}});
+ addEventListener('error',function(e){tell({skcon:{k:'error',t:String(e.message||'Erreur dans le JavaScript')}})});
+ var raf=0,h=function(){var d=document.documentElement;if(d)tell({skh:d.scrollHeight})},later=function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(h)};
+ try{new MutationObserver(later).observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true})}catch(e){}
+ addEventListener('load',later);addEventListener('resize',later);setTimeout(later,300);setTimeout(later,1200);
+ addEventListener('message',function(e){if(e.source!==parent||!e.data||e.data.skrun==null)return;var d=document,w=window,cs=function(s,p){return w.getComputedStyle(d.querySelector(s),p||null)};
+  tell({skres:e.data.skrun,v:(e.data.tests||[]).map(function(x){try{return !!new Function('d','w','cs','return ('+x+')')(d,w,cs)}catch(z){return false}})})})}
+const SKIT='<script>('+siteKit.toString()+')()<\/script>';
+// Fait tourner des tests DANS un cadre isolé et renvoie [vrai/faux…] (faux partout si le cadre ne répond pas)
+function frameRun(f,tests){return new Promise(done=>{const id=(frameRun.n=(frameRun.n||0)+1);const on=e=>{if(e.source!==f.contentWindow||!e.data||e.data.skres!==id)return;removeEventListener('message',on);clearTimeout(t);done((e.data.v||[]).map(Boolean))};
+ addEventListener('message',on);const t=setTimeout(()=>{removeEventListener('message',on);done(tests.map(()=>false))},3000);try{f.contentWindow.postMessage({skrun:id,tests},'*')}catch(x){clearTimeout(t);removeEventListener('message',on);done(tests.map(()=>false))}})}
+function exDoc(h,c,j,con){return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+SKIT+'<style>body{font-family:Arial,sans-serif;padding:8px}\n'+c+'</style></head><body>'+h+(con?"<pre id='__c' style='display:none;background:#111a2b;color:#cfe;font:12px/1.5 monospace;padding:8px;border-radius:6px;margin-top:10px;white-space:pre-wrap'></pre>"+SHIM2:'')+GUARD+(j?'<script>'+j.replace(/<\/script/gi,'<\\/script')+'<\/script>':'')+'</body></html>'}
 // Lit une valeur enregistrée dans le navigateur (localStorage) ; renvoie d si elle n'existe pas.
 function lsGet(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 // Enregistre une valeur dans le navigateur (localStorage), sans planter si c'est impossible.
@@ -1379,7 +1405,7 @@ function editor(label,val,rows,rich){const w=el('div','col');w.append(el('h4',nu
  return [w,t]}
 function box0(w,ta){const b=w.querySelector('.cmbox');if(b)b.replaceWith(ta)}
 // Crée le cadre qui montre le résultat de l'éditeur de code.
-function resultFrame(){const f=el('iframe');f.setAttribute('sandbox','allow-same-origin allow-scripts allow-forms');f.title='Résultat du code';f.style.height='260px';f.addEventListener('load',()=>{if(!healNav(f))noNav(f)});return f}
+function resultFrame(){const f=el('iframe');f.setAttribute('sandbox','allow-scripts allow-forms');f.title='Résultat du code';f.style.height='260px';f.addEventListener('load',()=>{if(!healNav(f))noNav(f)});return f}
 const ED0={h:'<h1>Mon essai</h1>\n<p class="intro">Modifie le code : le résultat change tout seul.</p>\n<button id="b">Clique-moi</button>',c:'.intro {\n  color: crimson;\n  font-size: 20px;\n}\nbutton {\n  padding: 8px 14px;\n}',j:"document.getElementById('b').addEventListener('click', function () {\n  console.log('Bouton cliqué !');\n});"};
 // Affiche l'éditeur en direct (HTML, CSS, JS et résultat).
 function showEd(){out.textContent='';const how=el('div','how');how.append(el('b',null,'Éditeur en direct : écris du code, regarde le résultat'),el('p',null,'Le HTML va dans le body, le CSS dans la balise style, le JavaScript en dernier. Le résultat se met à jour tout seul. Tout reste dans ton navigateur : rien n\'est envoyé sur internet. Ton code est gardé ici si tu fermes la page (sauf navigation privée).'),el('p','none','« Télécharger » te donne un vrai fichier index.html complet, prêt à être mis en ligne.'));out.append(how);
@@ -1387,27 +1413,29 @@ function showEd(){out.textContent='';const how=el('div','how');how.append(el('b'
  const bar=el('div','bar');const bR=el('button','chip','↺ Remettre l\'exemple'),bC=el('button','chip','Copier le tout'),bD=el('button','chip','⬇ Télécharger index.html');bar.append(bR,bC,bD);out.append(bar);
  const rw=el('div','col r');rw.append(el('h4',null,'RÉSULTAT (avec console)'));const f=resultFrame();f.style.height='300px';rw.append(f);out.append(rw);
  const full=()=>'<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Mon essai</title>\n<style>\n'+tc.value+'\n</style>\n</head>\n<body>\n'+th.value+'\n<script>\n'+tj.value+'\n<\/script>\n</body>\n</html>\n';
- let tm;const run=()=>{f.srcdoc=exDoc(th.value,tc.value,tj.value,true);lsSet('ed-v1',{h:th.value,c:tc.value,j:tj.value})};const later=()=>{clearTimeout(tm);tm=setTimeout(run,350)};
+ let tm;const run=()=>{setSrcdoc(f,exDoc(th.value,tc.value,tj.value,true));lsSet('ed-v1',{h:th.value,c:tc.value,j:tj.value})};const later=()=>{clearTimeout(tm);tm=setTimeout(run,350)};
  [th,tc,tj].forEach(t=>t.addEventListener('input',later));run();
  bR.onclick=()=>askInline(bR,'Remplacer ton code par l\'exemple de départ ?',()=>{th.value=ED0.h;tc.value=ED0.c;tj.value=ED0.j;run()});
  bC.onclick=async()=>{try{await navigator.clipboard.writeText(full());toast('Code copié')}catch(e){toast('Copie impossible : sélectionne le code à la main')}};
  bD.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([full()],{type:'text/html'}));a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}}
 // Affiche les exercices avec leur vérification automatique.
-function showExo(){out.textContent='';const done=lsGet('exo-done',{});const how=el('div','how');const pr=el('b');const upd=()=>{pr.textContent='Exercices : '+D.exo.filter((_,i)=>done[i]).length+' réussis sur '+D.exo.length};upd();
+function showExo(){out.textContent='';const done=lsGet('exo-done',{});const how=el('div','how');setTimeout(()=>{if(!how.isConnected)return;const at=how.nextSibling?{append:x=>how.after(x)}:out;if(typeof bugsCard==='function')bugsCard(at);if(typeof xiaCard==='function')xiaCard(at)},0);const pr=el('b');const upd=()=>{pr.textContent='Exercices : '+D.exo.filter((_,i)=>done[i]).length+' réussis sur '+D.exo.length};upd();
  how.append(pr,el('p',null,'Écris le code demandé, clique sur « Vérifier » : chaque point est testé automatiquement. Bloqué ? « Indice », puis « Voir la correction » en dernier recours.'),el('p','none','Plusieurs réponses peuvent être justes : le test vérifie le résultat obtenu, pas ta façon d\'écrire.'),el('p',null,'Les exercices « Étape 9 » à « Étape 14 » s\'entraînent sur les sujets des étapes du même numéro du parcours (sécurité, tests, Git, mise en ligne, back-end, frameworks, fonctionnalités avancées). Filtre par niveau avec les boutons ci-dessous.'));out.append(how);
  const fl=el('div','bar');fl.setAttribute('role','group');fl.setAttribute('aria-label','Filtrer par niveau');['Tout','Débutant','Intermédiaire','Avancé','Expert'].forEach(n=>{const b=el('button',n==='Tout'?'chip on':'chip',n);b.type='button';b.onclick=()=>{fl.querySelectorAll('button').forEach(x=>x.className=x===b?'chip on':'chip');out.querySelectorAll('section.card[data-lvl]').forEach(c=>{c.hidden=n!=='Tout'&&c.dataset.lvl!==n})};fl.append(b)});out.append(fl);
  D.exo.forEach((e,i)=>{const c=el('section','card');c.dataset.lvl=e.lvl;const h=el('div','ch',(done[i]?'✅ ':'')+e.lvl.toUpperCase()+' — '+e.title);h.style.setProperty('--tc',LV[e.lvl]);c.append(h,el('div','goal','🎯 '+e.goal));
-  const g=el('div','exg');const [wh,th]=editor('HTML',e.html,7),[wc,tc]=editor('CSS',e.css,7);g.append(wh,wc);let tj=null;if(e.js!=null){const r=editor('JavaScript',e.js,7);g.append(r[0]);tj=r[1]}
-  const rw=el('div','col r');rw.append(el('h4',null,'RÉSULTAT'));const f=resultFrame();f.style.height='170px';rw.append(f);g.append(rw);c.append(g);
-  const bar=el('div','bar');const bV=el('button','chip on','✔ Vérifier'),bH=el('button','chip','💡 Indice'),bS=el('button','chip','👀 Voir la correction'),bR=el('button','chip','↺ Recommencer');bar.append(bV,bH,bS,bR);c.append(bar);
-  const hint=el('div','ctx','💡 '+e.hint);hint.style.display='none';const res=el('div','exres');c.append(hint,res);
-  const render=()=>{f.srcdoc=exDoc(th.value,tc.value,tj?tj.value:'',false)};let tm;[th,tc,tj].filter(Boolean).forEach(t=>t.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(render,400)}));render();
-  bH.onclick=()=>{hint.style.display=hint.style.display==='none'?'block':'none'};
-  bS.onclick=()=>askInline(bS,'La correction remplace ton code. Continuer ?',()=>{th.value=e.sh;tc.value=e.sc;if(tj)tj.value=e.sj;render()});
-  bR.onclick=()=>{th.value=e.html;tc.value=e.css;if(tj)tj.value=e.js;res.textContent='';render()};
-  bV.onclick=()=>{f.addEventListener('load',function once(){f.removeEventListener('load',once);setTimeout(()=>{const d=f.contentDocument,w=f.contentWindow;const cs=(s,p)=>w.getComputedStyle(d.querySelector(s),p||null);res.textContent='';let ok=0;
-    e.tests.forEach(([lab,expr])=>{let r=false;try{r=!!new Function('d','w','cs','return ('+expr+')')(d,w,cs)}catch(x){r=false}if(r)ok++;res.append(el('div',r?'okl':'kol',(r?'✅ ':'❌ ')+lab))});
-    const all=ok===e.tests.length;res.append(el('div','exsum',all?'🎉 Réussi !':ok+' / '+e.tests.length+' points validés. Relis la consigne et corrige.'));if(all){done[i]=true;lsSet('exo-done',done);h.textContent='✅ '+e.lvl.toUpperCase()+' — '+e.title;upd()}},60)});render()};
+  // 🧰 un mini-atelier par exercice, construit quand la carte arrive à l'écran (33 éditeurs d'un coup seraient trop lourds)
+  const slot=el('div','exslot');c.append(slot);
+  const mount=()=>{if(slot.dataset.ok)return;slot.dataset.ok='1';const files={html:e.html,css:e.css};if(e.js!=null)files.js=e.js;
+   const M=miniAtl({files,label:'Exercice : '+e.title,tests:e.tests.map(t=>t[0]),show:(f,S)=>setSrcdoc(f,exDoc(S.html,S.css,S.js||'',false))});
+   const bV=el('button','chip on','✔ Vérifier'),bH=el('button','chip','💡 Indice'),bS=el('button','chip','👀 Voir la correction'),bR=el('button','chip','↺ Recommencer');[bV,bH,bS,bR].forEach(b=>{b.type='button';M.bar.append(b)});
+   const hint=el('div','ctx','💡 '+e.hint);hint.hidden=true;const res=el('div','exres');M.below.append(hint,res);
+   bH.onclick=()=>{hint.hidden=!hint.hidden};
+   bS.onclick=()=>askInline(bS,'La correction remplace ton code. Continuer ?',()=>{M.set({html:e.sh,css:e.sc,js:e.sj})});
+   bR.onclick=()=>{M.set({html:e.html,css:e.css,js:e.js});M.setTests([],false);res.textContent=''};
+   bV.onclick=async()=>{bV.disabled=true;const v=await exoRun(M.cur(),e.tests);bV.disabled=false;M.setTests(v,true);M.panel('tests');res.textContent='';const ok=v.filter(Boolean).length,all=ok===e.tests.length;
+    res.append(el('div','exsum',all?'🎉 Réussi !':ok+' / '+e.tests.length+' points validés. Relis la consigne et corrige.'));if(all){done[i]=true;lsSet('exo-done',done);h.textContent='✅ '+e.lvl.toUpperCase()+' — '+e.title;upd()}};
+   slot.append(M.el)};
+  if(typeof IntersectionObserver==='function'){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();mount()}},{rootMargin:'400px 0px'});io.observe(c)}else mount();
   out.append(c)})}
 /* ---- révision espacée : méthode des boîtes (Leitner). Bonne réponse = la question revient plus tard ; erreur = elle revient vite ---- */
 const QREV={KEY:'quiz-rev',INT:[0,1,3,7,14,30],DAY:864e5,
@@ -1576,6 +1604,282 @@ if(valid(hh[1])&&valid(hh[0])&&!EMB)spT=[hh[0],hh[1]];else if(!EMB&&!hh[0]&&sv&&
 window.addEventListener('popstate',()=>{if(EMB||splitOn)return;const h=location.hash.slice(1);if(/[+=]/.test(h))return;const k=h||'home';if(k===curT||!document.querySelector('#tabs [data-t="'+k+'"]'))return;go(k,true)});
 // Lien vers un onglet : clic = change d'onglet ; Ctrl/⌘+clic, clic du milieu ou clic droit = nouvel onglet du navigateur
 function tabLink(k,txt,cls){const a=el('a',cls||null,txt);a.setAttribute('href',location.pathname+location.search+'#'+k);a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();go(k)};return a}
+// ===== 🐞 Chasse aux bugs : un exercice corrigé, avec 1 à 3 erreurs de débutant glissées au hasard =====
+// Pas de agent : tout se fait dans le navigateur, hors ligne. On ne garde que les versions où au moins un test échoue vraiment
+// (sinon l'erreur serait invisible) et dont la correction, elle, réussit tous les tests.
+
+// Les erreurs possibles, repérées dans le code corrigé. Chacune : {f:'h'|'c'|'j', a, b (position), t (nouveau texte), k (genre, pour l'indice)}
+const BUG_FR={red:'rouge',blue:'bleu',green:'vert',white:'blanc',black:'noir',yellow:'jaune',orange:'orangé',purple:'violet',gray:'gris',grey:'gris',pink:'rose'};
+const BUG_JS=[['getElementById','getElementByID'],['querySelector','querySelecter'],['addEventListener','addEventlistener'],['textContent','textcontent'],['innerHTML','innerHtml'],
+ ['classList','classlist'],['length','lenght'],['function','fonction'],['return','retrun'],['console.log','console.Log'],['toUpperCase','toUppercase'],['forEach','foreach']];
+function bugTypo(w){if(w.length<4)return w+w.slice(-1);const i=1+Math.floor(w.length/2-1);return w.slice(0,i)+w.slice(i+1)}
+function bugCandidates(S){const out=[],add=(f,a,b,t,k)=>{if(a>=0&&b>=a)out.push({f,a,b,t,k})};
+ // ---- CSS
+ const c=S.c||'';let m;
+ const reD=/([a-z-]{3,})(\s*):(\s*)([^;{}]+?)\s*;/g;
+ while((m=reD.exec(c))){const p=m[1],pa=m.index,colon=pa+p.length+m[2].length,v=m[4].trim(),va=c.indexOf(m[4],colon)+0,semi=m.index+m[0].length-1;
+  if(!/^--/.test(p))add('c',pa,pa+p.length,bugTypo(p),'une propriété CSS mal écrite');
+  add('c',colon,colon+1,'','il manque les deux-points « : » entre une propriété et sa valeur');
+  const nxt=c.slice(semi+1).match(/^\s*([^\s])/);if(nxt&&nxt[1]!=='}')add('c',semi,semi+1,'','il manque un point-virgule « ; » à la fin d\'une ligne CSS');
+  const px=/^(\d+(?:\.\d+)?)(px|rem|em|%)$/.exec(v);if(px&&+px[1]!==0){const ua=va+px[1].length;add('c',ua,ua+px[2].length,'','il manque l\'unité (px, rem…) après un nombre')}
+  if(v==='center')add('c',va,va+6,'centre','une valeur en français au lieu de l\'anglais');
+  if(BUG_FR[v])add('c',va,va+v.length,BUG_FR[v],'une couleur écrite en français (le CSS ne comprend que l\'anglais)')}
+ const reS=/(^|[}\n])\s*([.#])([\w-]+)[^{}]*\{/g;
+ while((m=reS.exec(c))){const at=m.index+m[0].indexOf(m[2]+m[3]);add('c',at,at+1,'','un sélecteur sans son « '+m[2]+' » ('+(m[2]==='.'?'classe':'id')+')')}
+ {let d=0;const closes=[];for(let i=0;i<c.length;i++){if(c[i]==='{')d++;else if(c[i]==='}'){d--;if(d===0)closes.push(i)}}closes.slice(0,-1).forEach(i=>add('c',i,i+1,'','une accolade « } » qui ferme une règle CSS manque'))}
+ // ---- HTML
+ const h=S.h||'';
+ for(const[a0,b0]of[['class=','clas='],['href=','herf='],['src=','scr='],['type=','tipe=']]){let i=-1;while((i=h.indexOf(' '+a0,i+1))>=0)add('h',i+1,i+1+a0.length,b0,'un attribut HTML mal écrit')}
+ {const reT=/<(button|section|article|label|input|select|strong)\b/g;while((m=reT.exec(h))){const t=m[1];add('h',m.index+1,m.index+1+t.length,bugTypo(t),'une balise HTML mal écrite')}}
+ {const reC=/<\/(p|li|h1|h2|h3|a|span|div|button)>/g;while((m=reC.exec(h)))add('h',m.index,m.index+m[0].length,'','une balise fermante « <\/…> » qui manque')}
+ // ---- JS
+ const j=S.j||'';
+ for(const[a0,b0]of BUG_JS){let i=-1;while((i=j.indexOf(a0,i+1))>=0){const prev=j[i-1]||' ';if(/[\w$]/.test(prev))continue;add('j',i,i+a0.length,b0,'un mot JavaScript mal écrit (majuscules et orthographe comptent)')}}
+ {let i=-1;while((i=j.indexOf('===',i+1))>=0){add('j',i,i+3,'=','« = » (ranger) au lieu de « === » (comparer)');i+=2}}
+ {const reQ=/(['"])([^'"\n]{2,})\1/g;while((m=reQ.exec(j)))add('j',m.index+m[0].length-1,m.index+m[0].length,'','un texte dont le guillemet de fin manque')}
+ return out}
+// Applique des erreurs qui ne se touchent pas (de la fin vers le début, pour garder les positions)
+function bugApply(S,list){const R={h:S.h||'',c:S.c||'',j:S.j||''};['h','c','j'].forEach(f=>{list.filter(x=>x.f===f).sort((x,y)=>y.a-x.a).forEach(x=>{R[f]=R[f].slice(0,x.a)+x.t+R[f].slice(x.b)})});return R}
+// Ligne de chaque erreur dans le code AVEC les erreurs (pour l'indice)
+function bugLines(S,list){return list.map(x=>{const before=list.filter(y=>y.f===x.f&&y.a<x.a).reduce((n,y)=>n+(y.t.length-(y.b-y.a)),0),src=bugApply(S,list)[x.f];return src.slice(0,x.a+before).split('\n').length})}
+function bugPick(cands,n,rnd){const pool=cands.slice(),out=[];rnd=rnd||Math.random;
+ while(pool.length&&out.length<n){const x=pool.splice(Math.floor(rnd()*pool.length),1)[0];if(out.some(y=>y.f===x.f&&!(x.b<y.a-1||x.a>y.b+1)))continue;
+  // une seule erreur du même genre au même endroit, et pas deux fois le même genre si on peut l'éviter
+  if(out.some(y=>y.k===x.k)&&pool.some(z=>!out.some(y=>y.k===z.k)))continue;out.push(x)}
+ return out.length===n?out:null}
+// Fait tourner les tests d'un exercice sur un code (cadre caché, isolé)
+function bugRun(S,tests){return exoRun({html:S.h,css:S.c,js:S.j},tests)}
+// Fabrique une chasse aux bugs : {e (l'exercice), S (le bon code), B (le code avec erreurs), list, lines} ou null
+async function bugMake(n,rnd,only){rnd=rnd||Math.random;const L=(D.exo||[]).map((e,i)=>({e,i})).filter(x=>only==null||x.i===only);
+ for(let essai=0;essai<12&&L.length;essai++){const {e,i}=L[Math.floor(rnd()*L.length)];const S={h:e.sh||'',c:e.sc||'',j:e.sj||''};
+  const cands=bugCandidates(S);if(cands.length<n)continue;
+  for(let k=0;k<4;k++){const list=bugPick(cands,n,rnd);if(!list)break;const B=bugApply(S,list);const vb=await bugRun(B,e.tests);if(vb.every(Boolean))continue;
+   const vs=await bugRun(S,e.tests);if(!vs.every(Boolean))break;const O={h:0,c:1,j:2};list.sort((x,y)=>O[x.f]-O[y.f]||x.a-y.a);return {e,i,S,B,list,lines:bugLines(S,list)}}}
+ return null}
+// La carte en haut de l'onglet Exercices
+function bugsCard(box){const n0=()=>lsGet('bugs-done',0)|0;let N=2;
+ const c=el('div','card bugcard');c.setAttribute('role','region');c.setAttribute('aria-label','Chasse aux bugs');const h=el('div','ch','🐞 Chasse aux bugs');h.style.setProperty('--tc','#e5484d');
+ const p=el('p',null,'Un code qui devrait marcher… mais des erreurs s\'y cachent, glissées au hasard. Corrige-les jusqu\'à ce que tout passe au vert.');
+ const cnt=el('p','none');const upd=()=>{const k=n0();cnt.textContent=k?'🏆 Bugs chassés : '+k:'Pas encore de bug chassé.'};upd();
+ const lv=el('div','bar');lv.setAttribute('role','group');lv.setAttribute('aria-label','Nombre d\'erreurs');[2,3,5].forEach(k=>{const b=el('button',k===N?'chip on':'chip',k+' erreurs');b.type='button';b.setAttribute('aria-pressed',String(k===N));
+  b.onclick=()=>{N=k;lv.querySelectorAll('button[aria-pressed]').forEach(x=>{const on=x===b;x.className=on?'chip on':'chip';x.setAttribute('aria-pressed',String(on))})};lv.append(b)});
+ const go=el('button','chip on','Commencer');go.type='button';const zone=el('div','bugzone');
+ go.onclick=async()=>{go.disabled=true;zone.textContent='';zone.append(el('p','none','🐞 Je glisse '+N+' erreur'+(N>1?'s':'')+' dans un exercice…'));
+  const x=await bugMake(N);go.disabled=false;go.textContent='Un autre code';zone.textContent='';if(!x){zone.append(el('p','none','Je n\'ai pas trouvé de code qui convienne. Réessaie.'));return}bugShow(zone,x,()=>{upd()})};
+ lv.append(go);c.append(h,p,lv,cnt,zone);box.append(c)}
+// Un exercice de chasse aux bugs
+function bugShow(zone,x,won){const {e,S,B,list,lines}=x,n=list.length;const c=el('div','bugex');
+ const hd=el('div','bughd');hd.append(el('b',null,e.title),el('span','bugbadge',n+' erreur'+(n>1?'s':'')+' à trouver'));c.append(hd);
+ c.append(el('div','goal','🎯 '+e.goal),el('p','none','Le code ci-dessous était juste : '+(n>1?n+' erreurs ont été glissées dedans':'une erreur a été glissée dedans')+'. Trouve-'+(n>1?'les':'la')+' et corrige.'));
+ const files={html:B.h};if(B.c||S.c)files.css=B.c;if(B.j||S.j)files.js=B.j;
+ const M=miniAtl({files,label:'Chasse aux bugs : '+e.title,tests:e.tests.map(t=>t[0]),show:(f,X)=>setSrcdoc(f,exDoc(X.html,X.css||'',X.js||'',false))});c.append(M.el);
+ const bV=el('button','chip on','✔ Vérifier'),bH=el('button','chip','💡 Indice'),bS=el('button','chip','👀 Voir la correction');[bV,bH,bS].forEach(b=>b.type='button');
+ // « Ouvrir dans l'Atelier » envoie le code tel qu'il est maintenant
+ const bA=el('button','chip','✏ Ouvrir dans l\'Atelier');bA.type='button';bA.onclick=()=>{const X=M.cur();crsTryBtn({html:X.html,css:X.css,js:X.js},null,'🐞 '+e.title).click()};
+ M.bar.append(bV,bH,bS,bA);const hint=el('div','ctx'),res=el('div','exres');hint.hidden=true;M.below.append(hint,res);let hl=0,done=false;
+ bH.onclick=()=>{hl++;hint.hidden=false;hint.textContent='';hint.append(el('b',null,'💡 Indice'));list.forEach((y,k)=>hint.append(el('div',null,(n>1?'Erreur '+(k+1)+' : ':'')+y.k+(hl>1?' — dans '+MA_N[{h:'html',c:'css',j:'js'}[y.f]]+', ligne '+lines[k]:'')+'.')));
+  if(hl===1)hint.append(el('div','none','Encore un clic sur « Indice » pour savoir à quelle ligne.'))};
+ bS.onclick=()=>askInline(bS,'La correction remplace ton code. Continuer ?',()=>{M.set({html:S.h,css:S.c,js:S.j});res.textContent='';res.append(el('div','exsum','Voici le code juste. Compare avec ta version pour voir les erreurs.'))});
+ bV.onclick=async()=>{bV.disabled=true;const X=M.cur();const v=await exoRun(X,e.tests);bV.disabled=false;M.setTests(v,true);M.panel('tests');res.textContent='';const ok=v.filter(Boolean).length,all=ok===e.tests.length;
+  res.append(el('div','exsum',all?'🎉 Bravo, tous les bugs sont chassés !':ok+' / '+e.tests.length+' points validés. Il reste au moins une erreur.'));
+  if(all&&!done){done=true;lsSet('bugs-done',(lsGet('bugs-done',0)|0)+1);if(won)won()}};
+ zone.append(c);try{c.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e2){}}
+// ===== 🧰 Mini-atelier : un petit logiciel de code pour les exercices (Exercices, Chasse aux bugs, leçons) =====
+// Fichiers à gauche, onglets + éditeur coloré (le même que l'Atelier) au centre, aperçu façon navigateur à droite,
+// panneau Tests / Problèmes / Console en bas. Sur téléphone : 4 onglets (Fichiers, Code, Aperçu, Tests) + touches { } ; : < >.
+// Le composant ne connaît pas les règles de l'exercice : l'écran qui l'utilise pose ses boutons dans api.bar et dit quoi tester.
+const MA_N={html:'index.html',css:'style.css',js:'script.js'},MA_IC={html:'🌐',css:'🎨',js:'⚙️'},MA_LANG={html:'html',css:'css',js:'js'};
+const MA_KEYS={html:['<','>','/','"','='],css:['{','}',':',';','#','.'],js:['(',')','{','}',';','\'','=','.']};
+// Fait tourner les tests d'un exercice sur un code, dans un cadre caché et isolé → [vrai/faux…]
+function exoRun(S,tests){return new Promise(done=>{const f=resultFrame();f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:480px;height:360px;visibility:hidden';
+ f.addEventListener('load',function once(){f.removeEventListener('load',once);setTimeout(async()=>{const v=await frameRun(f,tests.map(t=>t[1]));f.remove();done(v)},80)});
+ document.body.append(f);f.srcdoc=exDoc(S.html||'',S.css||'',S.js||'',false)})}
+// o = {files:{html,css,js} (ceux qui existent), show(frame,cur), frame() (facultatif), onInput(cur), tests:[libellés], lint (vrai par défaut), label, h (hauteur)}
+function miniAtl(o){const keys=['html','css','js'].filter(k=>o.files[k]!=null);let A=keys[0],tm=null,nPb=0;const V={};keys.forEach(k=>V[k]=String(o.files[k]||''));
+ const root=el('div','ma');root.setAttribute('role','group');root.setAttribute('aria-label',o.label||'Mini-atelier de code');root.dataset.v='code';
+ const bar=el('div','ma-bar');
+ // --- fichiers
+ const side=el('div','ma-files');side.append(el('div','ma-cap','Fichiers'));const fileBtn={};
+ keys.forEach(k=>{const b=el('button','ma-file');b.type='button';b.append(el('span','ma-ic',MA_IC[k]),el('span',null,MA_N[k]),el('span','ma-dot'));b.onclick=()=>{open(k);root.dataset.v='code'};fileBtn[k]=b;side.append(b)});
+ // --- éditeur : un onglet par fichier ; zone de texte tout de suite, éditeur coloré dès qu'il est chargé
+ const mid=el('div','ma-ed');const tabs=el('div','ma-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Fichiers ouverts');const host=el('div','ma-host');mid.append(tabs,host);
+ const E={},tabBtn={};
+ keys.forEach(k=>{const t=el('button','ma-tab',MA_N[k]);t.type='button';t.setAttribute('role','tab');t.onclick=()=>open(k);tabBtn[k]=t;tabs.append(t);
+  const w=el('div','ma-pane');w.hidden=true;const ta=el('textarea','ma-ta');ta.value=V[k];ta.spellcheck=false;ta.setAttribute('aria-label','Code de '+MA_N[k]);ta.rows=12;ta.oninput=()=>changed(k);w.append(ta);host.append(w);E[k]={w,ta,cm:null}});
+ const get=k=>E[k].cm?E[k].cm.get():E[k].ta.value;
+ const filesMap=()=>{const m={};keys.forEach(k=>m[MA_N[k]]=V[k]);return m};
+ const lintOf=k=>t=>{try{return (atlCheck(MA_N[k],t,Object.assign(filesMap(),{[MA_N[k]]:t}))||[])}catch(e){return []}};
+ const upgrade=k=>{const x=E[k];if(x.cm||x.busy)return;x.busy=true;withCM(()=>{if(!x.ta.isConnected||!window.CM||x.cm)return;try{const box=el('div','ma-cm');x.ta.replaceWith(box);
+   x.cm=window.CM.create(box,{doc:x.ta.value,lang:MA_LANG[k],label:'Code de '+MA_N[k],rows:12,onChange:()=>changed(k),lint:o.lint===false?undefined:lintOf(k)})}catch(e){x.busy=false}},()=>{x.busy=false})};
+ const open=k=>{A=k;keys.forEach(j=>{E[j].w.hidden=j!==k;tabBtn[j].setAttribute('aria-selected',String(j===k));tabBtn[j].classList.toggle('on',j===k);fileBtn[j].classList.toggle('on',j===k)});upgrade(k);paintKeys()};
+ // touches pour le téléphone
+ const kb=el('div','ma-keys');kb.setAttribute('aria-label','Caractères de code');
+ const paintKeys=()=>{kb.textContent='';(MA_KEYS[A]||[]).forEach(c=>{const b=el('button',null,c);b.type='button';b.setAttribute('aria-label','Écrire '+c);b.onmousedown=e=>e.preventDefault();
+  b.onclick=()=>{const x=E[A];if(x.cm&&x.cm.view){const v=x.cm.view;v.dispatch(v.state.replaceSelection(c));v.focus()}else{const t=x.ta;t.setRangeText(c,t.selectionStart,t.selectionEnd,'end');t.focus();changed(A)}};kb.append(b)})};
+ mid.append(kb);
+ // --- aperçu façon navigateur
+ const pv=el('div','ma-pv');const addr=el('div','ma-addr');const url=el('span','ma-url',keys.includes('html')?'index.html':'');const rl=el('button','ma-rl','↻');rl.type='button';rl.setAttribute('aria-label','Recharger l\'aperçu');rl.onclick=()=>show();
+ addr.append(el('span','ma-globe','🌐'),url,rl);const f=o.frame?o.frame():resultFrame();f.classList.add('ma-frame');f.style.height='';pv.append(addr,f);
+ const body=el('div','ma-body');body.append(side,mid,pv);
+ // --- panneau du bas : Tests, Problèmes, Console
+ const bot=el('div','ma-bot');const btabs=el('div','ma-btabs');btabs.setAttribute('role','tablist');btabs.setAttribute('aria-label','Panneau');const P={},PB={};
+ [['tests','Tests'],['prob','Problèmes'],['con','Console']].forEach(([k,t])=>{const b=el('button','ma-btab',t);b.type='button';b.setAttribute('role','tab');b.onclick=()=>panel(k);PB[k]=b;btabs.append(b);const p=el('div','ma-bpan');p.hidden=true;P[k]=p});
+ bot.append(btabs,P.tests,P.prob,P.con);
+ const panel=k=>{Object.keys(P).forEach(j=>{P[j].hidden=j!==k;PB[j].setAttribute('aria-selected',String(j===k));PB[j].classList.toggle('on',j===k)})};
+ // tests : la liste des points à valider
+ const tl=el('ul','ma-tests');(o.tests||[]).forEach(lab=>{const li=el('li','wait');li.append(el('span','ma-ck','○'),document.createTextNode(' '+lab));tl.append(li)});P.tests.append(tl);
+ const setTests=(v,full)=>{let ok=0;[...tl.children].forEach((li,k)=>{const s=v[k]?'ok':(full?'ko':'wait');if(v[k])ok++;li.className=s;li.firstChild.textContent=s==='ok'?'✅':s==='ko'?'❌':'○'});PB.tests.textContent='Tests '+ok+'/'+tl.children.length};
+ PB.tests.textContent='Tests 0/'+tl.children.length;
+ // problèmes : ce que l'Atelier repère dans chaque fichier (les mêmes que les vagues rouges et jaunes)
+ const probs=()=>{P.prob.textContent='';nPb=0;keys.forEach(k=>{const L=lintOf(k)(V[k]);fileBtn[k].querySelector('.ma-dot').textContent=L.some(x=>x.sev!=='warning')?'●':L.length?'●':'';fileBtn[k].classList.toggle('err',L.some(x=>x.sev!=='warning'));fileBtn[k].classList.toggle('warn',!!L.length&&!L.some(x=>x.sev!=='warning'));tabBtn[k].classList.toggle('err',L.some(x=>x.sev!=='warning'));tabBtn[k].classList.toggle('warn',!!L.length&&!L.some(x=>x.sev!=='warning'));
+   L.forEach(x=>{nPb++;const b=el('button','ma-pb '+(x.sev==='warning'?'warn':'err'));b.type='button';b.append(el('span','ma-pbi',x.sev==='warning'?'⚠️':'⛔'),document.createTextNode(' '+MA_N[k]+(x.line>0?' · ligne '+x.line:'')+' : '+x.msg));b.onclick=()=>goLine(k,x.line);P.prob.append(b)})});
+  if(!nPb)P.prob.append(el('p','none','Aucun problème repéré.'));PB.prob.textContent='Problèmes'+(nPb?' '+nPb:'')};
+ const goLine=(k,line)=>{open(k);root.dataset.v='code';const x=E[k];if(x.cm&&x.cm.view){const v=x.cm.view,d=v.state.doc,L=d.line(Math.max(1,Math.min(line,d.lines)));v.dispatch({selection:{anchor:L.from},scrollIntoView:true});v.focus()}
+  else{const t=x.ta,i=t.value.split('\n').slice(0,line-1).join('\n').length+(line>1?1:0);t.focus();t.setSelectionRange(i,i)}};
+ // console : ce que la page écrit avec console.log, et ses erreurs (envoyé par le petit script du cadre)
+ const con=el('pre','ma-con');con.setAttribute('aria-live','polite');con.textContent='(vide)';P.con.append(con);let nCon=0;
+ const onMsg=e=>{if(!root.isConnected){removeEventListener('message',onMsg);return}if(e.source!==f.contentWindow||!e.data||!e.data.skcon)return;const m=e.data.skcon;if(!nCon)con.textContent='';nCon++;
+  con.append((m.k==='error'?'❌ ':m.k==='warn'?'⚠️ ':'')+String(m.t).slice(0,500)+'\n');PB.con.textContent='Console '+nCon};addEventListener('message',onMsg);
+ // --- rendu
+ const cur=()=>{const r={};keys.forEach(k=>r[k]=V[k]);return r};
+ const show=()=>{nCon=0;con.textContent='(vide)';PB.con.textContent='Console';o.show(f,cur())};
+ const changed=k=>{V[k]=get(k);clearTimeout(tm);tm=setTimeout(()=>{show();probs();if(o.onInput)o.onInput(cur())},350)};
+ const set=S=>{keys.forEach(k=>{if(S[k]==null)return;V[k]=String(S[k]);const x=E[k];if(x.cm)x.cm.set(V[k]);else x.ta.value=V[k]});clearTimeout(tm);show();probs()};
+ // --- téléphone : 4 onglets
+ const mob=el('div','ma-mob');mob.setAttribute('role','tablist');mob.setAttribute('aria-label','Vue');const MB={};
+ [['files','Fichiers'],['code','Code'],['pv','Aperçu'],['bot','Tests']].forEach(([k,t])=>{const b=el('button','ma-mb',t);b.type='button';b.setAttribute('role','tab');b.onclick=()=>{root.dataset.v=k;paintMob()};MB[k]=b;mob.append(b)});
+ const paintMob=()=>Object.keys(MB).forEach(k=>{MB[k].setAttribute('aria-selected',String(root.dataset.v===k));MB[k].classList.toggle('on',root.dataset.v===k)});
+ try{new ResizeObserver(()=>{const tel=root.clientWidth>0&&root.clientWidth<720;root.classList.toggle('tel',tel)}).observe(root)}catch(e){}
+ const below=el('div','ma-below');below.setAttribute('aria-live','polite');
+ // sans tests (étape « Essayer » des leçons) : pas d'onglet Tests, on s'ouvre sur la Console
+ if(!o.tests){PB.tests.hidden=true;MB.bot.textContent='Console'}
+ root.append(bar,body,bot,mob,below);open(A);panel(o.tests?'tests':'con');paintMob();show();probs();
+ return {el:root,bar,below,cur,set,show,setTests,panel:k=>{panel(k);if(root.classList.contains('tel')){root.dataset.v='bot';paintMob()}},get frame(){return f},open}}
+// ✨ Exercice sur mesure (onglet Exercices) : l'agent (l'IA choisie dans les Réglages) écrit un exercice,
+// puis le SITE le vérifie avant de le montrer : format, sécurité des tests, la correction réussit tous les tests,
+// le code de départ ne les réussit pas tous, pas d'erreur dans la correction, des tests qui vérifient vraiment quelque chose.
+// S'il est refusé, l'agent reçoit la raison et corrige (3 essais en tout). Les tests tournent dans un cadre isolé (comme tous les exercices).
+const XIA_LV=['Débutant','Intermédiaire','Avancé'];
+const XIA_LG=[['html','HTML'],['css','HTML + CSS'],['js','HTML + CSS + JavaScript']];
+const XIA_IDEES={html:['une liste de courses','un lien qui s\'ouvre dans un nouvel onglet','une image avec un texte de remplacement','un tableau de notes'],
+ css:['une carte de profil avec une bordure','un bouton arrondi','un titre centré en couleur','trois boîtes côte à côte avec flex'],
+ js:['un bouton qui compte les clics','une fonction qui calcule un prix TTC','afficher un message selon l\'heure','une liste qui se remplit avec un formulaire']};
+const XIA_MAX=10,XIA_TRY=3;
+// ce que les tests et le code n'ont pas le droit d'utiliser (réseau, sortie du cadre, boucles sans fin…)
+const XIA_BAD_T=/\b(while|for|do|fetch|XMLHttpRequest|WebSocket|import|parent|top|opener|postMessage|eval|Function|setTimeout|setInterval|location|alert|confirm|prompt)\b/;
+const XIA_BAD_C=/\b(fetch|XMLHttpRequest|WebSocket|EventSource|importScripts|opener|postMessage)\b|\bimport\s*\(|\bwindow\.(parent|top)\b|\b(parent|top)\.(document|location|postMessage)|while\s*\(\s*(true|1)\s*\)|for\s*\(\s*;\s*;\s*\)|<\s*script\b|src\s*=\s*["']?\s*https?:|@import|url\(\s*["']?https?:/i;
+
+function xiaPrompt(lv,lg){const L={html:'HTML seulement (pas de CSS ni de JavaScript)',css:'HTML et CSS (pas de JavaScript)',js:'HTML, CSS et JavaScript (le JavaScript est le cœur de l\'exercice)'}[lg];
+ return 'Tu crées UN exercice de code pour une personne débutante qui apprend en français.\n'+
+ 'Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour et sans ```, de cette forme :\n'+
+ '{"title":"titre court","goal":"consigne claire en 1 à 3 phrases, avec les valeurs exactes à utiliser","hint":"un indice qui oriente sans donner la réponse",'+
+ '"start":{"html":"…","css":"…","js":"…"},"sol":{"html":"…","css":"…","js":"…"},"tests":[["ce que le test vérifie, en mots simples","expression JavaScript"]]}\n\n'+
+ 'Règles :\n'+
+ '- Langages : '+L+'. Mets seulement les fichiers de ces langages (html toujours).\n'+
+ '- html = le contenu du <body> seulement (pas de <!DOCTYPE>, <html>, <head>, <body>, <style> ni <script>). css = le contenu de style.css. js = le contenu de script.js, lancé après le HTML.\n'+
+ '- start = le code de départ que la personne complète : il doit être incomplet (au moins un test échoue). sol = la correction complète, qui réussit TOUS les tests.\n'+
+ '- 2 à 6 tests. Chaque expression est évaluée dans la page et doit valoir true. Variables disponibles : d = document, w = window, cs(sélecteur) = getComputedStyle de l\'élément.\n'+
+ '- Les styles calculés sont en rgb et en px : cs(\'h1\').color===\'rgb(255, 0, 0)\', cs(\'p\').fontSize===\'20px\'. Donne dans la consigne des valeurs simples et précises (red, 20px…).\n'+
+ '- JavaScript : déclare les fonctions avec « function nom() {…} » pour pouvoir les tester avec w.nom(…). Pour un clic, dans la même expression : (d.querySelector(\'#b\').click(), d.querySelector(\'#r\').textContent===\'1\'). Un test qui clique change la page pour les suivants : mets-les à la fin.\n'+
+ '- Interdit : boucles infinies, while/for dans les tests, fetch, XMLHttpRequest, import, parent, top, setTimeout dans les tests, alert, ressources externes (images ou scripts en http).\n'+
+ '- Exemples de tests : ["Le titre est rouge","cs(\'h1\').color===\'rgb(255, 0, 0)\'"] ; ["Le lien va vers https://exemple.fr","d.querySelector(\'a\').getAttribute(\'href\')===\'https://exemple.fr\'"] ; ["moyenne([2, 4]) vaut 3","w.moyenne([2,4])===3"].\n'+
+ '- Niveau « '+lv+' » : '+({'Débutant':'une seule notion, 2 ou 3 tests, code court.','Intermédiaire':'deux ou trois notions, 3 ou 4 tests.','Avancé':'une logique plus riche (conditions, tableaux, événements…), 4 à 6 tests.'}[lv])+'\n'+
+ '- Tout en français : titre, consigne, indice, libellés des tests. Code bien indenté (2 espaces).'}
+
+// Lit la réponse de l'agent (même entourée de ``` ou de texte) et la remet au propre ; lance une erreur en français si ça ne va pas
+function xiaParse(text,lg){let t=String(text||'').trim();const f=/```(?:json)?\s*([\s\S]*?)```/i.exec(t);if(f)t=f[1].trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('la réponse n\'est pas un objet JSON');
+ let o;try{o=JSON.parse(t.slice(a,b+1))}catch(e){throw new Error('le JSON est invalide ('+String(e.message).slice(0,80)+')')}
+ const s=v=>typeof v==='string'?v:'';const files=x=>{x=x&&typeof x==='object'?x:{};return {html:s(x.html),css:s(x.css),js:s(x.js)}};
+ const x={title:s(o.title).trim().slice(0,80),goal:s(o.goal).trim().slice(0,600),hint:s(o.hint).trim().slice(0,400),start:files(o.start),sol:files(o.sol),
+  tests:(Array.isArray(o.tests)?o.tests:[]).map(z=>Array.isArray(z)?[s(z[0]),s(z[1])]:z&&typeof z==='object'?[s(z.label||z.t||z.nom),s(z.test||z.code||z.expr)]:['','']).map(z=>[z[0].trim().slice(0,120),z[1].trim()])};
+ if(!x.title||!x.goal)throw new Error('il manque le titre ou la consigne');
+ if(x.tests.length<2||x.tests.length>8)throw new Error('il faut entre 2 et 6 tests (il y en a '+x.tests.length+')');
+ if(x.tests.some(z=>!z[0]||!z[1]))throw new Error('un test n\'a pas de libellé ou pas d\'expression');
+ if(!x.sol.html.trim())throw new Error('la correction n\'a pas de HTML');
+ if(lg==='html'&&(x.sol.css.trim()||x.sol.js.trim()))throw new Error('l\'exercice doit être en HTML seulement');
+ if(lg==='css'&&x.sol.js.trim())throw new Error('l\'exercice ne doit pas avoir de JavaScript');
+ if(lg==='js'&&!x.sol.js.trim())throw new Error('l\'exercice doit avoir du JavaScript');
+ ['start','sol'].forEach(k=>['html','css','js'].forEach(f=>{if(x[k][f].length>6000)throw new Error('le code est trop long ('+f+')')}));
+ return x}
+
+// Les vérifications du site, dans l'ordre. step(texte, ok, détail) met à jour l'écran. Renvoie null si tout va bien, sinon la raison (pour l'agent).
+async function xiaVerify(x,step){const T=x.tests,n=T.length;
+ const bad=T.find(z=>z[1].length>400||XIA_BAD_T.test(z[1]));const badC=['start','sol'].map(k=>['html','css','js'].find(f=>XIA_BAD_C.test(x[k][f]))).find(Boolean);
+ if(bad||badC){step('Tests et code sans danger',false,'Il utilisait quelque chose d\'interdit');return bad?'le test « '+bad[0]+' » utilise quelque chose d\'interdit (boucle, réseau, parent, setTimeout…) ou est trop long':'le code ('+badC+') utilise quelque chose d\'interdit (réseau, <script>, boucle infinie, ressource en http…)'}
+ step('Tests et code sans danger',true);
+ const [vs,v0,ve]=await Promise.all([exoRun(x.sol,T),exoRun(x.start,T),exoRun({html:'',css:'',js:''},T)]);
+ const ko=T.filter((z,i)=>!vs[i]);
+ if(ko.length){step('La correction réussit les '+n+' tests',false,'Sa correction ratait un test');return 'la correction (sol) ne réussit pas '+(ko.length>1?'ces tests':'ce test')+' : '+ko.map(z=>'« '+z[0]+' » ('+z[1]+')').join(' ; ')+'. Corrige la correction ou le test (attention : couleurs en rgb, tailles en px)'}
+ step('La correction réussit les '+n+' tests',true);
+ if(v0.every(Boolean)||['html','css','js'].every(f=>x.start[f].trim()===x.sol[f].trim())){step('Le code de départ reste à compléter',false,'Son code de départ était déjà juste');return 'le code de départ (start) réussit déjà tous les tests : il doit être incomplet'}
+ step('Le code de départ reste à compléter',true);
+ if(ve.filter(Boolean).length>n/2){step('Des tests qui vérifient vraiment',false,'Ses tests ne vérifiaient presque rien');return 'la plupart des tests réussissent même sur une page vide : ils ne vérifient rien'}
+ step('Des tests qui vérifient vraiment',true);
+ const N={html:'index.html',css:'style.css',js:'script.js'};const pb=[];['html','css','js'].forEach(f=>{if(!x.sol[f].trim())return;let L=[];try{L=atlCheck(N[f],x.sol[f],{'index.html':x.sol.html,'style.css':x.sol.css,'script.js':x.sol.js})||[]}catch(e){}L.filter(m=>m.sev!=='warning').forEach(m=>pb.push(N[f]+(m.line>0?' ligne '+m.line:'')+' : '+m.msg))});
+ if(pb.length){step('Pas d\'erreur dans la correction',false,'Sa correction contenait une erreur');return 'la correction a des erreurs : '+pb.slice(0,3).join(' ; ')}
+ step('Pas d\'erreur dans la correction',true);return null}
+
+// Demande l'exercice à l'agent ; s'il est refusé, renvoie la raison et redemande (3 essais). ui = {say(texte), step(texte,ok), signal}
+async function xiaMake(sujet,lv,lg,ui){const sys=AI.ROLE.base+'\n\n'+xiaPrompt(lv,lg);
+ const msgs=[{role:'user',content:(sujet?'Sujet demandé : '+sujet:'Choisis toi-même un sujet simple et concret, utile dans un vrai site.')+'\nNiveau : '+lv+'.'}];let why='';
+ for(let k=1;k<=XIA_TRY;k++){ui.say(k===1?'L\'agent écrit l\'exercice…':'Essai '+k+' sur '+XIA_TRY+' : l\'agent corrige son exercice…');ui.reset(k);
+  const r=await AI.call(sys,msgs,ui.signal,null,null,null,4000);msgs.push({role:'assistant',content:r.text});let x;
+  try{x=xiaParse(r.text,lg);ui.step('Format de l\'exercice',true)}catch(e){ui.step('Format de l\'exercice',false,'Sa réponse était mal écrite');why=r.cut?'ta réponse a été coupée (trop longue) : fais un exercice plus court':e.message}
+  if(x){ui.say('Le site vérifie l\'exercice…');why=await xiaVerify(x,ui.step);if(!why){x.lvl=lv;x.lg=lg;x.sujet=sujet;x.essais=k;x.by=(AI.prov(r.p).n||'').split(' (')[0];x.model=r.m;return x}}
+  msgs.push({role:'user',content:'Ton exercice est refusé par la vérification automatique du site : '+why+'. Corrige et renvoie l\'objet JSON complet, rien d\'autre.'})}
+ const e=new Error('XIA');e.why=why;throw e}
+
+function xiaList(){const L=lsGet('exo-ia',[]);return Array.isArray(L)?L:[]}
+function xiaSave(x){const L=xiaList().filter(y=>y.id!==x.id);L.unshift(x);lsSet('exo-ia',L.slice(0,XIA_MAX))}
+
+function xiaCard(box){let LV='Débutant',LG='css',busy=null;
+ const c=el('div','card xiacard');c.setAttribute('role','region');c.setAttribute('aria-label','Exercice sur mesure');const h=el('div','ch','✨ Exercice sur mesure');h.style.setProperty('--tc','#8e4ec6');
+ const p=el('p',null,'Dis à l\'agent ce que tu veux pratiquer : il écrit un exercice, et le site le vérifie avant de te le donner.');
+ const lab=el('label','xialab','Sujet');const inp=el('input','xiain');inp.type='text';inp.maxLength=200;inp.id='xia-sujet';lab.htmlFor=inp.id;inp.placeholder='Ex. : un bouton qui change la couleur du texte';inp.autocomplete='off';
+ const ideas=el('div','bar xiaideas');ideas.setAttribute('aria-label','Idées de sujets');
+ const paintIdeas=()=>{ideas.textContent='';ideas.append(el('span','none','Idées :'));XIA_IDEES[LG].forEach(t=>{const b=el('button','chip xiaidea',t);b.type='button';b.onclick=()=>{inp.value=t;inp.focus()};ideas.append(b)})};
+ const group=(name,list,get,set)=>{const g=el('div','bar');g.setAttribute('role','group');g.setAttribute('aria-label',name);list.forEach(([v,t])=>{const b=el('button',v===get()?'chip on':'chip',t);b.type='button';b.setAttribute('aria-pressed',String(v===get()));
+  b.onclick=()=>{set(v);g.querySelectorAll('button').forEach(z=>{const on=z===b;z.className=on?'chip on':'chip';z.setAttribute('aria-pressed',String(on))})};g.append(b)});return g};
+ const gLg=group('Langages',XIA_LG,()=>LG,v=>{LG=v;paintIdeas()}),gLv=group('Niveau',XIA_LV.map(v=>[v,v]),()=>LV,v=>{LV=v});
+ const bGo=el('button','chip on xiago','✨ Créer l\'exercice');bGo.type='button';const stop=el('button','chip','Annuler');stop.type='button';stop.hidden=true;const act=el('div','bar');act.append(bGo,stop);
+ const nokey=el('p','none xianokey');const keyNote=()=>{const has=AI.chain().length>0;nokey.hidden=has;nokey.textContent='';if(!has){nokey.append('Il faut une clé d\'IA pour que l\'agent écrive l\'exercice. ');const b=el('button','linkbtn','Ouvrir les Réglages');b.type='button';b.onclick=()=>go('set');nokey.append(b)}};
+ const zone=el('div','xiazone');const hist=el('details','xiahist');
+ const paintHist=()=>{const L=xiaList();hist.hidden=!L.length;hist.textContent='';const sm=el('summary',null,'Tes exercices sur mesure ('+L.length+')');hist.append(sm);const ul=el('ul','xials');
+  L.forEach(x=>{const li=el('li');const b=el('button','linkbtn',(x.done?'✅ ':'')+x.title);b.type='button';b.onclick=()=>{zone.textContent='';xiaShow(zone,x,paintHist)};li.append(b,el('span','none',' · '+x.lvl+' · '+(XIA_LG.find(z=>z[0]===x.lg)||['',''])[1]));ul.append(li)});
+  const del=el('button','chip','Effacer la liste');del.type='button';del.onclick=()=>askInline(del,'Effacer tes '+L.length+' exercice'+(L.length>1?'s':'')+' sur mesure ? Ils ne pourront pas revenir.',()=>{lsSet('exo-ia',[]);paintHist()});hist.append(ul,del)};
+ bGo.onclick=async()=>{keyNote();if(!AI.chain().length){nokey.hidden=false;try{nokey.querySelector('button').focus()}catch(e){}return}
+  const sujet=inp.value.trim();const me=busy=new AbortController();bGo.disabled=true;stop.hidden=false;zone.textContent='';
+  const box=el('div','xiawork');box.setAttribute('aria-live','polite');const say=el('p','xiasay');const steps=el('ul','xiasteps');box.append(say,steps);zone.append(box);
+  let lastKo='';const old=el('ul','xiasteps xiaold');box.insertBefore(old,steps);
+  const ui={signal:me.signal,say:t=>{if(busy===me)say.textContent=t},reset:k=>{if(busy!==me)return;if(k>1){const li=el('li','ko');li.append(el('span','ma-ck','↩'),document.createTextNode(' Essai '+(k-1)+' refusé par le site : '+(lastKo||'à revoir').replace(/^./,c=>c.toLowerCase())+'.'));old.append(li)}steps.textContent='';lastKo=''},step:(t,ok,ko)=>{if(busy!==me)return;if(!ok)lastKo=ko||t;const li=el('li',ok?'ok':'ko');li.append(el('span','ma-ck',ok?'✅':'❌'),document.createTextNode(' '+(ok?t:(ko||t))));steps.append(li)}};
+  try{const x=await xiaMake(sujet,LV,LG,ui);if(busy!==me)return;x.id='x'+Date.now().toString(36);x.at=Date.now();xiaSave(x);zone.textContent='';xiaShow(zone,x,paintHist);paintHist()}
+  catch(e){if(busy!==me)return;say.textContent='';if(e.name==='AbortError'){zone.textContent='';zone.append(el('p','none','Création annulée.'))}
+   else if(e.message==='XIA'){say.append(el('b',null,'L\'agent n\'a pas réussi à écrire un exercice juste en '+XIA_TRY+' essais.'),' Le site l\'a refusé pour ne pas te donner un exercice faux. Dernière raison : '+(e.why||'?')+'. Réessaie, ou change de sujet ou de niveau.')}
+   else say.textContent=(AI.chain&&!AI.chain().length)?'Il faut d\'abord une clé d\'IA (Réglages → Assistant IA).':AI.err(e)}
+  finally{if(busy===me){bGo.disabled=false;stop.hidden=true;busy=null}}};
+ // Annuler rend la main tout de suite, même si le service d'IA tarde à répondre (sa réponse sera ignorée)
+ stop.onclick=()=>{if(!busy)return;busy.abort();busy=null;bGo.disabled=false;stop.hidden=true;zone.textContent='';zone.append(el('p','none','Création annulée.'));bGo.focus()};
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!bGo.disabled){e.preventDefault();bGo.click()}});
+ const r1=el('div','xiarow');r1.append(lab,inp);
+ c.append(h,p,r1,ideas,el('div','xialbl','Langages'),gLg,el('div','xialbl','Niveau'),gLv,act,nokey,zone,hist);paintIdeas();keyNote();paintHist();box.append(c);return c}
+
+// Un exercice sur mesure dans le mini-atelier
+function xiaShow(zone,x,changed){const c=el('div','bugex xiaex');
+ const hd=el('div','bughd');hd.append(el('b',null,x.title),el('span','xiabadge','✓ Vérifié par le site'));c.append(hd);
+ c.append(el('div','goal','🎯 '+x.goal),el('p','none',x.lvl+' · '+(XIA_LG.find(z=>z[0]===x.lg)||['',''])[1]+' · la correction réussit les '+x.tests.length+' tests'+(x.by?' · écrit par '+x.by:'')));
+ const S0=x.start,files={html:(x.cur||S0).html};if(S0.css||x.sol.css||x.lg!=='html')files.css=(x.cur||S0).css||'';if(S0.js||x.sol.js||x.lg==='js')files.js=(x.cur||S0).js||'';
+ let tm=0;const M=miniAtl({files,label:'Exercice sur mesure : '+x.title,tests:x.tests.map(t=>t[0]),show:(f,X)=>setSrcdoc(f,exDoc(X.html,X.css||'',X.js||'',false)),
+  onInput:X=>{clearTimeout(tm);tm=setTimeout(()=>{x.cur=X;xiaSave(x)},400)}});c.append(M.el);
+ const bV=el('button','chip on','✔ Vérifier'),bH=el('button','chip','💡 Indice'),bS=el('button','chip','👀 Voir la correction'),bR=el('button','chip','↺ Recommencer');[bV,bH,bS,bR].forEach(b=>b.type='button');
+ const bA=el('button','chip','✏ Ouvrir dans l\'Atelier');bA.type='button';bA.onclick=()=>{const X=M.cur();crsTryBtn({html:X.html,css:X.css,js:X.js},null,'✨ '+x.title).click()};
+ M.bar.append(bV,bH,bS,bR,bA);const hint=el('div','ctx'),res=el('div','exres');hint.hidden=true;M.below.append(hint,res);
+ bH.onclick=()=>{hint.hidden=false;hint.textContent='';hint.append(el('b',null,'💡 Indice : '),x.hint||'Relis la consigne mot à mot, puis regarde l\'onglet Problèmes.')};
+ bS.onclick=()=>askInline(bS,'La correction remplace ton code. Continuer ?',()=>{M.set(x.sol);res.textContent='';res.append(el('div','exsum','Voici la correction. Compare avec ta version.'))});
+ bR.onclick=()=>askInline(bR,'Revenir au code de départ ? Ton code actuel sera perdu.',()=>{M.set({html:S0.html,css:S0.css||'',js:S0.js||''});M.setTests([],false);res.textContent='';delete x.cur;xiaSave(x)});
+ bV.onclick=async()=>{bV.disabled=true;const v=await exoRun(M.cur(),x.tests);bV.disabled=false;M.setTests(v,true);M.panel('tests');res.textContent='';const ok=v.filter(Boolean).length,all=ok===x.tests.length;
+  res.append(el('div','exsum',all?'🎉 Réussi !':ok+' / '+x.tests.length+' points validés. Relis la consigne et corrige.'));
+  if(all&&!x.done){x.done=true;xiaSave(x);lsSet('exo-ia-done',(lsGet('exo-ia-done',0)|0)+1);if(changed)changed()}};
+ zone.append(c);try{c.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e2){}}
 /* ===== Options d'accessibilité et de confort ===== */
 const A11P={
  KEY:'a11y-prefs',cfg:null,
@@ -1662,7 +1966,8 @@ function atlGuardMain(){var d=document,H=d.documentElement,old=null,page=null;H.
  d.addEventListener('submit',function(e){if(e.target&&e.target.getAttribute&&e.target.getAttribute('data-atl-form'))return;e.preventDefault();toast('Envoi du formulaire désactivé dans l\'exemple.')},true)}
 const ATL_GUARD='<script>('+atlGuardMain.toString()+')()<\/script>';
 // Cadre qui montre l'aperçu.
-function atlResultFrame(){const f=atlEl('iframe');f.setAttribute('sandbox','allow-same-origin allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox');f.title='Aperçu du projet';f.style.height='260px';return f}
+function atlResultFrame(){const f=atlEl('iframe');// SÉCURITÉ : pas de allow-same-origin → la page est dans une autre « origine » : elle ne peut lire ni les clés d'IA ni les projets.
+ f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads');f.title='Aperçu du projet';f.style.height='260px';return f}
 
 // Petite liste qui s'ouvre SOUS un bouton (menu déroulant) : items = [[texte, détail|'' , fn, actif?]]. Échap / clic ailleurs / Tab dehors la ferme.
 // Utilisée par le site (filtres du dictionnaire) et par l'Atelier (tailles d'écran).
@@ -1678,6 +1983,138 @@ function atlPop(btn,items,opt){opt=opt||{};const old=document.querySelector('.at
  const kd=e=>{const L=[...m.querySelectorAll('.atlpopi')],i=L.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();L[(i+(e.key==='ArrowDown'?1:L.length-1)+L.length)%L.length].focus()}else if(e.key==='Tab'&&(i===L.length-1&&!e.shiftKey||i===0&&e.shiftKey))close()};
  document.addEventListener('pointerdown',out,true);document.addEventListener('keydown',kd,true);btn.setAttribute('aria-expanded','true');
  const f=m.querySelector('.atlpopi.on')||m.querySelector('.atlpopi');if(f)f.focus();return m}
+// 🛠 Mode agent de l'assistant de l'Atelier : l'agent enchaîne lui-même des actions sur le projet
+// (lister, lire, voir les problèmes et la console, créer, modifier, remplacer, renommer, supprimer, commande du terminal),
+// jusqu'à ce que la tâche soit faite. Garde-fous : 3 niveaux d'autorisation, un point de retour avant chaque tâche,
+// la corbeille de l'Atelier pour ce qui est supprimé, une limite d'actions par tâche, et ■ Stop à tout moment.
+const ATL_AG_PERM={all:'Demander pour tout',sens:'Demander pour le sensible',free:'Tout autoriser'};
+const ATL_AG_PERM_D={all:'L\'agent lit librement, mais te demande avant chaque modification.',
+ sens:'Il crée et modifie seul ; il te demande avant de supprimer, renommer, remplacer tout un fichier ou lancer une commande.',
+ free:'Il fait tout seul. Le point de retour et la corbeille te protègent.'};
+const ATL_AG_LIM=[10,20,40];
+// ch : 0 = lecture (jamais de question), 1 = modification, 2 = sensible
+const ATL_AG_K={lister:{ic:'📂',lab:'Regarde la liste des fichiers',ch:0},lire:{ic:'📖',lab:'Lit',ch:0},problemes:{ic:'🩺',lab:'Regarde les problèmes',ch:0},console:{ic:'🖥',lab:'Lit la console de l\'aperçu',ch:0},
+ creer:{ic:'＋',lab:'Crée',inf:'créer',ch:1},modifier:{ic:'✎',lab:'Modifie',inf:'modifier',ch:1},ecrire:{ic:'⤓',lab:'Remplace tout le fichier',inf:'remplacer tout le fichier',ch:2},renommer:{ic:'↪',lab:'Renomme',inf:'renommer',ch:2},supprimer:{ic:'🗑',lab:'Met à la corbeille',inf:'mettre à la corbeille',ch:2},terminal:{ic:'⌨',lab:'Lance la commande',inf:'lancer une commande',ch:2}};
+function atlAgAsk(perm,ch){return ch>0&&(perm==='all'||(perm==='sens'&&ch===2))}
+function atlAgLoad(){let o={};try{o=JSON.parse(localStorage.getItem('atl-agent')||'{}')||{}}catch(e){}return {on:o.on===true,perm:ATL_AG_PERM[o.perm]?o.perm:'sens',lim:ATL_AG_LIM.includes(o.lim)?o.lim:20}}
+function atlAgSave(o){try{localStorage.setItem('atl-agent',JSON.stringify(o))}catch(e){}}
+
+function atlAgProto(lim,term){return '\n\nMODE AGENT : tu agis toi-même sur les fichiers du projet de l\'Atelier, étape par étape, pour réaliser la tâche demandée.\n'+
+ 'À chaque réponse : une phrase courte qui dit ce que tu fais, puis une ou plusieurs actions, chacune EXACTEMENT dans ce format (une balise seule sur sa ligne) :\n'+
+ '[[lister]]\n[[lire chemin/fichier.ext]]\n[[problemes]]  (les erreurs repérées dans les fichiers)\n[[console]]  (les messages console.log et les erreurs de l\'aperçu)\n'+
+ '[[creer chemin/fichier.ext]]\ncontenu complet du nouveau fichier\n[[fin]]\n'+
+ '[[modifier chemin/fichier.ext]]\n<<<<<<< CHERCHE\ntexte exact à remplacer, copié du fichier\n=======\nnouveau texte\n>>>>>>> REMPLACE\n[[fin]]\n'+
+ '[[ecrire chemin/fichier.ext]]\nnouveau contenu complet (remplace tout le fichier)\n[[fin]]\n'+
+ '[[renommer ancien/chemin.ext -> nouveau/chemin.ext]]\n[[supprimer chemin/fichier.ext]]  (le fichier va dans la corbeille)\n'+
+ (term?'[[terminal]]\nune commande (lancée dans le dossier du projet, sur l\'ordinateur)\n[[fin]]\n':'')+
+ '[[termine]]\nrésumé en 1 à 3 phrases de ce que tu as fait\n[[fin]]\n\n'+
+ 'Règles :\n- Après tes actions, tu reçois leurs résultats. Continue jusqu\'à ce que la tâche soit faite, puis termine avec [[termine]].\n'+
+ '- Lis un fichier avant de le modifier. Préfère [[modifier]] (petit changement) à [[ecrire]].\n'+
+ '- Après des changements, vérifie avec [[problemes]] (et [[console]] s\'il y a du JavaScript).\n'+
+ '- Ne supprime ou ne renomme que si la tâche le demande. Si l\'utilisatrice refuse une action, ne la refais pas.\n'+
+ '- '+lim+' actions au maximum pour cette tâche. Pas de ``` autour des balises.'+(term?'':'\n- Il n\'y a pas de terminal ici.')}
+
+// Lit les actions d'une réponse. Renvoie {text (ce qui n'est pas une action), acts:[{k,arg,body}]}
+function atlAgParse(text){text=String(text||'').replace(/\r\n/g,'\n');const fold=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+ const TAG=/^[ \t]*\[\[\s*([A-Za-zÀ-ÿ]+)(?:\s+([^\]\n]*?))?\s*\]\][ \t]*$/;const BODY={creer:1,modifier:1,ecrire:1,terminal:1,termine:1};
+ const ALIAS={lister:'lister',liste:'lister',lire:'lire',problemes:'problemes',probleme:'problemes',console:'console',creer:'creer',modifier:'modifier',ecrire:'ecrire',remplacer:'ecrire',renommer:'renommer',deplacer:'renommer',supprimer:'supprimer',terminal:'terminal',commande:'terminal',termine:'termine',fini:'termine',fin_tache:'termine'};
+ const L=text.split('\n'),acts=[],rest=[];let i=0;const isTag=l=>{const m=TAG.exec(l);return m&&ALIAS[fold(m[1])]?m:null};
+ while(i<L.length){const m=isTag(L[i]);if(!m){if(!/^[ \t]*```[\w-]*[ \t]*$/.test(L[i])||!L.slice(i+1).some(x=>isTag(x)))rest.push(L[i]);i++;continue}
+  const k=ALIAS[fold(m[1])],a={k,arg:(m[2]||'').trim(),body:''};i++;
+  if(BODY[k]){const b=[];while(i<L.length){if(/^[ \t]*\[\[\s*fin\s*\]\][ \t]*$/i.test(L[i])){i++;break}if(isTag(L[i])&&!/^[ \t]*\[\[\s*fin/i.test(L[i]))break;b.push(L[i]);i++}
+   a.body=atlIaUnfence(b.join('\n').replace(/^\n+|\s+$/g,''));if(k!=='termine'&&k!=='terminal')a.body+='\n'}
+  acts.push(a)}
+ return {text:rest.join('\n').replace(/\n{3,}/g,'\n\n').trim(),acts}}
+
+// Fait UNE action avec les opérations de l'Atelier (ops). Renvoie {ok, out (pour l'agent), file, before, after}
+async function atlAgDo(a,ops){const f=a.arg.replace(/^\.?\//,''),has=x=>ops.get(x)!=null;const bad=x=>!atlIaNameOk(x.replace(/\/$/,''));
+ const near=x=>{const n=x.split('/').pop().toLowerCase();const L=ops.list().map(y=>y.f).filter(y=>y.split('/').pop().toLowerCase()===n||y.toLowerCase().includes(n.split('.')[0]));return L.length?' Fichiers proches : '+L.slice(0,5).join(', ')+'.':''};
+ const nf=x=>({ok:false,out:'« '+x+' » n\'existe pas.'+near(x)});
+ switch(a.k){
+  case 'lister':{const L=ops.list();return {ok:true,out:L.length?L.map(x=>x.f+(x.bin?' (image ou fichier binaire)':' ('+x.size+' caractères)')).join('\n'):'(projet vide)'}}
+  case 'lire':{if(!f)return {ok:false,out:'Il manque le nom du fichier.'};if(!has(f))return nf(f);if(ops.isBin(f))return {ok:false,out:'« '+f+' » est une image ou un fichier binaire : je ne peux pas le lire.'};
+   const t=ops.get(f);return {ok:true,file:f,out:t.length>30000?t.slice(0,30000)+'\n[… fichier coupé : '+t.length+' caractères]':t}}
+  case 'problemes':{const L=ops.problems();return {ok:true,out:L.length?L.slice(0,40).map(x=>(x.sev==='warning'?'⚠ ':'⛔ ')+x.f+(x.line>0?' ligne '+x.line:'')+' : '+x.msg).join('\n'):'Aucun problème repéré.'}}
+  case 'console':{const L=await ops.logs();return {ok:true,out:L.length?L.map(x=>(x.k==='error'?'❌ ':x.k==='warn'?'⚠ ':'')+x.t).join('\n'):'(la console est vide)'}}
+  case 'creer':case 'ecrire':{if(!f||bad(f))return {ok:false,out:'Nom de fichier refusé : « '+f+' ».'};if(a.k==='ecrire'&&!has(f))return nf(f);if(has(f)&&ops.isBin(f))return {ok:false,out:'« '+f+' » est un fichier binaire.'};
+   if(a.body.length>200000)return {ok:false,out:'Contenu trop long.'};const before=has(f)?ops.get(f):null;ops.put(f,a.body);return {ok:true,file:f,before,after:a.body,out:(before==null?'Fichier créé : ':'Fichier remplacé : ')+f}}
+  case 'modifier':{if(!has(f))return nf(f);if(ops.isBin(f))return {ok:false,out:'« '+f+' » est un fichier binaire.'};const pairs=(atlIaPairs(a.body)||{}).pairs||[];if(!pairs.length)return {ok:false,out:'Je ne trouve pas le bloc <<<<<<< CHERCHE … ======= … >>>>>>> REMPLACE.'};
+   const before=ops.get(f);let s=before;for(const q of pairs){const r=atlIaReplace(s,q.a,q.b);if(r.err)return {ok:false,out:'Modification impossible dans '+f+' : '+r.err+'. Relis le fichier avec [[lire '+f+']] et copie le texte exact.'};s=r.src}
+   ops.put(f,s);return {ok:true,file:f,before,after:s,pairs,out:'Fichier modifié : '+f}}
+  case 'renommer':{const m=/^(.+?)\s*(?:->|→|=>)\s*(.+)$/.exec(a.arg);if(!m)return {ok:false,out:'Écris : [[renommer ancien -> nouveau]].'};const x=m[1].trim(),y=m[2].trim();
+   if(bad(y))return {ok:false,out:'Nom refusé : « '+y+' ».'};if(!has(x)&&!ops.list().some(z=>z.f.startsWith(x.replace(/\/?$/,'/'))))return nf(x);const er=ops.rename(x,y);return er?{ok:false,out:er}:{ok:true,file:y,out:'Renommé : '+x+' → '+y}}
+  case 'supprimer':{const dir=!has(f)&&ops.list().some(z=>z.f.startsWith(f.replace(/\/?$/,'/')));if(!f||(!has(f)&&!dir))return nf(f);ops.remove(dir?f.replace(/\/?$/,'/'):f,dir);return {ok:true,file:f,out:(dir?'Dossier':'Fichier')+' mis à la corbeille : '+f+' (récupérable 7 jours)'}}
+  case 'terminal':{const cmd=a.body.trim()||a.arg;if(!ops.canRun())return {ok:false,out:'Pas de terminal ici : les commandes ne marchent que dans l\'application Windows, avec un vrai dossier ouvert.'};if(!cmd)return {ok:false,out:'Commande vide.'};
+   try{const x=await ops.run(cmd);return {ok:!(x&&x.code),out:((x&&x.out)||'(aucune sortie)').slice(-6000)+'\n[code '+(x?x.code:'?')+']'}}catch(e){return {ok:false,out:'Erreur : '+(e&&e.message||e)}}}}
+ return {ok:false,out:'Action inconnue.'}}
+
+// La tâche complète. ui = {say(texte), line(a) → {set(état, détail, res)}, ask(a, info) → Promise('yes'|'all'|'no'), more(n) → Promise(bool)}
+async function atlAgRun(task,o){const {ops,ui,signal,call}=o;let lim=o.lim,n=0,all=false,changed=new Set(),round=0,summary='';
+ const sys=o.sys+atlAgProto(lim,ops.canRun());
+ const msgs=[{role:'user',content:'Tâche : '+task+'\n\n[Fichiers du projet : '+(ops.list().map(x=>x.f).join(', ')||'aucun')+']'+(o.active?'\n[Fichier ouvert : '+o.active+']':'')}];
+ while(true){if(signal.aborted)return {stop:true,n,changed:[...changed]};round++;if(round>lim+6)return {stop:true,why:'trop d\'allers-retours',n,changed:[...changed]};
+  ui.wait(true);let r;try{r=await call(sys,msgs,signal)}finally{ui.wait(false)}const t=r.text;msgs.push({role:'assistant',content:t});
+  const pr=atlAgParse(t);if(pr.text)ui.say(pr.text);
+  const acts=pr.acts.filter(a=>a.k!=='termine'),fin=pr.acts.find(a=>a.k==='termine');
+  if(!pr.acts.length)return {done:true,n,changed:[...changed],summary:''};
+  const res=[];
+  for(const a of acts){if(signal.aborted)return {stop:true,n,changed:[...changed]};
+   if(n>=lim){if(!(await ui.more(lim))){res.push('[limite d\'actions atteinte : l\'utilisatrice a arrêté la tâche]');return {stop:true,limit:true,n,changed:[...changed]}}lim+=o.lim}
+   n++;const K=ATL_AG_K[a.k];let ch=K.ch;const fa=a.arg.replace(/^\.?\//,'');if(a.k==='creer'&&ops.get(fa)!=null)ch=2;
+   const ln=ui.line(a);
+   if(!all&&atlAgAsk(o.perm,ch)){ln.set('ask');const v=await ui.ask(a,ch);if(signal.aborted)return {stop:true,n,changed:[...changed]};if(v==='no'){ln.set('no');res.push('['+a.k+' '+a.arg+'] REFUSÉ par l\'utilisatrice.');continue}if(v==='all')all=true}
+   ln.set('run');let x;try{x=await atlAgDo(a,ops)}catch(e){x={ok:false,out:'Erreur : '+(e&&e.message||e)}}
+   if(x.ok&&ch>0&&x.file)changed.add(x.file);ln.set(x.ok?'ok':'err',x.ok?'':x.out,x);res.push('['+a.k+(a.arg?' '+a.arg:'')+'] '+(x.ok?'OK':'ÉCHEC')+'\n'+x.out)}
+  if(fin){summary=fin.body.trim()||fin.arg;return {done:true,n,changed:[...changed],summary}}
+  msgs.push({role:'user',content:'Résultats :\n\n'+res.join('\n\n')+'\n\nContinue, ou termine avec [[termine]] si la tâche est faite.'})}}
+
+// Interface dans le panneau de l'assistant : bascule Discussion / Agent, réglages, journal des actions, questions, point de retour.
+// P = {log, note, form, ta, bGo, bStop, jo, msg, sure, ctx}
+function atlAgentUI(P){const ctx=P.ctx,ops=ctx.agent;if(!ops)return null;let st=atlAgLoad(),ctl=null;
+ const bar=atlEl('div','atlagm');bar.setAttribute('role','group');bar.setAttribute('aria-label','Mode de l\'assistant');
+ const bD=atlEl('button','chip','💬 Discussion'),bA=atlEl('button','chip','🛠 Agent');[bD,bA].forEach(b=>b.type='button');bar.append(bD,bA);
+ const opt=atlEl('div','atlags');const sp=atlEl('select'),sl=atlEl('select'),dsc=atlEl('p','atlagd');sp.setAttribute('aria-label','Autorisations de l\'agent');sl.setAttribute('aria-label','Nombre maximum d\'actions par tâche');
+ Object.keys(ATL_AG_PERM).forEach(k=>{const x=atlEl('option',null,ATL_AG_PERM[k]+(k==='sens'?' (conseillé)':''));x.value=k;sp.append(x)});ATL_AG_LIM.forEach(k=>{const x=atlEl('option',null,k+' actions max');x.value=String(k);sl.append(x)});
+ const l1=atlEl('label',null,'🛡 '),l2=atlEl('label',null,'⏱ ');l1.append(sp);l2.append(sl);opt.append(l1,l2,dsc);
+ const paint=()=>{bD.className=st.on?'chip':'chip on';bA.className=st.on?'chip on':'chip';bD.setAttribute('aria-pressed',String(!st.on));bA.setAttribute('aria-pressed',String(st.on));opt.hidden=!st.on;sp.value=st.perm;sl.value=String(st.lim);dsc.textContent=ATL_AG_PERM_D[st.perm];sp.title=ATL_AG_PERM_D[st.perm];
+  if(P.jo)P.jo.hidden=st.on;if(P.qa)P.qa.classList.toggle('atlagoff',st.on);P.ta.placeholder=st.on?'Dis à l\'agent ce qu\'il doit faire (ex. : ajoute une page contact reliée au menu)':'Pose ta question (Entrée = envoyer, Maj+Entrée = ligne)'};
+ bD.onclick=()=>{st.on=false;atlAgSave(st);paint()};bA.onclick=()=>{st.on=true;atlAgSave(st);paint();P.ta.focus()};
+ sp.onchange=()=>{st.perm=sp.value;atlAgSave(st);paint()};sl.onchange=()=>{st.lim=+sl.value;atlAgSave(st);paint()};
+ P.form.before(bar,opt);paint();
+ const scroll=()=>{P.log.scrollTop=P.log.scrollHeight};
+ const DONE={ask:'🛡',run:'…',ok:'✓',err:'⚠',no:'✗'};
+ const diffOf=x=>{const pre=atlEl('pre','atlaid');pre.tabIndex=0;pre.setAttribute('aria-label','Avant / après');const add=(c,t)=>String(t).replace(/\n$/,'').split('\n').slice(0,30).forEach(l=>pre.append(atlEl('span',c,(c==='del'?'− ':'+ ')+l+'\n')));
+  if(x.pairs)x.pairs.forEach(q=>{add('del',q.a);add('add',q.b)});else{if(x.before!=null)add('del',x.before);add('add',x.after)}return pre};
+ const run=async task=>{const c=atlIaLoad();if(!atlIaEditOk(c)){P.note('⚠ Le mode agent modifie tes fichiers : il ne marche pas en mode « Tuteur strict » ni avec « Modifier : Jamais ». Change-le dans ⚙.');return}
+  const box=atlEl('div','atlagt');const me=atlEl('div','atlaib2 user');me.append(atlEl('b',null,'Toi · 🛠 tâche'),atlEl('p',null,task));box.append(me);
+  const snap=ops.snap();snap.task=task;const pt=atlEl('p','atlagpt','📍 Point de retour créé (l\'état du projet avant cette tâche).');box.append(pt);P.log.append(box);scroll();
+  ctl=new AbortController();P.bGo.disabled=true;P.bStop.hidden=false;const sig=ctl.signal;let wt=null;
+  const ui={wait:on=>{if(on){wt=atlEl('p','atlain','… l\'agent réfléchit');box.append(wt);scroll()}else if(wt){wt.remove();wt=null}},
+   say:t=>{const d=atlEl('div','atlaib2 assistant');d.append(atlEl('b',null,'Agent'));t.split(/\n{2,}/).forEach(x=>d.append(atlEl('p',null,x)));box.append(d);scroll()},
+   line:a=>{const K=ATL_AG_K[a.k],r=atlEl('div','atlagl');const s=atlEl('span','atlags1','…'),tx=atlEl('span',null,K.ic+' '+K.lab+(a.arg?' '+a.arg:''));r.append(s,tx);box.append(r);scroll();
+    return {set:(k,why,x)=>{s.textContent=DONE[k];r.className='atlagl '+k;if(k==='no')tx.append(' — refusé');if(why){r.append(atlEl('div','atlagw',why.slice(0,300)))}
+     if(x&&x.ok&&x.after!=null){const d=atlEl('details','atlagdf');d.append(atlEl('summary',null,'Voir le changement'),diffOf(x));r.append(d)}scroll()}}},
+   ask:(a,ch)=>new Promise(res=>{const K=ATL_AG_K[a.k],q=atlEl('div','atlagask');q.setAttribute('role','group');q.setAttribute('aria-label','Autorisation demandée');
+    q.append(atlEl('b',null,'🛡 L\'agent veut '+(K.inf||K.lab.toLowerCase())+(a.arg?' « '+a.arg+' »':'')+(a.k==='creer'?' (ce fichier existe déjà : il sera remplacé)':'')+'.'));
+    if(a.k==='terminal')q.append(atlEl('pre','atlagcmd',a.body.trim()||a.arg));if(a.k==='supprimer')q.append(atlEl('p','none','Il ira dans la corbeille (récupérable 7 jours).'));
+    if(a.k==='modifier'||a.k==='ecrire'||a.k==='creer'){const pv=atlEl('details','atlagdf');pv.append(atlEl('summary',null,'Voir ce qu\'il va écrire'));const pre=atlEl('pre','atlaid');pre.textContent=a.body.slice(0,3000);pv.append(pre);q.append(pv)}
+    const rw=atlEl('div','atlaib'),y=atlEl('button','chip on','Autoriser'),al=atlEl('button','chip','Autoriser tout pour cette tâche'),no=atlEl('button','chip','Refuser');[y,al,no].forEach(b=>b.type='button');
+    const end=v=>{sig.removeEventListener('abort',ab);rw.remove();q.classList.add('done');q.append(atlEl('p','none',v==='no'?'Refusé.':v==='all'?'Autorisé (et tout le reste de cette tâche).':'Autorisé.'));res(v)};const ab=()=>end('no');sig.addEventListener('abort',ab);
+    y.onclick=()=>end('yes');al.onclick=()=>end('all');no.onclick=()=>end('no');rw.append(y,al,no);q.append(rw);box.append(q);scroll();try{y.focus({preventScroll:true})}catch(e){}}),
+   more:k=>new Promise(res=>{const q=atlEl('div','atlagask');q.append(atlEl('b',null,'⏱ L\'agent a fait '+k+' actions (ta limite). Le laisser continuer ?'));const rw=atlEl('div','atlaib'),y=atlEl('button','chip on','Continuer ('+st.lim+' de plus)'),no=atlEl('button','chip','Arrêter ici');[y,no].forEach(b=>b.type='button');
+    const end=v=>{rw.remove();q.classList.add('done');res(v)};y.onclick=()=>end(true);no.onclick=()=>end(false);sig.addEventListener('abort',()=>end(false));rw.append(y,no);q.append(rw);box.append(q);scroll();try{y.focus({preventScroll:true})}catch(e){}})};
+  const call=(sys,msgs,signal)=>atlIaAsk(atlIaLoad(),sys,msgs,signal,ctx.nat);
+  let r;try{r=await atlAgRun(task,{ops,ui,signal:sig,call,sys:atlIaSystem(Object.assign({},c,{edit:'never'})),perm:st.perm,lim:st.lim,active:ctx.file&&ctx.file()?ctx.file().name:''})}
+  catch(e){r={err:e}}
+  ctl=null;P.bGo.disabled=false;P.bStop.hidden=true;if(wt)wt.remove();
+  const end=atlEl('div','atlagend');
+  if(r.err){end.append(atlEl('b',null,r.err.name==='AbortError'?'■ Arrêté.':'⚠ '+(typeof atlIaErr==='function'?atlIaErr(r.err):String(r.err.message||r.err))))}
+  else end.append(atlEl('b',null,r.stop?'■ Tâche arrêtée'+(r.why?' ('+r.why+')':'')+'.':'✓ Terminé.'),r.summary?atlEl('p',null,r.summary):'',atlEl('p','none',r.n+' action'+(r.n>1?'s':'')+(r.changed&&r.changed.length?' · fichiers changés : '+r.changed.join(', '):' · aucun fichier changé')));
+  const back=atlEl('button','chip','↩ Revenir avant cette tâche');back.type='button';back.title='Remet le projet comme il était avant cette tâche (l\'état actuel est gardé : tu pourras y revenir)';
+  back.onclick=async()=>{if(!(await P.sure('Remettre le projet comme avant la tâche « '+task.slice(0,60)+' » ? Tous les changements faits depuis (par toi ou l\'agent) seront retirés. L\'état actuel est gardé : tu pourras y revenir.','Revenir')))return;
+   const now=ops.snap();if(!ops.restore(snap)){P.msg('Ce point de retour appartient à un autre projet.');return}back.remove();const fw=atlEl('button','chip','↪ Annuler le retour');fw.type='button';fw.onclick=async()=>{if(!(await P.sure('Revenir à l\'état d\'après la tâche ?','Oui')))return;ops.restore(now);fw.remove();P.msg('État d\'après la tâche remis.')};end.append(fw);P.msg('Projet remis comme avant la tâche.')};
+  end.append(back);box.append(end);scroll()};
+ return {on:()=>st.on,run,stop:()=>{if(ctl)ctl.abort()},busy:()=>!!ctl}}
 // Quelle langue a ce code ? d'abord l'étiquette du bloc (```css), sinon on devine.
 function atlCodeKind(code,lang){const l=String(lang||'').trim().toLowerCase();if(/^(html?|xml|svg|xhtml|vue)$/.test(l))return 'html';if(/^(css|scss|sass|less)$/.test(l))return 'css';if(/^(js|javascript|jsx|mjs|es6|node)$/.test(l))return 'js';
  // pas de langue (ou « text », « code »…) : on regarde le code lui-même (sans les commentaires)
@@ -1747,18 +2184,18 @@ const atlIaNameOk=n=>{n=String(n||'');return !!n&&n.length<=80&&!/^\/|\/$|(^|\/)
 function atlIaPlan(files,edits){const cur=Object.assign({},files),res=[];
  edits.forEach(e=>{if(e.kind==='create'){if(!atlIaNameOk(e.file))res.push({file:e.file,kind:'create',ok:false,why:'nom de fichier refusé'});else if(cur[e.file]!=null)res.push({file:e.file,kind:'create',ok:false,why:'ce fichier existe déjà (utilise « modifier »)'});else if(e.content.length>200000)res.push({file:e.file,kind:'create',ok:false,why:'trop gros'});else{cur[e.file]=e.content;res.push({file:e.file,kind:'create',ok:true,before:null,after:e.content})}return}
   if(cur[e.file]==null||typeof cur[e.file]!=='string'){res.push({file:e.file,kind:'patch',ok:false,why:'fichier introuvable dans le projet'});return}
-  if(!e.pairs.length){const sm=e.full!=null?atlIaSmart(e.file,cur[e.file],e.full):null;if(sm){res.push({file:e.file,kind:'patch',ok:true,before:cur[e.file],after:sm.src,pairs:sm.pairs,smart:true});cur[e.file]=sm.src}else res.push({file:e.file,kind:'patch',ok:false,why:e.full!=null?'le robot n\'a pas dit quel code remplacer':'format non reconnu'});return}
+  if(!e.pairs.length){const sm=e.full!=null?atlIaSmart(e.file,cur[e.file],e.full):null;if(sm){res.push({file:e.file,kind:'patch',ok:true,before:cur[e.file],after:sm.src,pairs:sm.pairs,smart:true});cur[e.file]=sm.src}else res.push({file:e.file,kind:'patch',ok:false,why:e.full!=null?'l\'agent n\'a pas dit quel code remplacer':'format non reconnu'});return}
   let src=cur[e.file],why='';for(const q of e.pairs){const r=atlIaReplace(src,q.a,q.b);if(r.err){why=r.err;break}src=r.src}
   if(why)res.push({file:e.file,kind:'patch',ok:false,why,pairs:e.pairs});else{res.push({file:e.file,kind:'patch',ok:true,before:cur[e.file],after:src,pairs:e.pairs});cur[e.file]=src}});
  return res}
 function atlIaLoad(){let c={};try{c=JSON.parse(localStorage.getItem('atl-ia')||'{}')||{}}catch(e){c={}}const sh=atlIaShared();c.p=ATL_IA_P[c.p]?c.p:'anthropic';c.keys=c.keys&&typeof c.keys==='object'?c.keys:{};c.models=c.models&&typeof c.models==='object'?c.models:{};c.mode=ATL_IA_MODES[c.mode]?c.mode:'souple';c.edit=ATL_IA_EDIT[c.edit]?c.edit:'ask';if(sh){const g=sh.get()||{};sh.names.forEach(k=>{const v=(g.keys||{})[k];if(v&&!(sh.ro&&(c.keys[k]||'').trim()))c.keys[k]=v;const m=(g.models||{})[k];if(m&&!(sh.ro&&c.models[k]))c.models[k]=m});
-  // sur le site : l'Atelier utilise le même service que le robot du site
+  // sur le site : l'Atelier utilise le même service que l'agent du site
   if(g.p&&ATL_IA_P[g.p]&&!(sh.ro&&(c.keys[c.p]||'').trim()))c.p=g.p;if(!sh.ro&&g.mode&&ATL_IA_MODES[g.mode])c.mode=g.mode;if(!sh.ro&&typeof g.extra==='string')c.extra=g.extra}
  if(typeof c.extra!=='string')c.extra='';
  // pas de clé pour ce service mais une clé pour un autre : on prend celui-là (au lieu de redemander une clé)
  if(!(c.keys[c.p]||'').trim()){const o=Object.keys(ATL_IA_P).find(k=>(c.keys[k]||'').trim());if(o)c.p=o}
  return c}
-// Clés partagées : sur le site, ce sont celles du robot du site (« ai-cfg ») ; dans l'application, un magasin chiffré commun (pont donné par atelier.js).
+// Clés partagées : sur le site, ce sont celles de l'agent du site (« ai-cfg ») ; dans l'application, un magasin chiffré commun (pont donné par atelier.js).
 let ATL_KEYS=null;const atlIaBridge=k=>{ATL_KEYS=k||null};
 const ATL_IA_SHARE=['anthropic','openai','gemini','openrouter'];
 // Services du site → services de l'Atelier. OpenRouter du site = OpenRouter de l'Atelier ; les autres services perso du site (Mistral, Groq…) apparaissent dans l'Atelier « (du site) ».
@@ -1796,7 +2233,7 @@ async function atlIaCall(c,sys,msgs,signal,nat){const p=c.p,key=(c.keys[p]||'').
  if(st<200||st>=300){const m=j&&(j.error&&(j.error.message||j.error)||j.message)||'';const e=new Error('HTTP'+st);e.status=st;e.svc=pr.n;e.detail=typeof m==='string'?m:JSON.stringify(m);throw e}
  let t='';if(j){if(p==='anthropic')t=(j.content||[]).map(b=>b.text||'').join('');else if(p==='gemini')t=(((j.candidates||[])[0]||{}).content&&j.candidates[0].content.parts||[]).map(x=>x.text||'').join('');else t=(((j.choices||[])[0]||{}).message||{}).content||''}
  if(!t)throw new Error('La réponse est vide : essaie un autre modèle dans ⚙ Réglages.');return t}
-// Envoie avec relais. Dans le site : exactement le moteur du robot du site (mêmes services, modèles, relais).
+// Envoie avec relais. Dans le site : exactement le moteur de l'agent du site (mêmes services, modèles, relais).
 // Seul : le service choisi d'abord, puis les autres services qui ont une clé si celui-ci refuse (clé, quota, réseau, modèle).
 // Lire un fichier joint : texte → texte ; image → base64 (réduite à 1600 px) ; PDF → base64 ; Word/Excel → leur texte.
 async function atlIaReadAtt(f){const n=f.name,low=n.toLowerCase(),b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
@@ -1837,10 +2274,12 @@ function atlIaPanel(ctx){const root=atlEl('aside','atlai');root.hidden=true;root
  let c=atlIaLoad(),ctl=null,atts=[],chatId=(()=>{const id=CHATS.acur();return id&&CHATS.get(id)?id:''})();
  const msgsOf=()=>{const ch=chatId&&CHATS.get(chatId);return ch?ch.m:[]};
  const note=t=>{const p=atlEl('p','atlain',t);log.append(p);log.scrollTop=log.scrollHeight;return p};
+ // 🛠 mode agent (agent.js) : bascule Discussion / Agent au-dessus de la zone de saisie
+ const AG=typeof atlAgentUI==='function'?atlAgentUI({ctx,log,form,ta,bGo,bStop,jo,qa,note:t=>note(t),msg:t=>ctx.msg(t),sure:(m,l)=>ctx.sure(m,l)}):null;
  const code=(txt,lang,prev)=>{const w=atlEl('div','atlaic'),pre=atlEl('pre'),cd=atlEl('code',null,txt);pre.append(cd);pre.tabIndex=0;pre.setAttribute('aria-label','Code proposé');const bar=atlEl('div','atlaib');
   const mk=(t,tt,fn)=>{const b=atlEl('button','chip',t);b.type='button';b.title=tt;b.setAttribute('aria-label',tt);b.onclick=fn;bar.append(b)};
   mk('📋 Copier','Copier ce code',()=>{try{navigator.clipboard.writeText(txt).then(()=>ctx.msg('Copié'),()=>ctx.msg('Copie impossible'))}catch(e){ctx.msg('Copie impossible')}});
-  // ⇄ Remplacer : le robot propose une nouvelle version d'un code qui existe déjà (même règle CSS, même fonction, même élément, ou l'ancien code cité juste avant)
+  // ⇄ Remplacer : l'agent propose une nouvelle version d'un code qui existe déjà (même règle CSS, même fonction, même élément, ou l'ancien code cité juste avant)
   {const rp=ctx.replacePlan?ctx.replacePlan(txt,lang,prev||[]):null;if(rp)mk('⇄ Remplacer dans '+rp.f.split('/').pop(),'Remplacer dans '+rp.f.split('/').pop()+' : '+rp.what+' (ligne '+rp.line+')',()=>ctx.applyReplace(rp))}
   {const pl=ctx.insertPlan?ctx.insertPlan(txt,lang):null;
    if(pl&&pl.f){mk('↧ Insérer dans '+pl.f.split('/').pop(),'Insérer dans '+pl.f.split('/').pop()+' : au bon endroit'+(pl.create?' (nouveau fichier, relié à la page)':''),()=>ctx.smartInsert(txt,lang));const m=atlEl('button','chip atlaiwh','▾');m.type='button';m.title='Choisir où insérer ce code';m.setAttribute('aria-label',m.title);m.setAttribute('aria-haspopup','menu');m.onclick=()=>ctx.insertMenu(m,txt,lang);bar.append(m)}
@@ -1874,7 +2313,7 @@ function atlIaPanel(ctx){const root=atlEl('aside','atlai');root.hidden=true;root
  const addAtt=async fl=>{for(const f of [...fl]){if(atts.length>=4){ctx.msg('4 fichiers maximum par message.');break}
    try{const r=await atlIaReadAtt(f);if(r.err){ctx.msg(r.err);continue}atts.push(r)}catch(e){ctx.msg('« '+f.name+' » n\'a pas pu être lu.')}}drawAtt()};
  bAt.onclick=()=>fiA.click();fiA.onchange=async()=>{await addAtt(fiA.files);fiA.value=''};
- // glisser-déposer un fichier sur le robot, ou coller une capture (Ctrl+V)
+ // glisser-déposer un fichier sur l'agent, ou coller une capture (Ctrl+V)
  let dd=0;const hasF=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
  root.addEventListener('dragenter',e=>{if(hasF(e)){dd++;root.classList.add('atldrop')}});root.addEventListener('dragleave',()=>{dd=Math.max(0,dd-1);if(!dd)root.classList.remove('atldrop')});
  root.addEventListener('dragover',e=>{if(hasF(e))e.preventDefault()});root.addEventListener('drop',e=>{if(!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();e.stopPropagation();dd=0;root.classList.remove('atldrop');addAtt(e.dataTransfer.files)});
@@ -1896,11 +2335,11 @@ function atlIaPanel(ctx){const root=atlEl('aside','atlai');root.hidden=true;root
    const n=ctx.apply(gp.map(x=>({file:x.file,src:x.after,created:x.kind==='create'})));head.textContent='✓ Modifications appliquées ('+n+' fichier'+(n>1?'s':'')+')';done();const bu=atlEl('button','chip','↶ Annuler');bu.type='button';bu.onclick=()=>{if(ctx.undo()){head.textContent='↶ Modifications annulées';done();refreshUndo()}};bar.append(bu);refreshUndo()};
   if(good.length&&ctx.preview){const pv=atlEl('button','chip','👁 Voir l\'aperçu avant/après');pv.type='button';pv.onclick=()=>ctx.preview(good.map(x=>({file:x.file,after:x.after})));bar.append(pv)}
   if(good.length){const ok=atlEl('button','chip on',plan.some(x=>!x.ok)?'Appliquer ce qui est possible':'✓ Appliquer'),no=atlEl('button','chip','Refuser');ok.type='button';no.type='button';ok.onclick=doApply;no.onclick=()=>{head.textContent='Modifications refusées';box.querySelectorAll('.atlaid').forEach(e=>e.remove());done()};bar.append(ok,no)}
-  if(plan.some(x=>!x.ok)){const ag=atlEl('button','chip','↻ Redemander au bon format');ag.type='button';ag.title='Demande au robot de réécrire ses modifications avec le format que l\'Atelier sait appliquer';ag.onclick=()=>{ag.disabled=true;send('Ta modification pour '+plan.filter(x=>!x.ok).map(x=>x.file).join(', ')+' n\'a pas pu être appliquée ('+plan.filter(x=>!x.ok).map(x=>x.why).join(' ; ')+'). Réécris-la exactement dans ce format, un bloc par fichier :\n[[modifier chemin/fichier.ext]]\n<<<<<<< CHERCHE\n(texte actuel, copié exactement)\n=======\n(nouveau texte)\n>>>>>>> REMPLACE\n[[fin]]')};bar.append(ag)}
+  if(plan.some(x=>!x.ok)){const ag=atlEl('button','chip','↻ Redemander au bon format');ag.type='button';ag.title='Demande à l\'agent de réécrire ses modifications avec le format que l\'Atelier sait appliquer';ag.onclick=()=>{ag.disabled=true;send('Ta modification pour '+plan.filter(x=>!x.ok).map(x=>x.file).join(', ')+' n\'a pas pu être appliquée ('+plan.filter(x=>!x.ok).map(x=>x.why).join(' ; ')+'). Réécris-la exactement dans ce format, un bloc par fichier :\n[[modifier chemin/fichier.ext]]\n<<<<<<< CHERCHE\n(texte actuel, copié exactement)\n=======\n(nouveau texte)\n>>>>>>> REMPLACE\n[[fin]]')};bar.append(ag)}
   box.append(bar);log.append(box);log.scrollTop=log.scrollHeight;
   if(c.edit==='auto'&&!(ctx.isDisk&&ctx.isDisk())&&good.length&&good.length===plan.length&&!good.some(x=>x.kind==='create'))doApply()}
  let sendFiles=[],sendThumbs=[];
- const send=async(q,opt)=>{const regen=!!(opt&&opt.regen);q=String(q||'').trim();if((!q&&!regen)||ctl)return;c=atlIaLoad();if(!(c.keys[c.p]||'').trim()&&!(typeof AI!=='undefined'&&AI&&AI.chain&&AI.chain().length)){set.hidden=false;bSet.setAttribute('aria-expanded','true');drawSet();note('Colle d\'abord ta clé API dans les réglages ci-dessus.');return}
+ const send=async(q,opt)=>{const regen=!!(opt&&opt.regen);q=String(q||'').trim();if((!q&&!regen)||ctl)return;if(AG&&AG.on()&&!regen){if(AG.busy())return;c=atlIaLoad();if(!(c.keys[c.p]||'').trim()&&!(typeof AI!=='undefined'&&AI&&AI.chain&&AI.chain().length)){set.hidden=false;bSet.setAttribute('aria-expanded','true');drawSet();note('Ajoute d\'abord une clé API dans ⚙ pour que l\'agent puisse travailler.');return}AG.run(q);return}c=atlIaLoad();if(!(c.keys[c.p]||'').trim()&&!(typeof AI!=='undefined'&&AI&&AI.chain&&AI.chain().length)){set.hidden=false;bSet.setAttribute('aria-expanded','true');drawSet();note('Colle d\'abord ta clé API dans les réglages ci-dessus.');return}
   let ub=null;if(!regen){const f=sc.value==='file'?ctx.file():null;let full=q;if(f){full+='\n\n[Fichier ouvert : '+f.name+(f.text.length>20000?' — début seulement':'')+']\n```\n'+f.text.slice(0,20000)+'\n```';if(f.problems&&f.problems.length)full+='\nProblèmes détectés :\n'+f.problems.slice(0,8).map(x=>'- '+(x.line?'ligne '+x.line+' : ':'')+x.msg).join('\n')}
    const fl=ctx.files?ctx.files():null;if(sc.value==='all'&&fl){let budget=60000;const act=ctx.file()&&ctx.file().name;Object.keys(fl).sort((a,b)=>(a===act?-1:b===act?1:0)).forEach(n=>{if(budget<=0)return;const t=fl[n].slice(0,Math.min(budget,20000));budget-=t.length;full+='\n\n[Fichier : '+n+(t.length<fl[n].length?' — début seulement':'')+']\n```\n'+t+'\n```'})}
    atts.forEach(a=>{if(a.file)full+='\n\n['+(a.file.t==='image'?'Image jointe':'PDF joint')+' : '+a.n+']';else full+='\n\n[Fichier joint : '+a.n+']\n```\n'+a.t.slice(0,100000)+'\n```'});sendFiles=atts.filter(a=>a.file).map(a=>Object.assign({name:a.n},a.file));sendThumbs=atts.filter(a=>a.thumb).map(a=>a.thumb);
@@ -1912,14 +2351,14 @@ function atlIaPanel(ctx){const root=atlEl('aside','atlai');root.hidden=true;root
   ctl=new AbortController();bGo.disabled=true;bStop.hidden=false;log.querySelectorAll('.atlacts').forEach(x=>x.remove());const w=note('… réponse en cours');
   try{const r=await atlIaAsk(c,atlIaSystem(c),hist,ctl.signal,ctx.nat),t=r.text;w.remove();if(r.fails&&r.fails.length)note('ℹ Réponse donnée par '+r.svc+'. Avant : '+r.fails.join(' ; '));const tag='Réponse de '+r.svc;CHATS.push(chatId,'assistant',t,tag);const pr=atlIaParse(t);say('assistant',t,tag);if(pr.edits.length)handleEdits(pr.edits)}
   catch(e){w.remove();if(!regen){const n=msgsOf().length;if(n&&msgsOf()[n-1].r==='user'){CHATS.cut(chatId,n-1);if(!CHATS.get(chatId)){chatId='';CHATS.acur('')}}if(ub)ub.remove()}note('⚠ '+(!ctx.nat&&typeof AI!=='undefined'&&AI&&typeof AI.err==='function'&&e&&e.message!=='NET'&&!e.svc?AI.err(e):atlIaErr(e))+(hadFiles?' — Tes services n\'acceptent peut-être pas les images/PDF : Claude, Gemini (clé gratuite) et ChatGPT les lisent ; sur OpenRouter, choisis un modèle « vision ».':''))}finally{ctl=null;bGo.disabled=false;bStop.hidden=true;marks()}};
- form.onsubmit=e=>{e.preventDefault();const q=ta.value;ta.value='';send(q)};ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}};bStop.onclick=()=>{if(ctl)ctl.abort()};
+ form.onsubmit=e=>{e.preventDefault();const q=ta.value;ta.value='';send(q)};ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}};bStop.onclick=()=>{if(ctl)ctl.abort();if(AG)AG.stop()};
  [['Explique ce fichier','Explique-moi simplement ce fichier, étape par étape, comme à un débutant.'],['Corrige les erreurs','Cherche les erreurs dans ce fichier et explique comment les corriger.'],['Améliore','Que pourrais-je améliorer dans ce fichier (lisibilité, bonnes pratiques) ? Reste simple.']].forEach(([t,q])=>{const b=atlEl('button','chip',t);b.type='button';b.onclick=()=>{if(sc.value==='none')sc.value='file';send(q)};qa.append(b)});
  function drawSet(){set.textContent='';c=atlIaLoad();const row=(lab,el)=>{const l=atlEl('label',null,lab+' ');l.append(el);set.append(l);return el};
   const sp=atlEl('select');sp.setAttribute('aria-label','Service d\'IA');Object.keys(ATL_IA_P).forEach(p=>{const o=atlEl('option',null,ATL_IA_P[p].n);o.value=p;sp.append(o)});sp.value=c.p;row('Service',sp);
   const ki=atlEl('input');ki.type='password';ki.autocomplete='off';ki.spellcheck=false;ki.setAttribute('aria-label','Clé API');row('Clé API',ki);
   const mi=atlEl('input');mi.spellcheck=false;mi.setAttribute('aria-label','Modèle');row('Modèle',mi);
   const sm=atlEl('select');sm.setAttribute('aria-label','Mode tuteur');Object.keys(ATL_IA_MODES).forEach(m=>{const o=atlEl('option',null,ATL_IA_MODES[m]);o.value=m;sm.append(o)});sm.value=c.mode;row('Mode',sm);
-  const tx=atlEl('textarea');tx.rows=2;tx.maxLength=1500;tx.value=c.extra||'';tx.placeholder='Ex. : réponds toujours avec un petit exemple.';tx.setAttribute('aria-label','Consignes supplémentaires');row('Consignes supplémentaires (aussi pour le robot du site)',tx);
+  const tx=atlEl('textarea');tx.rows=2;tx.maxLength=1500;tx.value=c.extra||'';tx.placeholder='Ex. : réponds toujours avec un petit exemple.';tx.setAttribute('aria-label','Consignes supplémentaires');row('Consignes supplémentaires (aussi pour l\'agent du site)',tx);
   const se=atlEl('select');se.setAttribute('aria-label','Modifier le code');Object.keys(ATL_IA_EDIT).forEach(m=>{const o=atlEl('option',null,ATL_IA_EDIT[m]);o.value=m;se.append(o)});se.value=c.edit;row('Modifier le code',se);const sn=atlEl('p','none','');set.append(sn);
   const strictNote=()=>{const st=sm.value==='strict';se.disabled=st;sn.textContent=st?'Mode tuteur strict : l\'IA explique et guide, elle ne modifie pas ton code. Passe en « souple » ou « libre » pour l\'autoriser.':''};sm.addEventListener('change',strictNote);strictNote();
   const fill=()=>{ki.value=c.keys[sp.value]||'';mi.value=c.models[sp.value]||'';mi.placeholder=ATL_IA_P[sp.value].model+' (par défaut)'};fill();sp.onchange=()=>{c.keys[c.p]=ki.value.trim();c.models[c.p]=mi.value.trim();c.p=sp.value;fill()};
@@ -2208,7 +2647,10 @@ function atlDesign(A){
  const bU=btn('↶','chip','Annuler (Ctrl+Z)',()=>doUndo()),bR=btn('↷','chip','Rétablir (Ctrl+Y)',()=>doRedo());
  const bLay=btn('Calques','chip atldmob','Calques et blocs à ajouter',()=>{dz.classList.toggle('lopen')});
  bar.append(bLay,devs,wlab,pg,E('span','atldsp'),modeSeg,bU,bR);
- const stage=E('div','atldst'),wrap=E('div','atldwr'),fr=E('iframe','atldfr');fr.setAttribute('sandbox','allow-same-origin allow-scripts allow-forms');fr.title='Ta page en mode Design';wrap.append(fr);stage.append(wrap);
+ const stage=E('div','atldst'),wrap=E('div','atldwr'),fr=E('iframe','atldfr');
+ // SÉCURITÉ : en mode Design, le JavaScript de la page ne tourne pas (pas de allow-scripts) : l'Atelier garde la main sur la page
+ // pour la modifier, et aucun script de la page ne peut lire les clés ou les projets. Le JS se voit dans l'Aperçu (isolé).
+ fr.setAttribute('sandbox','allow-same-origin');fr.title='Ta page en mode Design';wrap.append(fr);stage.append(wrap);
  const band=E('div','atldband');band.hidden=true;band.setAttribute('role','status');band.setAttribute('aria-live','polite');
  dc.append(bar,stage,band);dz.append(dl,dc,dr);
  const drawDevs=()=>{devs.textContent='';Object.keys(ATL_DDEV).forEach(k=>{const b=btn(ATL_DDEV[k].t,'atldsb');b.setAttribute('aria-pressed',String(D.dev===k));b.onclick=()=>{D.dev=k;D.scope=k;A.save();drawDevs();fit();drawInsp()};devs.append(b)});
@@ -2236,7 +2678,10 @@ function atlDesign(A){
  // ---------- aperçu ----------
  let sy=0;
  const reload=()=>{if(!on)return;page=pickPage();linkCss();tree=atlTree(html());try{if(win)sy=win.scrollY}catch(e){}fr.srcdoc=page?atlBuild(files(),page):'<p style="font:16px system-ui;padding:16px">Crée d\'abord une page HTML (index.html).</p>';drawPages();drawLeft();drawInsp()};
- fr.addEventListener('load',()=>{try{doc=fr.contentDocument;win=fr.contentWindow}catch(e){doc=win=null}if(!doc)return;install();try{win.scrollTo(0,sy)}catch(e){}if(pos>=0&&!el())pos=-1;paint();drawInsp();force()});
+ fr.addEventListener('load',()=>{try{doc=fr.contentDocument;win=fr.contentWindow}catch(e){doc=win=null}if(!doc)return;
+  // les scripts de la page ne tournent pas ici : l'outil qui retrouve les règles CSS d'un élément est lancé depuis l'Atelier, sur la page
+  if(!win.__atlFind){try{const W={addEventListener(){}};(new Function('window','document','parent','CSS','matchMedia','('+atlRulesMain.toString()+')()'))(W,doc,{postMessage(){}},win.CSS,q=>win.matchMedia(q));win.__atlFind=W.__atlFind}catch(e){}}
+  install();try{win.scrollTo(0,sy)}catch(e){}if(pos>=0&&!el())pos=-1;paint();drawInsp();force()});
  const el=()=>{if(!doc||pos<0)return null;return doc.querySelector('[data-atl-pos="'+pos+'"]')};
  const hot=()=>{if(!doc||!cf)return reload();const st=doc.querySelector('style[data-atl-css="'+(window.CSS&&CSS.escape?CSS.escape(cf):cf)+'"]');if(!st)return reload();st.textContent=atlCssUrls(files()[cf],cf,files());force();requestAnimationFrame(()=>{paint();drawInsp(true)})};
  // repères dessinés DANS la page (pointillés au survol, cadre bleu, marges en orange, espace intérieur en vert)
@@ -2643,6 +3088,28 @@ function atlImgMap(doc,files,path){const js=[...doc.querySelectorAll('script')].
 const ATL_MOD=/Mac|iPhone|iPad/.test(navigator.platform||'')?'⌘':'Ctrl';
 const ATL_KB={undo:ATL_MOD+'+Z',redo:ATL_MOD+'+Y',save:ATL_MOD+'+S',ouvrir:ATL_MOD+'+P',chercher:ATL_MOD+'+Maj+F',split:ATL_MOD+'+\\',format:'Maj+Alt+F',plus:ATL_MOD+'+Maj+P'};
 // adresse « de base » des pages de l'aperçu : https://ton-site/…/__apercu__/dossier/ (les chemins relatifs s'y résolvent, comme sur un serveur)
+// ✅ Vérifier ma page : ce qui se regarde DANS la page (exécuté dans l'aperçu, qui est isolé de l'Atelier)
+function atlPageCheckMain(){const d=document,w=window;if(!d.body)return null;
+ const lum=c=>{const m=/rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[, /]+([\d.]+))?/.exec(c||'');if(!m)return null;const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return {l:0.2126*f(+m[1])+0.7152*f(+m[2])+0.0722*f(+m[3]),a:m[4]==null?1:+m[4]}};
+const R=[];const pos=el=>{const x=el&&el.closest&&el.closest('[data-atl-pos]');return x?+x.getAttribute('data-atl-pos'):null};
+  const add=(ok,t,how,el)=>R.push({ok,t,how,p:el?pos(el):null});const vis=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0};const nm=el=>((el.getAttribute('aria-label')||'')+(el.textContent||'')+(el.querySelector('img[alt]')?el.querySelector('img[alt]').alt:'')).trim();
+  const ht=d.documentElement;add(!!(ht.getAttribute('lang')||'').trim(),'La page dit sa langue (<html lang="fr">)','Mets lang="fr" dans la balise <html>. Les lecteurs d\'écran lisent alors avec le bon accent.');
+  add(!!(d.title||'').trim(),'La page a un titre (<title>)','Dans <head>, écris <title>Le nom de ta page</title> : c\'est le texte de l\'onglet.');
+  add(!!d.querySelector('meta[name=viewport]'),'La page est prévue pour le téléphone (meta viewport)','Dans <head> : <meta name="viewport" content="width=device-width, initial-scale=1">');
+  const h1=d.querySelectorAll('h1');add(h1.length===1,h1.length?'Un seul grand titre <h1>':'Un grand titre <h1>',h1.length>1?'Il y a '+h1.length+' <h1> : garde-en un seul (le titre de la page), les autres en <h2>.':'Ajoute un <h1> : le titre principal de la page.',h1[1]||null);
+  let prev=0,skip=null;d.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(h=>{const n=+h.tagName[1];if(prev&&n>prev+1&&!skip)skip=h;prev=n});add(!skip,'Les titres se suivent dans l\'ordre (h1 → h2 → h3)',skip?'Un <'+skip.tagName.toLowerCase()+'> arrive sans le niveau juste au-dessus. Ne saute pas de niveau : h2 avant h3.':'',skip);
+  const noAlt=[...d.querySelectorAll('img')].filter(i=>!i.hasAttribute('alt'));add(!noAlt.length,'Chaque image a un texte alt',noAlt.length+' image(s) sans alt. Ajoute alt="ce que montre l\'image" (ou alt="" si elle est juste décorative).',noAlt[0]);
+  const lnk=[...d.querySelectorAll('a[href]')].filter(a=>!nm(a));add(!lnk.length,'Chaque lien a un texte',lnk.length+' lien(s) sans texte : écris un mot entre <a> et </a>, ou aria-label="…" si c\'est une icône.',lnk[0]);
+  const bt=[...d.querySelectorAll('button')].filter(b=>!nm(b)&&!(b.getAttribute('title')||'').trim());add(!bt.length,'Chaque bouton a un texte',bt.length+' bouton(s) sans texte : écris un mot dedans, ou aria-label="…" si c\'est une icône.',bt[0]);
+  const fl=[...d.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]),select,textarea')].filter(i=>!(i.labels&&i.labels.length)&&!(i.getAttribute('aria-label')||'').trim()&&!i.getAttribute('aria-labelledby'));
+  add(!fl.length,'Chaque champ a une étiquette (<label>)',fl.length+' champ(s) sans étiquette : <label for="id-du-champ">Texte</label> (le placeholder ne suffit pas).',fl[0]);
+  const ids={};let dup=null;d.querySelectorAll('[id]').forEach(e=>{if(ids[e.id]&&!dup)dup=e;ids[e.id]=1});add(!dup,'Chaque id n\'est utilisé qu\'une fois',dup?'L\'id « '+dup.id+' » est utilisé plusieurs fois : un id doit être unique (pour plusieurs éléments, utilise une class).':'',dup);
+  // contraste du texte sur son fond
+  let bad=null,ratio=0;const bgOf=el=>{for(let e=el;e;e=e.parentElement){const c=lum(w.getComputedStyle(e).backgroundColor);if(c&&c.a>0.5)return c;if(w.getComputedStyle(e).backgroundImage!=='none')return null}return {l:1,a:1}};
+  for(const el of d.body.querySelectorAll('*')){if(bad)break;if(!vis(el)||/^(SCRIPT|STYLE|svg|IMG)$/i.test(el.tagName))continue;const own=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());if(!own)continue;
+   const cs=w.getComputedStyle(el),fg=lum(cs.color),bg=bgOf(el);if(!fg||!bg)continue;const r=(Math.max(fg.l,bg.l)+0.05)/(Math.min(fg.l,bg.l)+0.05),big=parseFloat(cs.fontSize)>=24||(parseFloat(cs.fontSize)>=18.6&&+cs.fontWeight>=700);if(r<(big?3:4.5)){bad=el;ratio=r}}
+  add(!bad,'Le texte se lit bien sur son fond (contraste)',bad?'« '+bad.textContent.trim().slice(0,40)+' » : contraste '+ratio.toFixed(1)+' (il faut au moins '+(parseFloat(w.getComputedStyle(bad).fontSize)>=24?'3':'4,5')+'). Fonce le texte ou éclaircis le fond.':'',bad);
+ return R}
 function atlPfx(){if(window.ATL_PFX)return window.ATL_PFX;try{return String(location.href).replace(/[#?].*$/,'').replace(/[^/]*$/,'')+'__apercu__/'}catch(e){return 'https://apercu.invalid/__apercu__/'}}
 // lire location.search / location.href dans l'aperçu : la page n'a pas de vraie adresse, on lui donne celle qu'elle aurait sur un serveur
 function atlLocCode(code){if(!/location/.test(code))return code;const L='(?<![\\w$.])(?<!(?:let|const|var)\\s+)(?:(?:window|self|globalThis|document)\\s*\\.\\s*)?location';
@@ -2665,10 +3132,21 @@ function atlViewHtml(name,u,k,back){var e=function(t){return String(t).replace(/
 function atl404Html(what){var e=String(what).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>404 · Page introuvable</title></head><body><div style="font:15px system-ui,sans-serif;padding:16px"><h1 style="font-size:20px">404 · Page introuvable</h1><p>Ta page veut ouvrir <b>'+e+'</b>, mais ce fichier n\'existe pas dans le projet. Vérifie le nom (majuscules et extension comprises).</p></div></body></html>'}
 // afficher une page dans un cadre : avec <!DOCTYPE html> → srcdoc ; sans → document.write dans une page vierge, pour que le navigateur
 // l'affiche « à l'ancienne » comme en ligne (un srcdoc est toujours en mode moderne).
-function atlShow(fx,H){if(/^\s*<!doctype/i.test(H)){fx.srcdoc=H;return}
- // retirer puis remettre le cadre = une page vierge toute neuve (lisible même hors ligne), dans laquelle on écrit
- var p=fx.parentNode,n=fx.nextSibling;fx.removeAttribute('srcdoc');fx.removeAttribute('src');if(p){p.removeChild(fx);p.insertBefore(fx,n)}
- var d=null;try{d=fx.contentDocument}catch(e){}if(!d)return;d.open();d.write(H);d.close()}
+function atlShow(fx,H){
+ // un cadre isolé ajouterait une étape d'historique à chaque changement (« Retour » ferait défiler les anciennes versions) :
+ // on le retire puis on le remet → cadre tout neuf, rien dans l'historique
+ var p=fx.parentNode,n=fx.nextSibling,old=fx._atlBlob;if(p&&fx._atlUsed)p.removeChild(fx);fx._atlUsed=1;fx._atlH=H;
+ if(/^\s*<!doctype/i.test(H)){fx.removeAttribute('src');fx.srcdoc=H;fx._atlBlob=null}
+ // sans doctype : un vrai document (blob) → le navigateur l'affiche « à l'ancienne », comme en ligne
+ else{var u=URL.createObjectURL(new Blob([H],{type:'text/html'}));fx._atlBlob=u;fx.removeAttribute('srcdoc');fx.src=u}
+ if(p&&!fx.parentNode)p.insertBefore(fx,n);if(old)setTimeout(function(){URL.revokeObjectURL(old)},10000)}
+// ce qu'une page de l'aperçu a rangé dans « son » localStorage (préfixe du projet), donné à la page au démarrage
+function atlPageStore(ns){var o={l:{},s:{}},n=0;[['l',window.localStorage],['s',window.sessionStorage]].forEach(function(x){try{var st=x[1],pre=ns+':';for(var i=0;i<st.length;i++){var k=st.key(i);if(k&&k.indexOf(pre)===0){var v=st.getItem(k);n+=k.length+v.length;if(n<2e6)o[x[0]][k.slice(pre.length)]=v}}}catch(e){}});return o}
+// une écriture demandée par la page : toujours sous « atl-page:<projet>: », taille limitée (la page ne peut pas toucher le reste)
+function atlPageStoreWrite(ns,m){try{if(!m||!/^atl-page:[\w-]+$/.test(ns))return;var st=m.s==='s'?window.sessionStorage:window.localStorage,pre=ns+':';
+ if(m.op==='clear'){var ks=[];for(var i=0;i<st.length;i++){var k=st.key(i);if(k&&k.indexOf(pre)===0)ks.push(k)}ks.forEach(function(k){st.removeItem(k)});return}
+ var key=pre+String(m.k).slice(0,500);if(m.op==='del'){st.removeItem(key);return}
+ if(m.op==='set'){var v=String(m.v),tot=0;for(var j=0;j<st.length;j++){var k2=st.key(j);if(k2&&k2.indexOf(pre)===0&&k2!==key)tot+=k2.length+(st.getItem(k2)||'').length}if(tot+key.length+v.length>2e6)return;st.setItem(key,v)}}catch(e){}}
 // ===== Aperçu « comme un vrai navigateur » : ce qu'il faut faire en plus parce que la page est assemblée dans un cadre (srcdoc) =====
 // @import "autre.css" : on met le contenu du fichier à la place (avec ses propres chemins url(…)), les @import de sites restent en tête
 function atlCssImports(css,base,files,depth,seen){seen=seen||{};const ext=[];
@@ -2681,21 +3159,37 @@ function atlModCode(code,base,files,memo,depth){return String(code).replace(/(\b
 function atlModUrl(files,path,memo,depth){memo=memo||{};if(memo[path])return memo[path];if((depth||0)>12)return '';memo[path]='data:text/javascript;charset=utf-8,'+encodeURIComponent('throw new Error("import en boucle : '+path+'")');
  const u='data:text/javascript;charset=utf-8,'+encodeURIComponent(atlLocCode(atlModCode(files[path],path,files,memo,depth))+'\n//# sourceURL='+path).replace(/'/g,'%27');memo[path]=u;return u}
 // scripts ajoutés au début de chaque page de l'aperçu
-function atlPrevMain(NS,LIVE,HASH,Q,PFX,PATH){
- var K=function(){try{return parent.__atlK||null}catch(e){return null}};
+function atlPrevMain(NS,LIVE,HASH,Q,PFX,PATH,ST,HTW){
+ // SÉCURITÉ : l'aperçu est dans un cadre isolé (une autre « origine ») : la page ne peut lire ni les clés ni les projets de l'Atelier.
+ // Tout passe par des messages ; l'Atelier vérifie et range lui-même ce que la page demande.
+ var tell=function(m){try{parent.postMessage(m,'*')}catch(e){}};
+ var K=function(){return {nav:function(u){tell({atlnav:u})},open:function(u){tell({atlopen:u});return null},file:function(r,o){tell({atlfile:r,o:o})}}};
+ if(HASH==='%%ATLH%%')HASH='';window.__atlHideTW=!!HTW;
  // adresse de la page « comme sur un serveur » : location.search (?q=…) et location.href
- try{if(Q===null)Q=parent.__atlQ||''}catch(e){Q=''}Q=Q||'';
+ if(Q==='%%ATLQ%%')Q='';Q=Q||'';
  window.__atlLoc=function(k){if(k==='search')return Q;return PFX+PATH.split('/').map(encodeURIComponent).join('/')+Q+(location.hash||'')};
  var nv=function(u){u=String(u);if(window.name==='atlmirror')return;if(u.charAt(0)==='#'){location.hash=u.slice(1);return}var abs='',k=K();try{abs=new URL(u,document.baseURI).href}catch(e){}
   if(abs&&abs.indexOf(PFX)===0&&k&&k.nav){k.nav(abs);return}try{parent.postMessage({atlnav:abs||u},'*')}catch(e){}};
  window.__atlNav={get href(){return window.__atlLoc('href')},set href(u){nv(u)},assign:function(u){nv(u)},replace:function(u){nv(u)},toString:function(){return window.__atlLoc('href')}};
- // 1) stockage : la page a SON localStorage (préfixé), elle ne voit pas (et ne peut pas effacer) celui de l'Atelier
- function mk(real){var P=NS+':';function keys(){var a=[];for(var i=0;i<real.length;i++){var k=real.key(i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length))}return a}
-  var api={getItem:function(k){return real.getItem(P+k)},setItem:function(k,v){real.setItem(P+k,String(v))},removeItem:function(k){real.removeItem(P+k)},clear:function(){keys().forEach(function(k){real.removeItem(P+k)})},key:function(i){var a=keys();return i>=0&&i<a.length?a[i]:null}};
-  return new Proxy(api,{get:function(t,k){if(k==='length')return keys().length;if(typeof k==='symbol'||k in t)return t[k];var v=real.getItem(P+k);return v===null?undefined:v},
-   set:function(t,k,v){if(typeof k==='symbol'||k in t)return true;real.setItem(P+k,String(v));return true},deleteProperty:function(t,k){real.removeItem(P+k);return true},
-   has:function(t,k){return k in t||real.getItem(P+String(k))!==null},ownKeys:function(){return keys()},getOwnPropertyDescriptor:function(t,k){var v=real.getItem(P+String(k));return v===null?undefined:{value:v,enumerable:true,configurable:true,writable:true}}})}
- try{var L=window.localStorage,S=window.sessionStorage;Object.defineProperty(window,'localStorage',{value:mk(L),configurable:true});Object.defineProperty(window,'sessionStorage',{value:mk(S),configurable:true})}catch(e){}
+ // 1) stockage : la page a SON localStorage (rangé par l'Atelier sous le nom du projet) : elle ne voit pas celui de l'Atelier
+ function mk(kind,init){var D={};try{Object.keys(init||{}).forEach(function(k){D[k]=String(init[k])})}catch(e){}
+  var put=function(op,k,v){if(window.name!=='atlmirror')tell({atlls:{s:kind,op:op,k:k,v:v}})};
+  var api={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(D,k)?D[k]:null},setItem:function(k,v){k=String(k);v=String(v);D[k]=v;put('set',k,v)},
+   removeItem:function(k){k=String(k);delete D[k];put('del',k)},clear:function(){D={};put('clear')},key:function(i){var a=Object.keys(D);return i>=0&&i<a.length?a[i]:null}};
+  return new Proxy(api,{get:function(t,k){if(k==='length')return Object.keys(D).length;if(typeof k==='symbol'||k in t)return t[k];return Object.prototype.hasOwnProperty.call(D,k)?D[k]:undefined},
+   set:function(t,k,v){if(typeof k==='symbol'||k in t)return true;api.setItem(k,v);return true},deleteProperty:function(t,k){api.removeItem(k);return true},
+   has:function(t,k){return k in t||Object.prototype.hasOwnProperty.call(D,k)},ownKeys:function(){return Object.keys(D)},getOwnPropertyDescriptor:function(t,k){return Object.prototype.hasOwnProperty.call(D,k)?{value:D[k],enumerable:true,configurable:true,writable:true}:undefined}})}
+ try{Object.defineProperty(window,'localStorage',{value:mk('l',ST&&ST.l),configurable:true})}catch(e){}
+ try{Object.defineProperty(window,'sessionStorage',{value:mk('s',ST&&ST.s),configurable:true})}catch(e){}
+ // cookies : en mémoire le temps de la page (un cadre isolé n'a pas le droit aux vrais)
+ try{var CK={};Object.defineProperty(document,'cookie',{configurable:true,get:function(){return Object.keys(CK).map(function(k){return k+'='+CK[k]}).join('; ')},
+  set:function(v){var p=String(v).split(';')[0],i=p.indexOf('=');if(i<0)return;var k=p.slice(0,i).trim(),val=p.slice(i+1).trim();if(/max-age=0|expires=thu, 01 jan 1970/i.test(v))delete CK[k];else CK[k]=val}})}catch(e){}
+ // en-tête de l'aperçu : titre et icône de la page
+ if(window.name!=='atlmirror'){var head=function(){var l=document.querySelector('link[rel~="icon"][href]');tell({atlhead:{t:(document.title||'').trim(),i:l?l.getAttribute('href'):''}})};
+  document.addEventListener('DOMContentLoaded',function(){head();if(document.head)new MutationObserver(head).observe(document.head,{subtree:true,childList:true,characterData:true})})}
+ // l'Atelier demande un calcul dans la page (ex. « Vérifier ma page ») : on le fait ici et on renvoie le résultat
+ addEventListener('message',function(e){if(e.source!==parent||!e.data||e.data.atlrpc==null||typeof e.data.code!=='string')return;var v;try{v=(0,eval)(e.data.code)}catch(x){v={err:String(x)}}
+  Promise.resolve(v).then(function(r){tell({atlrpc:e.data.atlrpc,v:r})},function(x){tell({atlrpc:e.data.atlrpc,v:{err:String(x)}})})});
  // 2) alert / confirm / prompt : vraies fenêtres ; pendant que tu tapes (aperçu relancé tout seul), elles attendent un bouton « ▶ L'afficher »
  var A=window.alert,C=window.confirm,Pr=window.prompt,WO=window.open,mirror=window.name==='atlmirror',bar=null;
  function act(){try{return !!(navigator.userActivation&&navigator.userActivation.isActive)}catch(e){return false}}
@@ -2774,9 +3268,9 @@ function atlBuild(files,path,depth){depth=depth||0;const src=files[path];if(src!
   else if(!r.endsWith(ATL_KEEP))a.setAttribute('data-atl-file',r)});
  // formulaire action="merci.html" : l'envoi ouvre cette page du projet
  doc.querySelectorAll('form[action]').forEach(f=>{const h=f.getAttribute('action')||'',r=atlFind(files,path,h.split(/[?#]/)[0]);if(r&&files[r]!=null&&/\.html?$/i.test(r))f.setAttribute('data-atl-form',r)});
- const shim='<script>(function(){var q=[],p=null;function flush(){if(!document.body||!q.length)return;if(!p){p=document.createElement("pre");p.id="__c";p.style.cssText="position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;margin:0;background:#111a2b;color:#cfe;font:12px/1.5 monospace;padding:8px;white-space:pre-wrap;z-index:2147483647";document.body.appendChild(p)}q.forEach(function(x){if(typeof x==="string")p.appendChild(document.createTextNode(x+"\\n"));else p.appendChild(x)});q=[]}function put(t,k){if(/browser build of Tailwind/.test(t)){try{if(parent!==window&&parent.ATL_HIDE_TW)return}catch(e){}t="ℹ Tailwind prévient : cette version sert à essayer. Pour mettre ton site en ligne, installe Tailwind (voir la fiche « Tailwind : installer et premiers pas »). Tu peux ignorer ce message, ou le cacher : ⚙ Réglages.";k="info"}q.push(t);flush();try{parent.postMessage({atllog:String(t),k:k||"log"},"*")}catch(e){}}["log","info","warn","error"].forEach(function(k){console[k]=function(){put((k==="log"?"":k+" : ")+Array.prototype.map.call(arguments,function(a){try{return typeof a==="object"?JSON.stringify(a):String(a)}catch(e){return String(a)}}).join(" "),k)}});window.addEventListener("error",function(e){var L=null;if(e.lineno){var M=window.__atlJM||[];for(var i=0;i<M.length;i++)if(e.lineno>=M[i][0]&&e.lineno<=M[i][1]){L={f:M[i][2],l:e.lineno-M[i][0]+1};break}}put("Erreur : "+e.message+(e.lineno?(L?" ("+L.f+", ligne "+L.l+")":" (ligne "+e.lineno+" de la page)"):""),"error");try{var bx=document.createElement("span");bx.style.cssText="display:inline-flex;gap:6px;margin:2px 0 6px";var mk=function(t,o){var b=document.createElement("button");b.type="button";b.textContent=t;b.style.cssText="font:12px system-ui,sans-serif;border:1px solid #2f4266;background:#1f2c45;color:#cfe;border-radius:999px;padding:3px 10px;cursor:pointer";b.onclick=function(){parent.postMessage(o,"*")};bx.appendChild(b)};mk("🤖 Expliquer cette erreur",{atlexplain:{m:String(e.message),f:L?L.f:"",l:L?L.l:0}});if(L)mk("→ Aller à la ligne",{atlgoline:{f:L.f,l:L.l}});q.push(bx);q.push("");flush()}catch(x){}});window.addEventListener("message",function(e){if(e.source!==parent||!e.data||typeof e.data.atleval!=="string")return;var r,ok=1;try{r=(0,eval)(e.data.atleval)}catch(x){r=x;ok=0}var t;try{t=ok?(typeof r==="object"&&r!==null?(r.nodeType?"<"+String(r.nodeName).toLowerCase()+">":JSON.stringify(r)):String(r)):"Erreur : "+(r&&r.message||r)}catch(x){t=String(r)}parent.postMessage({atlres:t,ok:ok,id:e.data.id},"*")});document.addEventListener("DOMContentLoaded",flush);var sel=false,last=null,hl=null;window.addEventListener("message",function(e){if(e.data&&typeof e.data.atlget==="number"){var all=document.getElementsByTagName("*"),t=null;for(var i=0;i<all.length;i++)if(all[i].getAttribute("data-atl-pos")===String(e.data.atlget)){t=all[i];break}if(!t)return;var c=getComputedStyle(t),sd=function(k){var a=[c[k+"Top"],c[k+"Right"],c[k+"Bottom"],c[k+"Left"]];return a[0]===a[1]&&a[1]===a[2]&&a[2]===a[3]?a[0]:a.join(" ")};parent.postMessage({atlcs:{pos:e.data.atlget,color:c.color,background:c.backgroundColor,"font-size":c.fontSize,padding:sd("padding"),margin:sd("margin"),"border-radius":c.borderTopLeftRadius}},"*")}});window.addEventListener("message",function(e){if(e.data&&typeof e.data.atlhl==="number"){var best=null,bp=-1;document.querySelectorAll("[data-atl-pos]").forEach(function(n){var q=+n.getAttribute("data-atl-pos");if(q<=e.data.atlhl&&q>=bp){bp=q;best=n}});if(hl&&hl.style)hl.style.outline="";hl=best;if(hl&&hl.style){hl.style.outline="2px dashed #ff9800";hl.style.outlineOffset="1px";try{hl.scrollIntoView({block:"nearest"})}catch(x){}}}});window.addEventListener("message",function(e){if(e.data&&e.data.atlsel!==undefined){sel=!!e.data.atlsel;if(!sel&&last){last.style.outline="";last=null}}});document.addEventListener("mouseover",function(e){if(!sel)return;if(last)last.style.outline="";last=e.target;if(last&&last.style)last.style.outline="2px solid #4da3ff"},true);document.addEventListener("click",function(e){if(sel){var t=e.target.closest&&e.target.closest("[data-atl-pos]");e.preventDefault();e.stopImmediatePropagation();if(t)parent.postMessage({atlpos:+t.getAttribute("data-atl-pos")},"*");return}var a=e.target.closest&&e.target.closest("a[data-atl]");if(a){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({atl:a.getAttribute("data-atl"),hash:a.getAttribute("data-atl-hash")||"",search:a.getAttribute("data-atl-search")||""},"*")}},true);document.addEventListener("submit",function(e){var f=e.target;if(f&&f.getAttribute&&f.getAttribute("data-atl-form")&&!e.defaultPrevented){e.preventDefault();e.stopImmediatePropagation();var q="";if(!/^post$/i.test(f.getAttribute("method")||"")){try{var fd;try{fd=new FormData(f,e.submitter||undefined)}catch(x){fd=new FormData(f)}q=new URLSearchParams(fd).toString();q=q?"?"+q:""}catch(x){}}parent.postMessage({atl:f.getAttribute("data-atl-form"),search:q},"*")}},false)})()<\/script>';
+ const shim='<script>(function(){var q=[],p=null;function flush(){if(!document.body||!q.length)return;if(!p){p=document.createElement("pre");p.id="__c";p.style.cssText="position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;margin:0;background:#111a2b;color:#cfe;font:12px/1.5 monospace;padding:8px;white-space:pre-wrap;z-index:2147483647";document.body.appendChild(p)}q.forEach(function(x){if(typeof x==="string")p.appendChild(document.createTextNode(x+"\\n"));else p.appendChild(x)});q=[]}function put(t,k){if(/browser build of Tailwind/.test(t)){if(window.__atlHideTW)return;t="ℹ Tailwind prévient : cette version sert à essayer. Pour mettre ton site en ligne, installe Tailwind (voir la fiche « Tailwind : installer et premiers pas »). Tu peux ignorer ce message, ou le cacher : ⚙ Réglages.";k="info"}q.push(t);flush();try{parent.postMessage({atllog:String(t),k:k||"log"},"*")}catch(e){}}["log","info","warn","error"].forEach(function(k){console[k]=function(){put((k==="log"?"":k+" : ")+Array.prototype.map.call(arguments,function(a){try{return typeof a==="object"?JSON.stringify(a):String(a)}catch(e){return String(a)}}).join(" "),k)}});window.addEventListener("error",function(e){var L=null;if(e.lineno){var M=window.__atlJM||[];for(var i=0;i<M.length;i++)if(e.lineno>=M[i][0]&&e.lineno<=M[i][1]){L={f:M[i][2],l:e.lineno-M[i][0]+1};break}}put("Erreur : "+e.message+(e.lineno?(L?" ("+L.f+", ligne "+L.l+")":" (ligne "+e.lineno+" de la page)"):""),"error");try{var bx=document.createElement("span");bx.style.cssText="display:inline-flex;gap:6px;margin:2px 0 6px";var mk=function(t,o){var b=document.createElement("button");b.type="button";b.textContent=t;b.style.cssText="font:12px system-ui,sans-serif;border:1px solid #2f4266;background:#1f2c45;color:#cfe;border-radius:999px;padding:3px 10px;cursor:pointer";b.onclick=function(){parent.postMessage(o,"*")};bx.appendChild(b)};mk("🤖 Expliquer cette erreur",{atlexplain:{m:String(e.message),f:L?L.f:"",l:L?L.l:0}});if(L)mk("→ Aller à la ligne",{atlgoline:{f:L.f,l:L.l}});q.push(bx);q.push("");flush()}catch(x){}});window.addEventListener("message",function(e){if(e.source!==parent||!e.data||typeof e.data.atleval!=="string")return;var r,ok=1;try{r=(0,eval)(e.data.atleval)}catch(x){r=x;ok=0}var t;try{t=ok?(typeof r==="object"&&r!==null?(r.nodeType?"<"+String(r.nodeName).toLowerCase()+">":JSON.stringify(r)):String(r)):"Erreur : "+(r&&r.message||r)}catch(x){t=String(r)}parent.postMessage({atlres:t,ok:ok,id:e.data.id},"*")});document.addEventListener("DOMContentLoaded",flush);var sel=false,last=null,hl=null;window.addEventListener("message",function(e){if(e.data&&typeof e.data.atlget==="number"){var all=document.getElementsByTagName("*"),t=null;for(var i=0;i<all.length;i++)if(all[i].getAttribute("data-atl-pos")===String(e.data.atlget)){t=all[i];break}if(!t)return;var c=getComputedStyle(t),sd=function(k){var a=[c[k+"Top"],c[k+"Right"],c[k+"Bottom"],c[k+"Left"]];return a[0]===a[1]&&a[1]===a[2]&&a[2]===a[3]?a[0]:a.join(" ")};parent.postMessage({atlcs:{pos:e.data.atlget,color:c.color,background:c.backgroundColor,"font-size":c.fontSize,padding:sd("padding"),margin:sd("margin"),"border-radius":c.borderTopLeftRadius}},"*")}});window.addEventListener("message",function(e){if(e.data&&typeof e.data.atlhl==="number"){var best=null,bp=-1;document.querySelectorAll("[data-atl-pos]").forEach(function(n){var q=+n.getAttribute("data-atl-pos");if(q<=e.data.atlhl&&q>=bp){bp=q;best=n}});if(hl&&hl.style)hl.style.outline="";hl=best;if(hl&&hl.style){hl.style.outline="2px dashed #ff9800";hl.style.outlineOffset="1px";try{hl.scrollIntoView({block:"nearest"})}catch(x){}}}});window.addEventListener("message",function(e){if(e.data&&e.data.atlsel!==undefined){sel=!!e.data.atlsel;if(!sel&&last){last.style.outline="";last=null}}});document.addEventListener("mouseover",function(e){if(!sel)return;if(last)last.style.outline="";last=e.target;if(last&&last.style)last.style.outline="2px solid #4da3ff"},true);document.addEventListener("click",function(e){if(sel){var t=e.target.closest&&e.target.closest("[data-atl-pos]");e.preventDefault();e.stopImmediatePropagation();if(t)parent.postMessage({atlpos:+t.getAttribute("data-atl-pos")},"*");return}var a=e.target.closest&&e.target.closest("a[data-atl]");if(a){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({atl:a.getAttribute("data-atl"),hash:a.getAttribute("data-atl-hash")||"",search:a.getAttribute("data-atl-search")||""},"*")}},true);document.addEventListener("submit",function(e){var f=e.target;if(f&&f.getAttribute&&f.getAttribute("data-atl-form")&&!e.defaultPrevented){e.preventDefault();e.stopImmediatePropagation();var q="";if(!/^post$/i.test(f.getAttribute("method")||"")){try{var fd;try{fd=new FormData(f,e.submitter||undefined)}catch(x){fd=new FormData(f)}q=new URLSearchParams(fd).toString();q=q?"?"+q:""}catch(x){}}parent.postMessage({atl:f.getAttribute("data-atl-form"),search:q},"*")}},false)})()<\/script>';
  if(!doc.head)doc.documentElement.prepend(doc.createElement('head'));const J=v=>JSON.stringify(v).replace(/</g,'\\u003c'),PFX=atlPfx(),dir=path.split('/').slice(0,-1).map(encodeURIComponent).join('/');
- doc.head.insertAdjacentHTML('afterbegin',(doc.querySelector('base[href]')?'':'<base href="'+(PFX+(dir?dir+'/':'')).replace(/"/g,'%22')+'">')+'<meta charset="utf-8"><script>('+atlPrevMain.toString()+')('+J('atl-page:'+(window.ATL_PNS||'p'))+','+(window.ATL_LIVE?'true':'false')+','+J(depth?'':(window.ATL_PHASH||''))+','+(depth?'""':window.ATL_TAB?'null':J(window.ATL_PSEARCH||''))+','+J(PFX)+','+J(path)+')<\/script><script>window.__atlJM=/*ATLJM*/[]<\/script>'+atlImgMap(doc,files,path)+atlFetchMap(doc,files,path)+'<script>('+atlRulesMain.toString()+')()<\/script>'+'<script>('+atlHlMain.toString()+')()<\/script>'+'<script>('+atlOverMain.toString()+')()<\/script>'+shim+'<script>('+atlConsMain.toString()+')()<\/script>'+(typeof ATL_LIBS!=='undefined'?atlLibWatchTag():''));
+ doc.head.insertAdjacentHTML('afterbegin',(doc.querySelector('base[href]')?'':'<base href="'+(PFX+(dir?dir+'/':'')).replace(/"/g,'%22')+'">')+'<meta charset="utf-8"><script>('+atlPrevMain.toString()+')('+J('atl-page:'+(window.ATL_PNS||'p'))+','+(window.ATL_LIVE?'true':'false')+','+J(depth?'':window.ATL_TAB?'%%ATLH%%':(window.ATL_PHASH||''))+','+J(depth?'':window.ATL_TAB?'%%ATLQ%%':(window.ATL_PSEARCH||''))+','+J(PFX)+','+J(path)+','+J(atlPageStore('atl-page:'+(window.ATL_PNS||'p')))+','+(window.ATL_HIDE_TW?'true':'false')+')<\/script><script>window.__atlJM=/*ATLJM*/[]<\/script>'+atlImgMap(doc,files,path)+atlFetchMap(doc,files,path)+'<script>('+atlRulesMain.toString()+')()<\/script>'+'<script>('+atlHlMain.toString()+')()<\/script>'+'<script>('+atlOverMain.toString()+')()<\/script>'+shim+'<script>('+atlConsMain.toString()+')()<\/script>'+(typeof ATL_LIBS!=='undefined'?atlLibWatchTag():''));
  if(doc.body)doc.body.insertAdjacentHTML('beforeend',ATL_GUARD);
  // sans <!DOCTYPE html>, le vrai navigateur affiche la page « à l'ancienne » : l'aperçu fait pareil (et Problèmes le signale)
  let out=(hasDT?'<!DOCTYPE html>\n':'')+doc.documentElement.outerHTML;
@@ -2784,27 +3278,34 @@ function atlBuild(files,path,depth){depth=depth||0;const src=files[path];if(src!
  const jm=[],re=/<script\b[^>]*\bdata-atl-js="([^"]+)"[^>]*>/g;let m;while((m=re.exec(out))){const a=m.index+m[0].length,e=out.indexOf('<'+'/script>',a),L0=out.slice(0,a).split('\n').length;jm.push([L0,L0+out.slice(a,e<0?a:e).split('\n').length-1,m[1].replace(/&amp;/g,'&').replace(/&quot;/g,'"')])}
  return out.replace('/*ATLJM*/[]',JSON.stringify(jm).replace(/</g,'\\u003c'))}
 // Aperçu dans un onglet : toutes les pages HTML du projet sont emportées, pour que les liens entre elles marchent (← → du navigateur aussi).
-function atlTabPage(files,start,o){o=o||{};const P={},F={};window.ATL_TAB=true;if(/^file:/i.test(atlPfx()))window.ATL_PFX='https://apercu.invalid/__apercu__/';try{Object.keys(files).filter(f=>/\.html?$/i.test(f)).slice(0,40).forEach(f=>{P[f]=atlBuild(files,f)});if(P[start]==null)P[start]=atlBuild(files,start);var PFX=atlPfx()}finally{window.ATL_TAB=false;window.ATL_PFX=''}
+function atlTabPage(files,start,o){o=o||{};const P={},F={};window.ATL_TAB=true;try{Object.keys(files).filter(f=>/\.html?$/i.test(f)).slice(0,40).forEach(f=>{P[f]=atlBuild(files,f)});if(P[start]==null)P[start]=atlBuild(files,start)}finally{window.ATL_TAB=false}
+ const PFX=atlPfx(),NS='atl-page:'+(window.ATL_PNS||'p');
  // fichiers vers lesquels les pages ont un lien (images, PDF, sons…) : emportés aussi
  let tot=0;Object.values(P).forEach(h=>{const re=/data-atl-file="([^"]+)"/g;let m;while((m=re.exec(h))){const r=m[1].replace(/&amp;/g,'&').replace(/&quot;/g,'"');if(F[r]||files[r]==null)continue;const u=atlFileUrl(files,r);if(tot+u.length>8e6)continue;tot+=u.length;F[r]={u:u,k:atlFileKind(r)}}});
  const js=v=>JSON.stringify(v).replace(/</g,'\\u003c').split(String.fromCharCode(8232)).join('\\u2028').split(String.fromCharCode(8233)).join('\\u2029');
- return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aperçu</title><style>html,body{margin:0;height:100%;background:#fff}iframe{border:0;width:100%;height:100%;display:block}</style></head><body><iframe id="f" title="Ta page"></iframe><script>'
- +'var P='+js(P)+',F='+js(F)+',S='+js(start)+',PFX='+js(PFX)+',Q0='+js(o.q||'')+',H0='+js(o.h||'')+',f=document.getElementById("f"),cur=S;window.__atlQ="";'
- +atlDataBlob.toString()+atlViewHtml.toString()+atl404Html.toString()+atlShow.toString()
- +'var H="";function icon(p){var d=new DOMParser().parseFromString(P[p]||"","text/html"),l=d.querySelector("link[rel~=icon][href]"),o=document.getElementById("ic");if(o)o.remove();if(l){var n=document.createElement("link");n.id="ic";n.rel="icon";n.href=l.getAttribute("href");document.head.appendChild(n)}}'
- +'f.addEventListener("load",function(){try{var w=f.contentWindow,h=w.location.href;if(h&&h.split("#")[0]!==location.href.split("#")[0]&&!/^(about|blob):/.test(h)){nav(h);return}var d=f.contentDocument,t=function(){document.title=(d.title||"").trim()||document.title};t();if(d.head)new MutationObserver(t).observe(d.head,{subtree:true,childList:true,characterData:true});if(H){var e=d.getElementById(H)||d.getElementsByName(H)[0];if(e)e.scrollIntoView();H=""}}catch(e){}});'
- +'function go(p,push,h,q){if(P[p]==null){atlShow(f,atl404Html(p));return}cur=p;H=h||"";window.__atlQ=q||"";atlShow(f,P[p]);icon(p);var m=/<title[^>]*>([^<]*)<\\/title>/i.exec(P[p]);document.title=(m&&m[1].trim())||p;try{var st={p:p,q:q||"",h:h||""};if(push)history.pushState(st,"","#"+encodeURIComponent(p));else history.replaceState(st,"","#"+encodeURIComponent(p))}catch(e){}}'
+ // SÉCURITÉ : la page est dans un cadre isolé (sandbox sans allow-same-origin) : elle ne lit rien de l'onglet ni du site ; tout passe par des messages
+ return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aperçu</title><style>html,body{margin:0;height:100%;background:#fff}iframe{border:0;width:100%;height:100%;display:block}</style></head><body><iframe id="f" title="Ta page" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe><script>'
+ +'var P='+js(P)+',F='+js(F)+',S='+js(start)+',PFX='+js(PFX)+',NS='+js(NS)+',Q0='+js(o.q||'')+',H0='+js(o.h||'')+',f=document.getElementById("f"),cur=S;'
+ +atlDataBlob.toString()+atlViewHtml.toString()+atl404Html.toString()+atlPageStoreWrite.toString()
+ // chaque page = un document (blob) qui REMPLACE le précédent : seul pushState crée une étape d'historique → « Retour » marche comme dans un navigateur
+ +'function atlShow(x,H){var u=URL.createObjectURL(new Blob([H],{type:"text/html"})),old=f._u;f._u=u;if(f._ok){try{f.contentWindow.location.replace(u)}catch(e){f.src=u}}else{f.src=u;f._ok=1}if(old)setTimeout(function(){URL.revokeObjectURL(old)},10000)}'
+ +'function J(v){return JSON.stringify(v).replace(/</g,"\\\\u003c")}'
+ +'function go(p,push,h,q){if(P[p]==null){atlShow(f,atl404Html(p));return}cur=p;var H=P[p].replace(\'"%%ATLH%%"\',function(){return J(h||"")}).replace(\'"%%ATLQ%%"\',function(){return J(q||"")});atlShow(f,H);'
+ +'var m=/<title[^>]*>([^<]*)<\\/title>/i.exec(P[p]);document.title=(m&&m[1].trim())||p;try{var st={p:p,q:q||"",h:h||""};if(push)history.pushState(st,"","#"+encodeURIComponent(p));else history.replaceState(st,"","#"+encodeURIComponent(p))}catch(e){}}'
+ // titre et icône envoyés par la page
+ +'function head(x){var t=String(x&&x.t||"").slice(0,200),i=String(x&&x.i||"");if(t)document.title=t;var o=document.getElementById("ic");if(o)o.remove();if(/^(data:image\\/|https?:\\/\\/)/i.test(i)){var n=document.createElement("link");n.id="ic";n.rel="icon";n.href=i;document.head.appendChild(n)}}'
  // adresse « __apercu__/… » → page ou fichier du projet ; une autre adresse : l'onglet y va vraiment
  +'function rel(u){if(String(u).indexOf(PFX)!==0)return null;var x=new URL(u),r=x.href.slice(PFX.length).replace(/[?#].*$/,"");try{r=decodeURIComponent(r)}catch(e){}return {r:r||"index.html",q:x.search,h:x.hash?decodeURIComponent(x.hash.slice(1)):""}}'
- +'function nav(u){var x=rel(u);if(!x){location.href=u;return}if(P[x.r]!=null){go(x.r,true,x.h,x.q);return}if(F[x.r]){K.file(x.r,{});return}atlShow(f,atl404Html(x.r))}'
+ +'function nav(u){var x=rel(u);if(!x){if(/^https?:/i.test(u))location.href=u;return}if(P[x.r]!=null){go(x.r,true,x.h,x.q);return}if(F[x.r]){K.file(x.r,{});return}atlShow(f,atl404Html(x.r))}'
  +'function bOpen(b){var u=URL.createObjectURL(b),w=window.open(u,"_blank");setTimeout(function(){URL.revokeObjectURL(u)},60000);return w}'
- +'var K={nav:nav,open:function(u){var x=rel(u);if(!x)return null;if(P[x.r]!=null){var c=document.documentElement.cloneNode(true);c.querySelector("#f").removeAttribute("srcdoc");c.querySelector("#f").removeAttribute("src");'
- +'var nx="var NEXT="+JSON.stringify([x.r,x.q,x.h]).replace(/</g,"\\\\u003c")+",P=",src="<!DOCTYPE html>"+c.outerHTML.replace("var P=",function(){return nx});return bOpen(new Blob([src],{type:"text/html"}))}'
+ +'var K={open:function(u){var x=rel(u);if(!x)return null;if(P[x.r]!=null){var c=document.documentElement.cloneNode(true);c.querySelector("#f").removeAttribute("srcdoc");c.querySelector("#f").removeAttribute("src");'
+ +'var nx="var NEXT="+J([x.r,x.q,x.h])+",P=",src="<!DOCTYPE html>"+c.outerHTML.replace("var P=",function(){return nx});return bOpen(new Blob([src],{type:"text/html"}))}'
  +'if(F[x.r])return bOpen(atlDataBlob(F[x.r].u));return bOpen(new Blob([atl404Html(x.r)],{type:"text/html"}))},'
- +'file:function(r,o){var e=F[r];if(!e)return;o=o||{};if(o.download){var a=document.createElement("a"),b=URL.createObjectURL(atlDataBlob(e.u));a.href=b;a.download=o.download;document.body.appendChild(a);a.click();a.remove();return}'
- +'if(o.blank||e.k==="pdf"||e.k==="font"){bOpen(atlDataBlob(e.u));return}try{history.pushState({file:r},"","#"+encodeURIComponent(r))}catch(x){}f.srcdoc=atlViewHtml(r,e.u,e.k,false)}};window.__atlK=K;'
- +'addEventListener("message",function(e){if(e.source!==f.contentWindow||!e.data)return;if(typeof e.data.atl==="string")go(e.data.atl,true,e.data.hash,e.data.search);else if(typeof e.data.atlnav==="string")nav(e.data.atlnav);else if(e.data.atlrun)go(cur,false,"",window.__atlQ)});'
- +'addEventListener("popstate",function(e){var s=e.state||{};if(s.file&&F[s.file]){f.srcdoc=atlViewHtml(s.file,F[s.file].u,F[s.file].k,false);return}go(s.p||S,false,s.h,s.q)});'
+ +'file:function(r,o){var e=F[r];if(!e)return;o=o||{};if(o.download){var a=document.createElement("a"),b=URL.createObjectURL(atlDataBlob(e.u));a.href=b;a.download=String(o.download).slice(0,200);document.body.appendChild(a);a.click();a.remove();return}'
+ +'if(o.blank||e.k==="pdf"||e.k==="font"){bOpen(atlDataBlob(e.u));return}try{history.pushState({file:r},"","#"+encodeURIComponent(r))}catch(x){}atlShow(f,atlViewHtml(r,e.u,e.k,false))}};'
+ +'addEventListener("message",function(e){if(e.source!==f.contentWindow||!e.data)return;var d=e.data;if(typeof d.atl==="string")go(d.atl,true,d.hash,d.search);else if(typeof d.atlnav==="string")nav(d.atlnav);else if(d.atlrun)go(cur,false,"","");'
+ +'else if(d.atlhead)head(d.atlhead);else if(d.atlls)atlPageStoreWrite(NS,d.atlls);else if(typeof d.atlopen==="string")K.open(d.atlopen);else if(typeof d.atlfile==="string")K.file(d.atlfile,{blank:!!(d.o&&d.o.blank),download:d.o&&typeof d.o.download==="string"?d.o.download:null})});'
+ +'addEventListener("popstate",function(e){var s=e.state||{};if(s.file&&F[s.file]){atlShow(f,atlViewHtml(s.file,F[s.file].u,F[s.file].k,false));return}go(s.p||S,false,s.h,s.q)});'
  +'if(typeof NEXT!=="undefined")go(NEXT[0],false,NEXT[2],NEXT[1]);else go(S,false,H0,Q0);<\/script></body></html>'}
 // ZIP sans compression (suffisant pour du texte) : on écrit les en-têtes à la main, sans bibliothèque.
 function atlZip(files){const enc=new TextEncoder(),T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
@@ -2832,7 +3333,9 @@ function atlLineOf(t,i){let n=1;for(let k=0;k<i&&k<t.length;k++)if(t.charCodeAt(
 // Liste des propriétés = celle de VS Code (window.CM.cssNames, chargée avec l'éditeur ; sans elle, on ne vérifie pas).
 const ATL_LEN=/^(?:(?:margin|padding)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?|width|height|(?:min|max)-(?:width|height)|top|right|bottom|left|inset|gap|row-gap|column-gap|font-size|letter-spacing|word-spacing|text-indent|outline-width|outline-offset|flex-basis|border-width|border-(?:top|right|bottom|left)-width|border-radius|border-(?:top|bottom)-(?:left|right)-radius)$/;
 function atlNear(w,N){let best='',bd=3;for(const n of N){if(Math.abs(n.length-w.length)>2)continue;const a=w,b=n,d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}const v=d[a.length][b.length];if(v<bd||(v===bd&&best&&n.length<best.length)){bd=v;best=n}}return bd<=2?best:''}
-function atlCssDecl(c,add){const N=window.CM&&window.CM.cssNames;if(!N||!N.size)return;const re=/(^|[{;\s])([a-zA-Z][\w-]*)(\s*:\s*)([^;{}]*)(?=[;}])/g;let m,n=0;
+function atlCssDecl(c,add){const N=window.CM&&window.CM.cssNames;if(!N||!N.size)return;
+ // deux-points oubliés : « color red » entre { ou ; et ; ou } (seulement si le premier mot est une vraie propriété)
+ {const rc=/([{;])(\s*)([a-zA-Z][\w-]*)([ \t]+)([^:;{}\n][^:;{}]*?)\s*(?=[;}])/g;let q,k=0;while((q=rc.exec(c))&&k<20){if(!N.has(q[3].toLowerCase()))continue;const at=q.index+1+q[2].length;add(at,'Il manque les deux-points « : » entre « '+q[3]+' » et « '+q[5].trim().slice(0,30)+' ».','error',at+q[3].length+q[4].length+q[5].length);k++}}const re=/(^|[{;\s])([a-zA-Z][\w-]*)(\s*:\s*)([^;{}]*)(?=[;}])/g;let m,n=0;
  while((m=re.exec(c))&&n<60){const prop=m[2].toLowerCase(),at=m.index+m[1].length;
   if(!N.has(prop)){const g=atlNear(prop,N);add(at,g?'« '+m[2]+' » n\'existe pas en CSS : tu voulais « '+g+' » ?':'« '+m[2]+' » n\'est pas une propriété CSS connue (faute de frappe ?).','error',at+m[2].length);n++;continue}
   const v=m[4];if(!ATL_LEN.test(prop)||/[(]/.test(v))continue;const tk=/(^|\s)(\d*\.?\d+)(?=\s|$)/.exec(v);if(tk&&parseFloat(tk[2])!==0){const a=at+m[2].length+m[3].length+tk.index+tk[1].length;add(a,'Il manque l\'unité : « '+tk[2]+' » → « '+tk[2]+'px » ?','warning',a+tk[2].length);n++}}}
@@ -3215,7 +3718,8 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  const bH=atlEl('button','chip','👁');bH.type='button';bH.title='Surligner dans l\'aperçu l\'élément où se trouve ton curseur';bH.setAttribute('aria-label','Surligner dans l\'aperçu l\'élément du curseur');bH.setAttribute('aria-pressed',String(S.hl!==false));ph.append(pzb,bH);
  const bL=atlEl('button','chip','🧱 Calques');bL.type='button';bL.setAttribute('aria-expanded','false');
  const lay=atlEl('div','atllay');lay.hidden=true;lay.setAttribute('role','region');lay.setAttribute('aria-label','Calques et style');
- const pvt=atlEl('div','atltabs atlpvt'),pvm=atlEl('div','atlpvm');const pUrl=atlEl('div','atlurl');pUrl.setAttribute('aria-hidden','true');const pUrlI=atlEl('img','atlurli'),pUrlT=atlEl('span','atlurlt'),pUrlN=atlEl('span','atlurln'),pUrlS=atlEl('span','atlurls');pUrlI.alt='';pUrlI.hidden=true;pUrl.append(pUrlI,pUrlT,pUrlN,pUrlS);const ovB=atlEl('div','atlover');ovB.hidden=true;const fitTag=atlEl('div','atlfittag','⤢ Vue réduite : ta page est plus large que l\'écran');fitTag.hidden=true;fitTag.setAttribute('role','status');ovB.setAttribute('role','status');pvm.append(ph,pUrl,ovB,fitTag,fw,rbx,lay);pv.append(pvt,pvm);
+ const pvt=atlEl('div','atltabs atlpvt'),pvm=atlEl('div','atlpvm');const pUrl=atlEl('div','atlurl');pUrl.setAttribute('aria-hidden','true');const pUrlI=atlEl('img','atlurli'),pUrlT=atlEl('span','atlurlt'),pUrlN=atlEl('span','atlurln'),pUrlS=atlEl('span','atlurls');pUrlI.alt='';pUrlI.hidden=true;pUrl.append(pUrlI,pUrlT,pUrlN,pUrlS);
+ const headSet=h=>{const t=String(h&&h.t||'').slice(0,200),i=String(h&&h.i||'');pUrlT.textContent=t;pUrlT.hidden=!t;const ok=/^(data:image\/|https?:\/\/)/i.test(i);pUrlI.hidden=!ok;if(ok)pUrlI.src=i;else pUrlI.removeAttribute('src')};const ovB=atlEl('div','atlover');ovB.hidden=true;const fitTag=atlEl('div','atlfittag','⤢ Vue réduite : ta page est plus large que l\'écran');fitTag.hidden=true;fitTag.setAttribute('role','status');ovB.setAttribute('role','status');pvm.append(ph,pUrl,ovB,fitTag,fw,rbx,lay);pv.append(pvt,pvm);
  // barre du bas (téléphone)
  const nav=atlEl('div','atlnav');[['files','Fichiers'],['code','Code'],['prev','Aperçu']].forEach(([k,t])=>{const b=atlEl('button',null,t);b.type='button';b.dataset.k=k;b.onclick=()=>{root.dataset.v=k;sync()};nav.append(b)});
  const body=atlEl('div','atlbody');const spA=atlEl('div','atlsp'),spB=atlEl('div','atlsp');spA.dataset.k='fx';spB.dataset.k='r';[spA,spB].forEach(x=>{x.setAttribute('role','separator');x.setAttribute('aria-orientation','vertical');x.tabIndex=0;x.title='Glisse pour redimensionner (double-clic : taille d\'origine)';x.setAttribute('aria-valuemin','0');x.setAttribute('aria-valuemax','100')});spA.setAttribute('aria-label','Largeur de la liste des fichiers');spB.setAttribute('aria-label','Partage entre le code et l\'aperçu');
@@ -3231,7 +3735,7 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  const msg=t=>{st.textContent=t;try{if(window.matchMedia&&matchMedia('(max-width:520px)').matches&&t){let z=root.querySelector('.atltoast');if(!z){z=atlEl('div','atltoast');z.setAttribute('aria-hidden','true');root.append(z)}z.textContent=t;z.classList.add('on');clearTimeout(z.__t);z.__t=setTimeout(()=>z.classList.remove('on'),3500)}}catch(e){}};
  let fr2=null;
  // 📱+💻 : téléphone (390 px) à gauche, ordinateur (1280 px) à droite, réduits pour tenir dans l'aperçu
- const fitDual=()=>{fw.classList.add('sized','dual');if(!fr2){fr2=atlResultFrame();fr2.name='atlmirror';fr2.classList.add('atlfr2');fr2.title='Aperçu téléphone';fr2.setAttribute('aria-label','Aperçu téléphone (390 px)');fw.prepend(fr2);try{fr2.srcdoc=fr.srcdoc}catch(e){}}
+ const fitDual=()=>{fw.classList.add('sized','dual');if(!fr2){fr2=atlResultFrame();fr2.name='atlmirror';fr2.classList.add('atlfr2');fr2.title='Aperçu téléphone';fr2.setAttribute('aria-label','Aperçu téléphone (390 px)');fw.prepend(fr2);try{atlShow(fr2,fr._atlH||'')}catch(e){}}
   const W=fw.clientWidth-12,Hh=Math.max(200,fw.clientHeight-4),cw=Math.max(120,Math.min(300,Math.round(W*.3))),kp=cw/390,kd=Math.max(.15,Math.min(1,(W-cw-10)/1280));
   fr2.style.cssText='position:absolute;left:4px;top:2px;width:390px;height:'+Math.round(Hh/kp)+'px;transform:scale('+kp+');transform-origin:0 0;flex:none;border:0;background:#fff;border-radius:10px';
   fr.style.cssText='position:absolute;left:'+(cw+12)+'px;top:2px;width:1280px;height:'+Math.round(Hh/kd)+'px;transform:scale('+kd+');transform-origin:0 0;flex:none'};
@@ -3251,7 +3755,7 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  bH.onclick=()=>{S.hl=S.hl===false;bH.setAttribute('aria-pressed',String(S.hl!==false));bH.classList.toggle('on',S.hl!==false);save();if(S.hl===false){try{fr.contentWindow.postMessage({atlhl:-1},'*')}catch(e){}}else hlNow()};bH.classList.toggle('on',S.hl!==false);
  const states={};let mounted='';
  let pick=false,pendingPos=null;const tellSel=()=>{try{fr.contentWindow.postMessage({atlsel:pick},'*')}catch(e){}};fr.addEventListener('load',()=>setTimeout(()=>{tellSel();hlSel='';hlNow();if(!lay.hidden&&sel0>=0)try{fr.contentWindow.postMessage({atlget:sel0},'*')}catch(e){}},50));
- const render=(live)=>{window.ATL_PNS=S.cur;window.ATL_LIVE=live===true;const p=P();let f=p.prev;const hs=htmls();if(!hs.includes(f))f=p.prev=hs.includes('index.html')?'index.html':(hs[0]||'');ps.textContent='';hs.forEach(h=>{const o=atlEl('option',null,h);o.value=h;ps.append(o)});ps.value=f;const H=atlBuild(p.files,f);window.ATL_LIVE=false;window.ATL_PHASH='';window.ATL_PSEARCH='';atlShow(fr,H);if(pz.value==='dual'){if(!fr2)fitDual();atlShow(fr2,H)}fit()};
+ const render=(live)=>{window.ATL_PNS=S.cur;window.ATL_LIVE=live===true;const p=P();let f=p.prev;const hs=htmls();if(!hs.includes(f))f=p.prev=hs.includes('index.html')?'index.html':(hs[0]||'');ps.textContent='';hs.forEach(h=>{const o=atlEl('option',null,h);o.value=h;ps.append(o)});ps.value=f;const H=atlBuild(p.files,f);headSet(null);window.ATL_LIVE=false;window.ATL_PHASH='';window.ATL_PSEARCH='';atlShow(fr,H);if(pz.value==='dual'){if(!fr2)fitDual();atlShow(fr2,H)}fit()};
  const sendWeb=open=>{const p=P();return NAT.preview(p.dir||null,p.dir?null:p.files,p.prev||'index.html',!!open)};const later=()=>{clearTimeout(tp);tp=setTimeout(()=>{render(true);if(webOpen&&NAT&&NAT.preview&&!P().dir)sendWeb(false).catch(()=>{})},450)};
  const drawSel=()=>{sel.textContent='';Object.keys(S.projects).forEach(id=>{const o=atlEl('option',null,(S.projects[id].dir?'📂 ':'')+S.projects[id].name);o.value=id;sel.append(o)});sel.value=S.cur};
  const validName=n=>{n=String(n||'').trim().replace(/\\/g,'/').replace(/^\/+/,'');if(!n||n.length>160||/(^|\/)\.\.?(\/|$)|[<>:"|?*\u0000-\u001f]|\/$/.test(n))return '';return n};
@@ -3337,7 +3841,7 @@ function openAtelier(from){if(ATL)return;if(atlGh.takeFromUrl()||window.ATL_GH_N
  const tour=()=>{const q=s=>root.querySelector(s);const ST=[[q('.atlrail button[data-r=fichiers]'),'Tes fichiers','Ici, tes pages, ton CSS, ton JavaScript et tes images. « ＋ Nouveau » pour en créer, « Importer » pour en ajouter.'],
    [q('.atled'),'L\'éditeur','Écris ton code ici. Clique sur une valeur CSS : une pastille « ⌄ valeurs » te propose les autres. ✨ range le code.'],
    [q('.atlpv'),'L\'aperçu en direct','Ta page change pendant que tu tapes. « Éditeur » : clique un élément pour voir son code.'],
-   [q('.atlrail button[data-r=ia]'),'Le robot','Pose une question sur ton code, joins une image ou un PDF. Il peut proposer une correction avec un avant/après.'],
+   [q('.atlrail button[data-r=ia]'),'L\'agent','Pose une question sur ton code, joins une image ou un PDF. Il peut proposer une correction avec un avant/après.'],
    [q('.atlrail button[data-r=github]')||q('.atlrail button[data-r=publier]'),'Envoyer en ligne','Connecte GitHub pour envoyer ton projet, ou publie-le. Astuce : Ctrl+Maj+P ouvre la liste de toutes les actions.']].filter(x=>x[0]&&x[0].getClientRects().length);
   if(!ST.length)return;let k=0;const bub=atlEl('div','atltour');bub.setAttribute('role','dialog');bub.setAttribute('aria-live','polite');const ring=atlEl('div','atltring');root.append(ring,bub);
   const end=()=>{bub.remove();ring.remove();try{localStorage.setItem('atl-tour','1')}catch(e){}removeEventListener('resize',show)};
@@ -3526,7 +4030,8 @@ const row=(lab,inp)=>{const l=atlEl('label',null,lab+' ');l.append(inp);g.append
   sbP.textContent=PBN?'⚠ '+PBN+' souci'+(PBN>1?'s':''):'✓ Aucun souci';sbP.classList.toggle('bad',!!PBN);sbP.title=PBN?'Voir les soucis (onglet Problèmes)':'Aucun souci détecté dans le projet';
   pb.hidden=!PBN;pbLive.textContent=PBN?PBN+' souci'+(PBN>1?'s':'')+' détecté'+(PBN>1?'s':''):'';paintPbB();pbL.textContent='';A.forEach(g=>g.r.forEach(x=>pbL.append(probRow(g.f,x,true))));if(!PBN){pbL.hidden=true;pbB.setAttribute('aria-expanded','false')}try{tPbPaint(A)}catch(e){}};
  const probLater=()=>{clearTimeout(tpb);tpb=setTimeout(drawProb,700)};
- const aiUndo=[];const IS=S.set.ia||(S.set.ia={});const small=()=>!!(window.matchMedia&&matchMedia('(max-width:700px)').matches);
+ const aiUndo=[],AGLOG=[];// AGLOG : console de l'aperçu, lue par l'agent en mode agent
+const IS=S.set.ia||(S.set.ia={});const small=()=>!!(window.matchMedia&&matchMedia('(max-width:700px)').matches);
  // ⤓ Remplacer le fichier (assistant) : un code CSS ou JS ne va pas écraser une page HTML (et inversement)
  const kindOf=f=>/\.html?$/i.test(f||'')?'html':/\.css$/i.test(f||'')?'css':/\.m?js$/i.test(f||'')?'js':'';
  const KN={html:'du HTML',css:'du CSS',js:'du JavaScript'},KD={html:'index.html',css:'style.css',js:'script.js'};
@@ -3599,12 +4104,24 @@ const row=(lab,inp)=>{const l=atlEl('label',null,lab+' ');l.append(inp);g.append
   if(!fs.includes(pl.f))items.unshift(['＋ '+pl.f,'Nouveau fichier, relié à la page',()=>smartInsert(txt,lang),true]);
   if(cm&&cm.insert&&p.active)items.push(['-'],['À l\'endroit du curseur','Dans '+p.active+', là où se trouve le curseur',()=>{cm.insert(txt);msg('✓ Inséré au curseur dans '+p.active+'.')}]);
   atlPop(btn,items,{host:root,label:'Où insérer ce code'})};
- // 👁 Avant / après : l'aperçu de ta page avec et sans les modifications proposées par le robot
+ // 👁 Avant / après : l'aperçu de ta page avec et sans les modifications proposées par l'agent
  const prevPair=ch=>{const p=P(),bef=p.files,aft=Object.assign({},bef);ch.forEach(x=>{aft[x.file]=x.after});const htmlCh=ch.map(x=>x.file).find(f=>/\.html?$/i.test(f));let pg=p.prev&&bef[p.prev]!=null?p.prev:(htmlCh||'index.html');if(htmlCh&&!ch.some(x=>x.file===pg)&&!/\.(css|js)$/i.test(ch[0].file))pg=htmlCh;
   modal('👁 Avant / après',(bd,shut)=>{bd.append(atlEl('p','none','Page : '+pg+'. À gauche ta page maintenant, à droite avec les modifications proposées.'));const g=atlEl('div','atlpp');[['Avant',bef],['Après (proposé)',aft]].forEach(([t,F])=>{const c=atlEl('div','atlppc');c.append(atlEl('b',null,t));const f=atlEl('iframe');f.setAttribute('sandbox','allow-scripts');f.title='Aperçu '+t;f.srcdoc=F[pg]!=null?atlBuild(F,pg):'<p style="font:14px system-ui;padding:12px">Pas de page '+pg+'.</p>';c.append(f);g.append(c)});bd.append(g)})};
  const ia=atlIaPanel({nat:NAT,preview:ch=>prevPair(ch),file:()=>{const p=P(),f=p.active;if(!f||p.files[f]==null||atlIsBin(f))return null;return {name:f,text:p.files[f],problems:atlCheck(f,p.files[f])}},replace:src=>{const p=P(),f=p.active;if(f&&p.files[f]!=null)setSrc(f,src)},insert:t=>{if(cm&&cm.insert)cm.insert(t);else msg('Ouvre un fichier de code.')},msg:t=>msg(t),sure:(m,l)=>sure(m,l),smartReplace:(t,k)=>smartReplace(t,k),insertPlan:(t,l)=>{try{return insPlan(t,l)}catch(e){return null}},replacePlan:(t,l,pv)=>{try{return replPlan(t,l,pv)}catch(e){return null}},applyReplace:rp=>applyReplace(rp),smartInsert:(t,l)=>smartInsert(t,l),insertMenu:(b,t,l)=>insMenu(b,t,l),files:()=>{const p=P(),o={};Object.keys(p.files).forEach(k=>{if(typeof p.files[k]==='string'&&!atlIsBin(k))o[k]=p.files[k]});return o},isDisk:()=>!!P().dir,undoCount:()=>aiUndo.length,
   apply:ch=>{const p=P(),snap={cur:S.cur,files:{}};ch.forEach(x=>{snap.files[x.file]=p.files[x.file]==null?null:p.files[x.file]});aiUndo.push(snap);if(aiUndo.length>10)aiUndo.shift();let first='';ch.forEach(x=>{if(p.files[x.file]==null){p.files[x.file]=x.src;if(!first)first=x.file}else setSrc(x.file,x.src)});save();drawTree();if(first)openFile(first);render();msg('✎ '+ch.length+' fichier'+(ch.length>1?'s':'')+' modifié'+(ch.length>1?'s':'')+' par l\'IA (↶ pour annuler)');return ch.length},
   undo:()=>{const s0=aiUndo.pop();if(!s0||s0.cur!==S.cur)return false;const p=P();Object.keys(s0.files).forEach(f=>{const v=s0.files[f];if(v==null){delete p.files[f];delete states[S.cur+'|'+f];p.open=p.open.filter(x=>x!==f);if(p.active===f)p.active=p.open[p.open.length-1]||''}else setSrc(f,v)});save();drawTabs();drawTree();mount();render();return true},
+  // mode agent (agent.js) : ce que l'agent peut faire sur le projet ouvert
+  agent:{list:()=>{const p=P();return Object.keys(p.files).filter(f=>f.split('/').pop()!==ATL_KEEP).sort((a,b)=>a.localeCompare(b,'fr')).map(f=>({f,bin:atlIsBin(f),size:String(p.files[f]==null?'':p.files[f]).length}))},
+   get:f=>{const v=P().files[f];return v==null?null:v},isBin:f=>atlIsBin(f),
+   put:(f,src)=>{const p=P();if(p.files[f]==null)p.files[f]=src;else setSrc(f,src);save();drawTree();render()},
+   rename:(a,b)=>{const p=P(),dir=p.files[a]==null;const pl=atlRemapPlan(p.files,dir?a.replace(/\/?$/,'/'):a,dir,dir?b.replace(/\/$/,''):b);if(pl.err)return pl.err;applyPlan(pl.pairs);return ''},
+   remove:(f,dir)=>{const p=P(),gone=dir?Object.keys(p.files).filter(x=>x.startsWith(f)):[f];toTrash(gone);gone.forEach(x=>{delete p.files[x];delete states[S.cur+'|'+x]});p.open=p.open.filter(x=>!gone.includes(x));if(gone.includes(p.active))p.active=p.open[p.open.length-1]||'';save();drawTabs();drawTree();mount();render()},
+   problems:()=>{const p=P(),o=[];Object.keys(p.files).forEach(f=>{if(atlIsBin(f)||typeof p.files[f]!=='string')return;let L=[];try{L=atlCheck(f,p.files[f],p.files)||[]}catch(e){}L.forEach(m=>o.push({f,line:m.line,msg:m.msg,sev:m.sev}))});return o},
+   logs:async()=>{AGLOG.length=0;render();await new Promise(r=>setTimeout(r,1300));return AGLOG.slice(-40)},
+   canRun:()=>!!(NAT&&NAT.run&&P().dir),
+   run:async cmd=>{if(dirty)return {out:'Le projet n\'est pas enregistré : enregistre (💾), puis relance.',code:1};clearTimeout(td);syncDisk();const x=await NAT.run(P().dir,cmd);loadDisk();return x},
+   snap:()=>{const p=P();return {cur:S.cur,files:Object.assign({},p.files),open:p.open.slice(),active:p.active}},
+   restore:s=>{if(!s||s.cur!==S.cur)return false;const p=P();p.files=Object.assign({},s.files);p.open=s.open.filter(f=>p.files[f]!=null);p.active=p.files[s.active]!=null?s.active:(p.open[0]||'');Object.keys(states).forEach(k=>{if(k.indexOf(S.cur+'|')===0)delete states[k]});save();drawTabs();drawTree();mount();render();return true}},
   onClose:()=>pClose('ia'),onFloat:()=>pFloat('ia'),onWin:()=>iaWin()});
  const mkT=(k,t)=>{const b=atlEl('button','atlpvtab',t);b.type='button';b.setAttribute('role','tab');b.dataset.k=k;return b};
  const tA=mkT('prev','🖼 Aperçu'),tB=mkT('ia','🤖 Assistant'),gr=atlEl('span','atlgrip','⠿'),bSw=atlEl('button','chip atlswap','⇄');gr.draggable=true;gr.title='Glisse vers l\'autre volet pour échanger leurs places';gr.setAttribute('aria-hidden','true');bSw.type='button';bSw.title='Échanger la place du code et de ce volet';bSw.setAttribute('aria-label','Échanger la place du code et de l\'aperçu');
@@ -3793,7 +4310,7 @@ const row=(lab,inp)=>{const l=atlEl('label',null,lab+' ');l.append(inp);g.append
     bd.append(ctl,atlEl('small','none','Ce que ça donne'+(L.id==='aos'?' (fais défiler dans le cadre)':'')+' :'),pv,atlEl('small','none','Le code — tu peux le modifier avant de l\'ajouter :'),parts);
     const lines=t=>t.split('\n').length;
     const show=()=>{const g=k=>T[k]?T[k].value:'',hd=(it.nolib?[]:(L.head||[])).join('\n')+'\n'+g('head'),bdy=(it.nolib?[]:(L.body||[])).join('\n');
-     pv.srcdoc='<!doctype html><html lang="fr"><head><meta charset="utf-8">'+hd+'<style>body{font-family:system-ui,sans-serif;padding:12px;margin:0}'+g('css')+'</style></head><body>'+(it.demo||'')+g('html')+'\n'+bdy+(g('js')?'<script>'+g('js').replace(/<\/script/gi,'<\\/script')+'<'+'/script>':'')+'</body></html>'};
+     atlShow(pv,'<!doctype html><html lang="fr"><head><meta charset="utf-8">'+hd+'<style>body{font-family:system-ui,sans-serif;padding:12px;margin:0}'+g('css')+'</style></head><body>'+(it.demo||'')+g('html')+'\n'+bdy+(g('js')?'<script>'+g('js').replace(/<\/script/gi,'<\\/script')+'<'+'/script>':'')+'</body></html>')};
     const fill=()=>{const c=fabMake(it,v);parts.textContent='';[['head','Dans '+f+', dans <head> :',c.head.join('\n')],['html','Dans '+f+' :',c.html],['css','Dans style.css :',c.css],['js','Dans script.js :',c.js]].forEach(([k,lab,val])=>{delete T[k];if(!val)return;const ta=atlEl('textarea','atlfabt');ta.value=val;ta.rows=Math.min(12,lines(val)+1);ta.spellcheck=false;ta.setAttribute('aria-label','Code fabriqué : '+lab);ta.oninput=show;T[k]=ta;parts.append(atlEl('small',null,lab),ta)});show()};
     const draw=()=>{ctl.textContent='';(it.o||[]).forEach(o=>{let el;if(o.t==='sel'){el=atlEl('select');o.ch.forEach(([a,b])=>{const x=atlEl('option',null,b);x.value=a;el.append(x)});el.value=v[o.k];el.onchange=()=>{v[o.k]=el.value;fill()}}
       else if(o.t==='chk'){el=atlEl('input');el.type='checkbox';el.checked=!!v[o.k];el.onchange=()=>{v[o.k]=el.checked;fill()}}else{el=atlEl('input');el.type='text';el.value=v[o.k];el.oninput=()=>{v[o.k]=el.value;fill()}}
@@ -3917,15 +4434,20 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(zip|docx?|xlsx?|pptx?|exe|psd)$/i.
   if(med){const fx=atlEl('button','chip on','Corriger');fx.type='button';fx.title='Ajoute dans ton CSS : '+tg+' { max-width: 100%;'+(tg==='iframe'?'':' height: auto;')+' }';fx.onclick=()=>{smartInsert(tg+' {\n  max-width: 100%;\n'+(tg==='iframe'?'':'  height: auto;\n')+'}','css');};bt.append(fx)}
   if(o.pos>=0){const sv=atlEl('button','chip',tg==='img'||tg==='picture'?'Voir l\'image':'Voir l\'élément');sv.type='button';sv.onclick=()=>{const f=P().prev;try{fr.contentWindow.postMessage({atlhl:o.pos},'*')}catch(e){}if(f)openAt(f,o.pos)};bt.append(sv)}
   const x=atlEl('button','chip','✕');x.type='button';x.setAttribute('aria-label','Masquer cet avertissement');x.onclick=()=>{ovOff=ovKey();ovDraw()};bt.append(x);ovB.append(bt)};
- const onMsg=e=>{if(e.source!==fr.contentWindow||!e.data)return;if(e.data.atlover!==undefined){const d=e.data.atlover;if(pz.value==='fit'&&!d&&fw.classList.contains('sized'))return;OV=d;ovDraw();if(pz.value==='fit')fit();return}if(e.data.atlrulesr){cssShow(e.data.atlrulesr);return}if(e.data.atlgoline){const g=e.data.atlgoline,t=P().files[g.f];if(t!=null){let q=0;for(let k=1;k<g.l;k++){const n=t.indexOf('\n',q);if(n<0)break;q=n+1}openAt(g.f,q);if(root.dataset.v==='prev'){root.dataset.v='code';sync()}}return}if(e.data.atlexplain){const x=e.data.atlexplain;if(x.f&&P().files[x.f]!=null&&P().active!==x.f)openFile(x.f);pOpen('ia');setTimeout(()=>ia.ask('Dans l\'aperçu de ma page, j\'ai cette erreur JavaScript : « '+x.m+' »'+(x.f?' ('+x.f+', ligne '+x.l+')':'')+'. Explique-moi simplement ce qu\'elle veut dire, pourquoi elle arrive dans mon code, et comment la corriger.'),300);return}if(e.data.atlhlselr){const d=e.data.atlhlselr;if((d.sel===hlSel.split('|')[0]||d.sel===hlSel)&&pick&&!lay.hidden&&ltree&&d.pos>=0){const n=nodeAt(d.pos);if(n&&n.start!==sel0)selectNode(n,'code',true)}if(d.sel===hlSel.split('|')[0]||d.sel===hlSel)msg(d.n?'🎨 '+d.sel+' → '+d.n+' élément'+(d.n>1?'s':'')+' surligné'+(d.n>1?'s':'')+' dans l\'aperçu':'🎨 '+d.sel+' : aucun élément de cette page');return}if(typeof e.data.atllog==='string'){tLog(e.data.atllog,e.data.k);return}if(typeof e.data.atlres==='string'){tLog((e.data.ok?'← ':'')+e.data.atlres,e.data.ok?'res':'error');return}if(e.data.atlcs&&typeof e.data.atlcs.pos==='number'){lcs=e.data.atlcs;applyCs();return}if(typeof e.data.atlpos==='number'&&layFile()){if(lay.hidden)bL.click();const n=nodeAt(e.data.atlpos);if(n)selectNode(n,'prev');return}if(typeof e.data.atlpos==='number'){cssAsk(e.data.atlpos,true);if(edGo()==='css')return;pendingPos=e.data.atlpos;const f=P().prev;pick=false;bS.setAttribute('aria-pressed','false');bS.classList.remove('on');tellSel();if(root.dataset.v==='prev'){root.dataset.v='code';sync()}if(P().active===f&&cm&&cm.goto){cm.goto(pendingPos);pendingPos=null}else openFile(f);return}if(e.data.atlrun){render();return}if(typeof e.data.atlnav==='string'){navTo(e.data.atlnav);return}if(!e.data.atl)return;const f=String(e.data.atl);if(P().files[f]!=null){P().prev=f;save();window.ATL_PHASH=String(e.data.hash||'');window.ATL_PSEARCH=String(e.data.search||'');render()}};window.addEventListener('message',onMsg);
+ const onMsg=e=>{if(fr2&&e.source===fr2.contentWindow&&e.data&&e.data.atlrpc!=null)return;if(e.source!==fr.contentWindow||!e.data)return;
+  if(e.data.atlhead){headSet(e.data.atlhead);return}
+  if(e.data.atlls){atlPageStoreWrite('atl-page:'+S.cur,e.data.atlls);return}
+  if(e.data.atlrpc!=null){const w=rpcW[e.data.atlrpc];if(w){delete rpcW[e.data.atlrpc];w(e.data.v)}return}
+  if(typeof e.data.atlopen==='string'){ATLK.open(e.data.atlopen);return}
+  if(typeof e.data.atlfile==='string'){const o=e.data.o||{};ATLK.file(e.data.atlfile,{blank:!!o.blank,download:typeof o.download==='string'?o.download.slice(0,200):null});return}if(e.data.atlover!==undefined){const d=e.data.atlover;if(pz.value==='fit'&&!d&&fw.classList.contains('sized'))return;OV=d;ovDraw();if(pz.value==='fit')fit();return}if(e.data.atlrulesr){cssShow(e.data.atlrulesr);return}if(e.data.atlgoline){const g=e.data.atlgoline,t=P().files[g.f];if(t!=null){let q=0;for(let k=1;k<g.l;k++){const n=t.indexOf('\n',q);if(n<0)break;q=n+1}openAt(g.f,q);if(root.dataset.v==='prev'){root.dataset.v='code';sync()}}return}if(e.data.atlexplain){const x=e.data.atlexplain;if(x.f&&P().files[x.f]!=null&&P().active!==x.f)openFile(x.f);pOpen('ia');setTimeout(()=>ia.ask('Dans l\'aperçu de ma page, j\'ai cette erreur JavaScript : « '+x.m+' »'+(x.f?' ('+x.f+', ligne '+x.l+')':'')+'. Explique-moi simplement ce qu\'elle veut dire, pourquoi elle arrive dans mon code, et comment la corriger.'),300);return}if(e.data.atlhlselr){const d=e.data.atlhlselr;if((d.sel===hlSel.split('|')[0]||d.sel===hlSel)&&pick&&!lay.hidden&&ltree&&d.pos>=0){const n=nodeAt(d.pos);if(n&&n.start!==sel0)selectNode(n,'code',true)}if(d.sel===hlSel.split('|')[0]||d.sel===hlSel)msg(d.n?'🎨 '+d.sel+' → '+d.n+' élément'+(d.n>1?'s':'')+' surligné'+(d.n>1?'s':'')+' dans l\'aperçu':'🎨 '+d.sel+' : aucun élément de cette page');return}if(typeof e.data.atllog==='string'){AGLOG.push({t:String(e.data.atllog).slice(0,500),k:e.data.k||'log'});if(AGLOG.length>200)AGLOG.shift();tLog(e.data.atllog,e.data.k);return}if(typeof e.data.atlres==='string'){tLog((e.data.ok?'← ':'')+e.data.atlres,e.data.ok?'res':'error');return}if(e.data.atlcs&&typeof e.data.atlcs.pos==='number'){lcs=e.data.atlcs;applyCs();return}if(typeof e.data.atlpos==='number'&&layFile()){if(lay.hidden)bL.click();const n=nodeAt(e.data.atlpos);if(n)selectNode(n,'prev');return}if(typeof e.data.atlpos==='number'){cssAsk(e.data.atlpos,true);if(edGo()==='css')return;pendingPos=e.data.atlpos;const f=P().prev;pick=false;bS.setAttribute('aria-pressed','false');bS.classList.remove('on');tellSel();if(root.dataset.v==='prev'){root.dataset.v='code';sync()}if(P().active===f&&cm&&cm.goto){cm.goto(pendingPos);pendingPos=null}else openFile(f);return}if(e.data.atlrun){render();return}if(typeof e.data.atlnav==='string'){navTo(e.data.atlnav);return}if(!e.data.atl)return;const f=String(e.data.atl);if(P().files[f]!=null){P().prev=f;save();window.ATL_PHASH=String(e.data.hash||'');window.ATL_PSEARCH=String(e.data.search||'');render()}};window.addEventListener('message',onMsg);
  // la page est partie ailleurs (location.href = "page2.html" sans l'API navigation) : on ouvre la page du projet, ou un « 404 » clair
  const pfxRel=u=>{const P0=atlPfx();if(String(u).indexOf(P0)!==0)return null;let x;try{x=new URL(u)}catch(e){return null}let rel=x.href.slice(P0.length).replace(/[?#].*$/,'');try{rel=decodeURIComponent(rel)}catch(e){}return {rel,search:x.search,hash:x.hash?x.hash.slice(1):''}};
  const navTo=u=>{const pr=pfxRel(u);if(pr){const p=P(),f=pr.rel||'index.html';if(p.files[f]!=null&&/\.html?$/i.test(f)){p.prev=f;save();try{window.ATL_PHASH=decodeURIComponent(pr.hash)}catch(e){window.ATL_PHASH=pr.hash}window.ATL_PSEARCH=pr.search;render();return}
    if(p.files[f]!=null){ATLK.file(f,{});return}atlShow(fr,atl404Html(f));return}
   let x;try{x=new URL(u,location.href)}catch(e){return}const me=new URL(location.href),dir=me.pathname.replace(/[^/]*$/,'');let rel=x.pathname.startsWith(dir)?x.pathname.slice(dir.length):x.pathname;try{rel=decodeURIComponent(rel)}catch(e){}
-  if(x.origin!==me.origin&&x.protocol!=='file:'){fr.srcdoc='<!DOCTYPE html><meta charset="utf-8"><p style="font:15px system-ui,sans-serif;padding:16px">Ta page veut aller sur <b>'+atlEsc(x.href)+'</b>. Dans l\'aperçu, on reste ici : ouvre ce lien dans un onglet pour le voir.</p>';return}
+  if(x.origin!==me.origin&&x.protocol!=='file:'){atlShow(fr,'<!DOCTYPE html><meta charset="utf-8"><p style="font:15px system-ui,sans-serif;padding:16px">Ta page veut aller sur <b>'+atlEsc(x.href)+'</b>. Dans l\'aperçu, on reste ici : ouvre ce lien dans un onglet pour le voir.</p>');return}
   const p=P(),f=atlFind(p.files,p.prev||'index.html','/'+rel)||rel;if(p.files[f]!=null&&/\.html?$/i.test(f)){p.prev=f;save();window.ATL_PHASH=x.hash?decodeURIComponent(x.hash.slice(1)):'';render();return}
-  fr.srcdoc=atl404Html(rel||x.pathname)};
+  atlShow(fr,atl404Html(rel||x.pathname))};
  // ce que la page de l'aperçu peut demander à l'Atelier (appel direct : le clic de la page autorise l'onglet)
  const tabOf=(start,o)=>URL.createObjectURL(new Blob([atlTabPage(P().files,start,o)],{type:'text/html'}));
  const blobOpen=b=>{const u=URL.createObjectURL(b),w=window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000);return w};
@@ -3937,12 +4459,12 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(zip|docx?|xlsx?|pptx?|exe|psd)$/i.
    if(o.download){const a=document.createElement('a'),b=URL.createObjectURL(atlDataBlob(u));a.href=b;a.download=o.download;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(b),60000);return}
    // PDF / police : le cadre de l'aperçu ne sait pas les montrer → un vrai onglet (comme le ferait Chrome)
    if(o.blank||k==='pdf'||k==='font'){blobOpen(atlDataBlob(u));return}
-   fr.srcdoc=atlViewHtml(r,u,k,true)}};
- window.__atlK=ATLK;
+   atlShow(fr,atlViewHtml(r,u,k,true))}};
+
  const atlEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- fr.addEventListener('load',()=>{let w=null;try{w=fr.contentWindow;const h=w.location.href;if(h.split('#')[0]===location.href.split('#')[0]){if(!w.document.documentElement.hasAttribute('data-guard')){render();return}}else if(h&&!/^(about|blob):/.test(h)){navTo(h);return}}catch(e){}
-  // en-tête : l'icône et le titre de la page, comme un onglet de navigateur
-  try{const d=w.document,ic=d.querySelector('link[rel~="icon"][href]'),src=ic?ic.getAttribute('href'):'';pUrlI.hidden=!src;if(src)pUrlI.src=src;else pUrlI.removeAttribute('src');const t=()=>{pUrlT.textContent=(d.title||'').trim();pUrlT.hidden=!pUrlT.textContent};t();if(d.head){const mo=new MutationObserver(t);mo.observe(d.head,{subtree:true,childList:true,characterData:true})}}catch(e){pUrlI.hidden=true;pUrlT.textContent=''}});
+ // en-tête : l'icône et le titre de la page, comme un onglet de navigateur (envoyés par la page, voir atlPrevMain)
+ // « Vérifier ma page » & co : un calcul fait DANS la page (cadre isolé), résultat renvoyé par message
+ let rpcN=0;const rpcW={};const rpc=code=>new Promise(res=>{const id=++rpcN;rpcW[id]=res;try{fr.contentWindow.postMessage({atlrpc:id,code},'*')}catch(e){delete rpcW[id];res(null);return}setTimeout(()=>{if(rpcW[id]){delete rpcW[id];res(null)}},4000)});
  const splitClose=()=>{if(cm2)cm2.view.destroy();cm2=null;f2='';s2host.textContent='';sp2.hidden=true;pane='main';setTimeout(()=>{paintPane();drawProb()},0);delete P().split;bSplit.setAttribute('aria-pressed','false');bSplit.classList.remove('on');save()};
  const onSplit=v=>{const p=P();if(!f2||p.files[f2]==null||p.files[f2]===v)return;p.files[f2]=v;p.editAt=Date.now();if(p.active===f2&&cm&&cm.get&&cm.get()!==v)cm.set(v);dirty=true;paintSv();clearTimeout(tm);if(!manual())tm=setTimeout(save,300);later()};
  const splitFiles=()=>Object.keys(P().files).filter(x=>!atlIsBin(x)&&!x.endsWith(ATL_KEEP)).sort((a,b)=>a.localeCompare(b,'fr'));
@@ -4142,32 +4664,15 @@ if(/^(image|video|audio)\//.test(f.type)||/\.(zip|docx?|xlsx?|pptx?|exe|psd)$/i.
     r.append(bR);bd.append(r)})}).catch(()=>{bd.textContent='';bd.append(atlEl('p',null,'Les versions ne sont pas disponibles dans ce navigateur (stockage bloqué).'))})});
 
  // ===== ✅ Vérifier ma page : ce qui manque, en français, avec « Aller au code » =====
- const lum=c=>{const m=/rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[, /]+([\d.]+))?/.exec(c||'');if(!m)return null;const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return {l:0.2126*f(+m[1])+0.7152*f(+m[2])+0.0722*f(+m[3]),a:m[4]==null?1:+m[4]}};
- const pageCheck=()=>{let d=null,w=null;try{d=fr.contentDocument;w=fr.contentWindow}catch(e){}if(!d||!d.body)return null;const R=[];const pos=el=>{const x=el&&el.closest&&el.closest('[data-atl-pos]');return x?+x.getAttribute('data-atl-pos'):null};
-  const add=(ok,t,how,el)=>R.push({ok,t,how,p:el?pos(el):null});const vis=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0};const nm=el=>((el.getAttribute('aria-label')||'')+(el.textContent||'')+(el.querySelector('img[alt]')?el.querySelector('img[alt]').alt:'')).trim();
-  const ht=d.documentElement;add(!!(ht.getAttribute('lang')||'').trim(),'La page dit sa langue (<html lang="fr">)','Mets lang="fr" dans la balise <html>. Les lecteurs d\'écran lisent alors avec le bon accent.');
-  add(!!(d.title||'').trim(),'La page a un titre (<title>)','Dans <head>, écris <title>Le nom de ta page</title> : c\'est le texte de l\'onglet.');
-  add(!!d.querySelector('meta[name=viewport]'),'La page est prévue pour le téléphone (meta viewport)','Dans <head> : <meta name="viewport" content="width=device-width, initial-scale=1">');
-  const h1=d.querySelectorAll('h1');add(h1.length===1,h1.length?'Un seul grand titre <h1>':'Un grand titre <h1>',h1.length>1?'Il y a '+h1.length+' <h1> : garde-en un seul (le titre de la page), les autres en <h2>.':'Ajoute un <h1> : le titre principal de la page.',h1[1]||null);
-  let prev=0,skip=null;d.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(h=>{const n=+h.tagName[1];if(prev&&n>prev+1&&!skip)skip=h;prev=n});add(!skip,'Les titres se suivent dans l\'ordre (h1 → h2 → h3)',skip?'Un <'+skip.tagName.toLowerCase()+'> arrive sans le niveau juste au-dessus. Ne saute pas de niveau : h2 avant h3.':'',skip);
-  const noAlt=[...d.querySelectorAll('img')].filter(i=>!i.hasAttribute('alt'));add(!noAlt.length,'Chaque image a un texte alt',noAlt.length+' image(s) sans alt. Ajoute alt="ce que montre l\'image" (ou alt="" si elle est juste décorative).',noAlt[0]);
-  const lnk=[...d.querySelectorAll('a[href]')].filter(a=>!nm(a));add(!lnk.length,'Chaque lien a un texte',lnk.length+' lien(s) sans texte : écris un mot entre <a> et </a>, ou aria-label="…" si c\'est une icône.',lnk[0]);
-  const bt=[...d.querySelectorAll('button')].filter(b=>!nm(b)&&!(b.getAttribute('title')||'').trim());add(!bt.length,'Chaque bouton a un texte',bt.length+' bouton(s) sans texte : écris un mot dedans, ou aria-label="…" si c\'est une icône.',bt[0]);
-  const fl=[...d.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]),select,textarea')].filter(i=>!(i.labels&&i.labels.length)&&!(i.getAttribute('aria-label')||'').trim()&&!i.getAttribute('aria-labelledby'));
-  add(!fl.length,'Chaque champ a une étiquette (<label>)',fl.length+' champ(s) sans étiquette : <label for="id-du-champ">Texte</label> (le placeholder ne suffit pas).',fl[0]);
-  const ids={};let dup=null;d.querySelectorAll('[id]').forEach(e=>{if(ids[e.id]&&!dup)dup=e;ids[e.id]=1});add(!dup,'Chaque id n\'est utilisé qu\'une fois',dup?'L\'id « '+dup.id+' » est utilisé plusieurs fois : un id doit être unique (pour plusieurs éléments, utilise une class).':'',dup);
-  // contraste du texte sur son fond
-  let bad=null,ratio=0;const bgOf=el=>{for(let e=el;e;e=e.parentElement){const c=lum(w.getComputedStyle(e).backgroundColor);if(c&&c.a>0.5)return c;if(w.getComputedStyle(e).backgroundImage!=='none')return null}return {l:1,a:1}};
-  for(const el of d.body.querySelectorAll('*')){if(bad)break;if(!vis(el)||/^(SCRIPT|STYLE|svg|IMG)$/i.test(el.tagName))continue;const own=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());if(!own)continue;
-   const cs=w.getComputedStyle(el),fg=lum(cs.color),bg=bgOf(el);if(!fg||!bg)continue;const r=(Math.max(fg.l,bg.l)+0.05)/(Math.min(fg.l,bg.l)+0.05),big=parseFloat(cs.fontSize)>=24||(parseFloat(cs.fontSize)>=18.6&&+cs.fontWeight>=700);if(r<(big?3:4.5)){bad=el;ratio=r}}
-  add(!bad,'Le texte se lit bien sur son fond (contraste)',bad?'« '+bad.textContent.trim().slice(0,40)+' » : contraste '+ratio.toFixed(1)+' (il faut au moins '+(parseFloat(w.getComputedStyle(bad).fontSize)>=24?'3':'4,5')+'). Fonce le texte ou éclaircis le fond.':'',bad);
+ // la partie « page » tourne DANS l'aperçu (cadre isolé) : voir atlPageCheckMain (en haut du fichier)
+ const pageCheck=async()=>{const R=await rpc('('+atlPageCheckMain.toString()+')()');if(!Array.isArray(R))return null;
   // liens et images vers des fichiers qui n'existent pas dans le projet
   {const fl=P().files,pg=P().prev,src=fl[pg]||'',bad=[],seen=new Set();const re=/\b(href|src)\s*=\s*(["'])([^"']*)\2/gi;let m;
    while((m=re.exec(src))){const v=m[3].trim();if(!v||/^(#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(v)||seen.has(v))continue;seen.add(v);const r=atlFind(fl,pg,v);if(r&&fl[r]!=null)continue;
     const low=(r||v).toLowerCase(),near=Object.keys(fl).find(k=>k.toLowerCase()===low);bad.push({v,at:m.index,near})}
    const first=bad[0];R.push({ok:!bad.length,t:'Les liens et images mènent à des fichiers qui existent',how:bad.slice(0,6).map(x=>'« '+x.v+' » '+(x.near?'→ le fichier s\'appelle « '+x.near+' » (majuscules ?)':'n\'existe pas dans le projet')).join(' · ')+(bad.length>6?' … et '+(bad.length-6)+' autre(s)':''),p:first?first.at:null})}
   return R};
- const checkOpen=()=>{const r=pageCheck();if(!r){tell('Ouvre l\'aperçu d\'une page HTML pour la vérifier.');return}
+ const checkOpen=async()=>{const r=await pageCheck();if(!r){tell('Ouvre l\'aperçu d\'une page HTML pour la vérifier.');return}
   modal('✅ Vérifier ma page',(bd,shut)=>{const ko=r.filter(x=>!x.ok);bd.append(atlEl('p',null,ko.length?ko.length+' point(s) à améliorer sur '+r.length+' :':'🎉 Tout est bon sur les '+r.length+' points vérifiés.'));
    r.slice().sort((a,b)=>a.ok-b.ok).forEach(x=>{const it=atlEl('div','atlchk'+(x.ok?' ok':' ko'));it.append(atlEl('b',null,(x.ok?'✅ ':'⚠ ')+x.t));if(!x.ok&&x.how)it.append(atlEl('span',null,x.how));
     if(!x.ok&&x.p!=null&&P().active===P().prev){const g=atlEl('button','chip','Aller au code');g.type='button';g.onclick=()=>{shut();if(cm&&cm.goto)cm.goto(x.p)};it.append(g)}bd.append(it)});
@@ -4584,7 +5089,7 @@ const ABOUT_NEW=[
   '• Les onglets longs sont rangés en liste : un clic ouvre une fiche, tu peux en ouvrir plusieurs.'],
   act:[['Ouvrir les Commandes',()=>go('cm')]]},
  {id:'atelier',t:'L\'Atelier de code',c:'#7c3aed',p:[
-  '• Un vrai éditeur dans le navigateur : plusieurs fichiers, un aperçu en direct, un mode Éditeur pour cliquer un élément et voir son code, le robot pour t\'aider.',
+  '• Un vrai éditeur dans le navigateur : plusieurs fichiers, un aperçu en direct, un mode Éditeur pour cliquer un élément et voir son code, l\'agent pour t\'aider.',
   '• GitHub : connecte ton compte pour récupérer un dépôt ou envoyer ton projet (un dépôt par projet, rien n\'est envoyé tout seul).',
   '• La palette Ctrl+Maj+P liste toutes les actions ; ✨ range ton code ; la pastille « ⌄ valeurs » propose les autres valeurs CSS.'],
   act:[['Ouvrir l\'Atelier',()=>go('atelier')]]}];
@@ -4829,13 +5334,16 @@ const crsFiles=(o,keyH)=>{const r={};const h=o[keyH||'code'];if(h!=null)r.html=h
 // Petit espion de console : console.log et les erreurs sont gardés dans window.__logs (affichés sous le résultat).
 // + localStorage « pour de faux » (le code des leçons ne touche jamais aux données du site)
 // + fetch vers https://api.exemple.fr/… : une fausse API intégrée (marche sans Internet).
-function crsShimCode(){
+function crsShimCode(SEED,CHK){
+ // cadre isolé : la console et le localStorage de l'exercice passent par des messages (le site ne lit plus la page directement)
  window.__logs=[];window.__pend=0;var L=window.__logs,f=function(x){try{return typeof x==='string'?x:JSON.stringify(x)}catch(e){return String(x)}};
  ['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){L.push((k==='error'?'❌ ':k==='warn'?'⚠ ':'')+[].map.call(arguments,f).join(' '));try{o.apply(console,arguments)}catch(e){}}});
  window.addEventListener('error',function(e){L.push('❌ '+e.message+(e.lineno?' (ligne '+e.lineno+')':''))});
  window.addEventListener('unhandledrejection',function(e){L.push('❌ '+(e.reason&&e.reason.message||e.reason))});
- var box={};try{if(/^crschk/.test(window.name))box=(parent.__crsChk||{})[window.name]||{};else{if(!parent.__crsLS)parent.__crsLS={};box=parent.__crsLS}}catch(e){}
- var mk=function(){var s={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(box,k)?box[k]:null},setItem:function(k,v){box[String(k)]=String(v)},removeItem:function(k){delete box[String(k)]},clear:function(){Object.keys(box).forEach(function(k){delete box[k]})},key:function(i){return Object.keys(box)[i]||null}};Object.defineProperty(s,'length',{get:function(){return Object.keys(box).length}});return s};
+ var tq=0,pl=function(){if(tq||CHK)return;tq=setTimeout(function(){tq=0;try{parent.postMessage({crslog:L.slice(-60)},'*')}catch(e){}},60)},P0=L.push;L.push=function(){var r=P0.apply(L,arguments);pl();return r};
+ var box={};try{Object.keys(SEED||{}).forEach(function(k){box[k]=String(SEED[k])})}catch(e){}
+ var keep=function(){if(!CHK)try{parent.postMessage({crsls:box},'*')}catch(e){}};
+ var mk=function(){var s={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(box,k)?box[k]:null},setItem:function(k,v){box[String(k)]=String(v);keep()},removeItem:function(k){delete box[String(k)];keep()},clear:function(){Object.keys(box).forEach(function(k){delete box[k]});keep()},key:function(i){return Object.keys(box)[i]||null}};Object.defineProperty(s,'length',{get:function(){return Object.keys(box).length}});return s};
  try{var fake=mk();Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return fake}});Object.defineProperty(window,'sessionStorage',{configurable:true,get:function(){return fake}})}catch(e){}
  var API={'/blague':{question:'Pourquoi les plongeurs plongent-ils en arrière ?',reponse:'Parce que sinon ils tombent dans le bateau !'},
   '/films':[{titre:'Le Roi Lion',annee:1994},{titre:'Ratatouille',annee:2007},{titre:'Vice-Versa',annee:2015}],
@@ -4845,16 +5353,20 @@ function crsShimCode(){
   window.__pend++;return new Promise(function(ok){setTimeout(function(){window.__pend--;var d=API[m[1]];if(d&&m[1]==='/meteo'){var v=/ville=([^&]+)/.exec(m[2]||'');if(v)d={ville:decodeURIComponent(v[1]),temp:12+decodeURIComponent(v[1]).length%9,ciel:'ensoleillé'}}
    ok(new Response(d?JSON.stringify(d):JSON.stringify({erreur:'Adresse inconnue'}),{status:d?200:404,headers:{'Content-Type':'application/json'}}))},150)})};
 }
-const CRS_SHIM='<script data-sys>('+crsShimCode.toString()+')()<\/script>';
+const crsShim=(seed,chk)=>'<script data-sys>('+crsShimCode.toString()+')('+JSON.stringify(seed||{}).replace(/</g,'\\u003c')+','+(chk?'true':'false')+')<\/script>'+SKIT.replace('<script>','<script data-sys>');
+// ce que la page d'une leçon a rangé dans son localStorage (gardé tant que la page du site reste ouverte), et sa console
+addEventListener('message',e=>{if(!e.data)return;const f=[...document.querySelectorAll('iframe.crsres')].find(x=>x.contentWindow===e.source);if(!f)return;
+ if(e.data.crsls&&typeof e.data.crsls==='object'){const o={};Object.keys(e.data.crsls).slice(0,200).forEach(k=>{o[String(k).slice(0,200)]=String(e.data.crsls[k]).slice(0,1e5)});window.__crsLS=o}
+ if(Array.isArray(e.data.crslog))f._logs=e.data.crslog.slice(-60).map(String)});
 // Page affichée dans l'aperçu : page complète telle quelle, sinon le morceau HTML est mis dans <body> ; CSS dans <style>, JS à la fin.
-function crsDoc(html,css,js){html=html||'';const st=css?'<style>'+css+'</style>':'',sc=js?'<script>'+js.replace(/<\/script/gi,'<\\/script')+'<\/script>':'';
+function crsDoc(html,css,js,seed,chk){html=html||'';const CRS_SHIM=crsShim(seed,chk);const st=css?'<style>'+css+'</style>':'',sc=js?'<script>'+js.replace(/<\/script/gi,'<\\/script')+'<\/script>':'';
  if(/<html[\s>]/i.test(html))return html.replace(/<head[^>]*>/i,m=>m+CRS_SHIM+st).replace(/<\/body>/i,()=>sc+'</body>');
  return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+CRS_SHIM+'<style>body{font-family:Arial,sans-serif;padding:10px}</style>'+st+'</head><body>'+html+sc+'</body></html>'}
-function crsFrame(h){const f=el('iframe','crsres');f.setAttribute('sandbox','allow-same-origin allow-scripts allow-forms');f.title='Résultat';f.style.height=(h||150)+'px';
+function crsFrame(h){const f=el('iframe','crsres');f.setAttribute('sandbox','allow-scripts allow-forms');f.title='Résultat';f.style.height=(h||150)+'px';
  // un lien cliqué dans le résultat ne fait pas quitter l'exemple (même garde que les exemples du site)
  f.addEventListener('load',()=>{if(!healNav(f))noNav(f)});return f}
 const crsGuard=()=>GUARD.replace('<script>','<script data-sys>');
-function crsShow(f,F){const d=crsDoc(F.html,F.css,F.js),g=crsGuard();f.srcdoc=/<\/body>/i.test(d)?d.replace(/<\/body>/i,()=>g+'</body>'):d+g}
+function crsShow(f,F){const d=crsDoc(F.html,F.css,F.js,window.__crsLS),g=crsGuard();setSrcdoc(f,/<\/body>/i.test(d)?d.replace(/<\/body>/i,()=>g+'</body>'):d+g)}
 // Pour vérifier, on ne télécharge rien d'Internet (bibliothèques) : la vérification reste rapide, même hors ligne.
 // Les balises restent là (les tests les voient), mais ne chargent plus : rel → data-rel, script src → type « x-ext ».
 function crsNoExt(h){if(!/(href|src)=["']?https?:/i.test(h))return h;const doc=new DOMParser().parseFromString(h,'text/html');
@@ -4862,14 +5374,17 @@ function crsNoExt(h){if(!/(href|src)=["']?https?:/i.test(h))return h;const doc=n
  doc.querySelectorAll('script[src^="http"]').forEach(x=>x.setAttribute('type','x-ext'));return '<!DOCTYPE html>\n'+doc.documentElement.outerHTML}
 // Vérifie un exercice dans une page CACHÉE (les tests peuvent cliquer, remplir un formulaire… sans toucher à l'aperçu).
 // Les tests peuvent être asynchrones (Promise). On attend aussi la fin des appels à la fausse API.
-function crsCheck(F,tests,seed){return new Promise(done=>{const f=document.createElement('iframe'),id='crschk'+(crsCheck.n=(crsCheck.n||0)+1);f.name=id;(window.__crsChk=window.__crsChk||{})[id]=Object.assign({},seed||{});f.setAttribute('sandbox','allow-same-origin allow-scripts allow-forms');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.title='Vérification';f.style.cssText='position:fixed;left:-10000px;top:0;width:480px;height:360px;visibility:hidden;pointer-events:none';
- let fin=false;const end=v=>{if(fin)return;fin=true;f.remove();delete window.__crsChk[id];done(v)};const kill=setTimeout(()=>end(tests.map(()=>false)),6000);
- f.onload=async()=>{const w=f.contentWindow,d=f.contentDocument;if(!healNav(f))noNav(f);
-  const idle=async()=>{let was=false;for(let k=0;k<40;k++){let p=0;try{p=w.__pend||0}catch(e){}if(!p)break;was=true;await new Promise(r=>setTimeout(r,50))}if(was)await new Promise(r=>setTimeout(r,40))};
-  await new Promise(r=>setTimeout(r,60));await idle();const cs=(s,p)=>w.getComputedStyle(d.querySelector(s),p||null);const v=[];
-  for(const t of tests){let ok=false;try{const r=new Function('d','w','cs','idle','return ('+t[1]+')')(d,w,cs,idle);ok=!!(await Promise.race([Promise.resolve(r),new Promise(z=>setTimeout(()=>z(false),2500))]));await idle()}catch(x){ok=false}v.push(ok)}
-  clearTimeout(kill);end(v)};
- const doc=crsNoExt(crsDoc(F.html,F.css,F.js)),g=crsGuard();f.srcdoc=/<\/body>/i.test(doc)?doc.replace(/<\/body>/i,()=>g+'</body>'):doc+g;document.body.append(f)})}
+// les tests tournent DANS le cadre (isolé) ; le résultat revient par message
+function crsRunMain(ID,TESTS){var w=window,d=document;
+ var idle=async function(){var was=false;for(var k=0;k<40;k++){if(!(w.__pend||0))break;was=true;await new Promise(function(r){setTimeout(r,50)})}if(was)await new Promise(function(r){setTimeout(r,40)})};
+ addEventListener('load',function(){setTimeout(async function(){await idle();var cs=function(s,p){return w.getComputedStyle(d.querySelector(s),p||null)},v=[];
+  for(var i=0;i<TESTS.length;i++){var ok=false;try{var r=new Function('d','w','cs','idle','return ('+TESTS[i]+')')(d,w,cs,idle);ok=!!(await Promise.race([Promise.resolve(r),new Promise(function(z){setTimeout(function(){z(false)},2500)})]));await idle()}catch(x){ok=false}v.push(ok)}
+  try{parent.postMessage({crsres:ID,v:v},'*')}catch(e){}},60)})}
+function crsCheck(F,tests,seed){return new Promise(done=>{const f=document.createElement('iframe'),id='crschk'+(crsCheck.n=(crsCheck.n||0)+1);f.name=id;f.setAttribute('sandbox','allow-scripts allow-forms');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.title='Vérification';f.style.cssText='position:fixed;left:-10000px;top:0;width:480px;height:360px;visibility:hidden;pointer-events:none';
+ let fin=false;const on=e=>{if(e.source===f.contentWindow&&e.data&&e.data.crsres===id)end((e.data.v||[]).map(Boolean))};
+ const end=v=>{if(fin)return;fin=true;clearTimeout(kill);removeEventListener('message',on);f.remove();done(v)};const kill=setTimeout(()=>end(tests.map(()=>false)),6000);addEventListener('message',on);
+ const run='<script data-sys>('+crsRunMain.toString()+')('+JSON.stringify(id)+','+JSON.stringify(tests.map(t=>t[1])).replace(/</g,'\\u003c')+')<\/script>';
+ const doc=crsNoExt(crsDoc(F.html,F.css,F.js,seed||{},true)),g=crsGuard()+run;f.srcdoc=/<\/body>/i.test(doc)?doc.replace(/<\/body>/i,()=>g+'</body>'):doc+g;document.body.append(f)})}
 // ===== Motivation : série de jours, objectif de la semaine, badges (clé 'coursm') =====
 const CRSM={load(){const o=lsGet('coursm',{});return Object.assign({days:{},doneAt:{},badges:{},goal:3},o&&typeof o==='object'?o:{})},save(o){lsSet('coursm',o)},
  day(t){const d=t?new Date(t):new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
@@ -4902,7 +5417,7 @@ const CRSM={load(){const o=lsGet('coursm',{});return Object.assign({days:{},done
 function crsBadgeToast(b){const t=el('div','crsbt');t.setAttribute('role','status');t.append(el('span','crsbi',b[1]),el('div',null,null));t.lastChild.append(el('small',null,'🏅 Nouveau badge'),el('b',null,b[2]));document.body.append(t);setTimeout(()=>t.classList.add('on'),20);setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),400)},3200)}
 // Console sous le résultat (leçons JavaScript)
 function crsConsole(f){const c=el('pre','crscons');c.setAttribute('aria-live','polite');c.setAttribute('aria-label','Console');c.textContent='Console : (vide)';
- const t=setInterval(()=>{if(!c.isConnected){clearInterval(t);return}let L=[];try{L=f.contentWindow.__logs||[]}catch(e){}const s=L.length?'Console :\n'+L.slice(-30).join('\n'):'Console : (vide)';if(c.textContent!==s)c.textContent=s},400);return c}
+ const t=setInterval(()=>{if(!c.isConnected){clearInterval(t);return}let L=f._logs||[];const s=L.length?'Console :\n'+L.slice(-30).join('\n'):'Console : (vide)';if(c.textContent!==s)c.textContent=s},400);return c}
 // Éditeur des leçons : CodeMirror + Emmet (comme l'Atelier) ; zone de texte simple tant qu'il charge ou s'il manque.
 function crsEditor(value,label,onChange,lang){const w=el('div','crsedw'),ta=el('textarea','crsed');ta.value=value;ta.spellcheck=false;ta.setAttribute('aria-label',label);ta.rows=Math.max(4,Math.min(16,value.split('\n').length+2));w.append(ta);
  let cm=null;ta.oninput=()=>onChange(ta.value);
@@ -4961,27 +5476,26 @@ function crsLesson(L){out.textContent='';const n=L.lvl,ls=n.lessons,i=ls.findInd
   if(lk.children.length)body.append(lk);body.append(nextAfter(0))};
  // 2. Essayer : modifier l'exemple et voir le résultat tout de suite
  const s1=()=>{const c=el('section','card crscard');c.append(el('p',null,'Change un mot, une valeur, ajoute une ligne : le résultat se met à jour tout seul. Tu ne peux rien casser.'));
-  const f=crsFrame(L.full?200:150);let tm;const eds={};const cur=()=>{const o={};Object.keys(eds).forEach(k=>o[k]=eds[k].get());return o};const rd=()=>crsShow(f,cur());
-  Object.keys(F0).forEach(k=>{c.append(ouBar('file:'+CRS_F[k]));eds[k]=crsEditor(F0[k],'Code de '+CRS_F[k],()=>{clearTimeout(tm);tm=setTimeout(rd,350)},k);c.append(eds[k].el)});rd();
-  const r=el('div','btns');const rs=el('button','chip','↺ Remettre l\'exemple');rs.type='button';rs.onclick=()=>{Object.keys(eds).forEach(k=>eds[k].set(F0[k]));rd()};r.append(rs,crsTryBtn(F0,null,L.t));
-  c.append(r,f);if(isJs(F0))c.append(crsConsole(f));body.append(c,nextAfter(K.indexOf('t')))};
+  // 🧰 le mini-atelier : fichiers, onglets, aperçu, console
+  const M=miniAtl({files:F0,label:'Essayer : '+L.t,frame:()=>crsFrame(L.full?200:150),show:(f,S)=>crsShow(f,S)});
+  const rs=el('button','chip','↺ Remettre l\'exemple');rs.type='button';rs.onclick=()=>M.set(F0);const tb=crsTryBtn(F0,null,L.t);tb.onclick=()=>crsTryBtn(M.cur(),null,L.t).click();M.bar.append(rs,tb);
+  c.append(M.el);body.append(c,nextAfter(K.indexOf('t')))};
  // 3. Exercice vérifié automatiquement, avec explications et assistant
  const s2=()=>{const c=el('section','card crscard');const g=el('p');g.append(el('b',null,'Consigne : '),E.goal);c.append(g);
   const S0=crsFiles(E,'html'),SOL=typeof E.sol==='string'?{html:E.sol}:E.sol,saved=CRSP.get(L.id).files||(CRSP.get(L.id).code!=null?{html:CRSP.get(L.id).code}:null);
-  const f=crsFrame(E.full?200:160);let tm,tl;const live=()=>run(false).then(r=>{if(r&&r.v.every(Boolean)&&!won)win()});const eds={};const cur=()=>{const o={};Object.keys(eds).forEach(k=>o[k]=eds[k].get());return o};const rd=()=>crsShow(f,cur());
-  Object.keys(S0).forEach(k=>{c.append(ouBar('file:'+CRS_F[k]));eds[k]=crsEditor(saved&&saved[k]!=null?saved[k]:S0[k],'Ton code ('+CRS_F[k]+')',()=>{clearTimeout(tm);tm=setTimeout(()=>{rd();CRSP.set(L.id,{files:cur()})},350);clearTimeout(tl);tl=setTimeout(live,700)},k);c.append(eds[k].el)});
-  const r=el('div','btns'),bV=el('button','chip on','✔ Vérifier'),bH=el('button','chip','💡 Indice'),bS=el('button','chip','👀 Correction'),bR=el('button','chip','↺ Recommencer');[bV,bH,bS,bR].forEach(b=>{b.type='button';r.append(b)});
+  let tl;const live=()=>run(false).then(r=>{if(r&&r.v.every(Boolean)&&!won)win()});const start={};Object.keys(S0).forEach(k=>start[k]=saved&&saved[k]!=null?saved[k]:S0[k]);
+  // 🧰 le mini-atelier : les points à valider se cochent tout seuls (onglet Tests) pendant qu'on écrit
+  const M=miniAtl({files:start,label:'Exercice : '+L.t,tests:E.tests.map(t=>t[0]),frame:()=>crsFrame(E.full?200:160),show:(f,S)=>crsShow(f,S),onInput:X=>{CRSP.set(L.id,{files:X});clearTimeout(tl);tl=setTimeout(live,350)}});
+  const cur=()=>M.cur(),f=M.frame,rd=()=>M.show();
+  const bV=el('button','chip on','✔ Vérifier'),bH=el('button','chip','💡 Indice'),bS=el('button','chip','👀 Correction'),bR=el('button','chip','↺ Recommencer');[bV,bH,bS,bR].forEach(b=>{b.type='button';M.bar.append(b)});
   const hint=el('div','ctx','💡 '+E.hint);hint.hidden=true;const res=el('div','crsresu');res.setAttribute('aria-live','polite');
-  // liste des points à valider : ils se cochent tout seuls pendant qu'on écrit
-  const list=el('ul','crschk');E.tests.forEach(([lab])=>{const li=el('li','wait');li.append(el('span','crsck','○'),document.createTextNode(' '+lab));list.append(li)});
-  c.append(r,hint,el('p','none crschkh','À valider — ça se coche tout seul pendant que tu écris :'),list,f);if(isJs(S0))c.append(crsConsole(f));c.append(res);body.append(c);rd();
+  M.below.append(el('p','none crschkh','Les points de l\'onglet « Tests » se cochent tout seuls pendant que tu écris.'),hint,res);c.append(M.el);body.append(c);
   let last=null,chat=[],seq=0,won=!!CRSP.get(L.id).exo;
-  const run=async full=>{const my=++seq,F=cur(),v=await crsCheck(F,E.tests,E.ls);if(my!==seq||!list.isConnected)return null;
-   v.forEach((ok,k)=>{const li=list.children[k];li.className=ok?'okl':(full?'kol':'wait');li.firstChild.textContent=ok?'✅':(full?'❌':'○')});return {v,F}};
+  const run=async full=>{const my=++seq,F=cur(),v=await crsCheck(F,E.tests,E.ls);if(my!==seq||!M.el.isConnected)return null;M.setTests(v,full);if(full)M.panel('tests');return {v,F}};
   const win=()=>{won=true;CRSP.set(L.id,{exo:true,files:cur(),step:Math.max(CRSP.get(L.id).step||0,K.indexOf('q'))});mark('e');CRSM.tick(L,'exo');res.textContent='';res.append(el('div','exsum','🎉 Réussi ! Tous les points sont validés.'),nextAfter(K.indexOf('e')))};
   bH.onclick=()=>{hint.hidden=!hint.hidden};
-  bS.onclick=()=>askInline(bS,'La correction remplace ton code. Continuer ?',()=>{Object.keys(eds).forEach(k=>{if(SOL[k]!=null)eds[k].set(SOL[k])});CRSP.set(L.id,{files:cur()});rd()});
-  bR.onclick=()=>{Object.keys(eds).forEach(k=>eds[k].set(S0[k]));CRSP.set(L.id,{files:cur()});res.textContent='';rd()};
+  bS.onclick=()=>askInline(bS,'La correction remplace ton code. Continuer ?',()=>{const X={};Object.keys(S0).forEach(k=>{if(SOL[k]!=null)X[k]=SOL[k]});M.set(X);CRSP.set(L.id,{files:cur()});live()});
+  bR.onclick=()=>{M.set(S0);CRSP.set(L.id,{files:cur()});res.textContent='';M.setTests([],false)};
   bV.onclick=()=>{clearTimeout(tl);rd();res.textContent='';run(true).then(r=>{if(!r)return;chat=[];const ko=[];r.v.forEach((ok,k)=>{if(!ok)ko.push([E.tests[k][0],E.tests[k][2]])});last={ok:r.v.length-ko.length,ko,files:r.F};
    if(!ko.length){win();return}
    const a=el('div','crsauto');a.append(el('b',null,'💡 Ce que le site a vu : '));ko.forEach(([lab,why],k)=>{a.append((k?' ':'')+(why||('« '+lab+' » n\'est pas encore bon.')))});res.append(el('div','none',r.v.length-ko.length+' point'+(r.v.length-ko.length>1?'s':'')+' sur '+r.v.length+' validé'+(r.v.length-ko.length>1?'s':'')+'.'),a);
@@ -4989,7 +5503,7 @@ function crsLesson(L){out.textContent='';const n=L.lvl,ls=n.lessons,i=ls.findInd
   live();
   // L'assistant guide sans donner la solution complète.
   const ask=async(box,question)=>{if(!last)return;const SYS=AI.ROLE.base+'\n\nTu aides une personne débutante sur un exercice du cours (leçon « '+L.t+' »). Explique en mots très simples pourquoi les points ratés ne sont pas validés. Montre OÙ regarder (quel fichier, quelle ligne, quelle balise ou propriété) et quel mot chercher dans le dictionnaire du site. Ne donne JAMAIS le code corrigé complet ni la ligne exacte à écrire : la personne doit trouver elle-même. 5 phrases maximum. Termine par une petite question ou un encouragement.';
-   if(!chat.length){let w='';try{w=(f.contentWindow.__logs||[]).filter(x=>/^❌/.test(x)).slice(-5).join('\n')}catch(e){}chat.push({role:'user',content:'Consigne : '+E.goal+'\n\n'+Object.keys(last.files).map(k=>'Mon fichier '+CRS_F[k]+' :\n'+last.files[k]).join('\n\n')+(w?'\n\nErreurs dans la console :\n'+w:'')+'\n\nPoints ratés :\n'+last.ko.map(x=>'- '+x[0]).join('\n')+'\n\n'+question})}else chat.push({role:'user',content:question});
+   if(!chat.length){let w=(f._logs||[]).filter(x=>/^❌/.test(x)).slice(-5).join('\n');chat.push({role:'user',content:'Consigne : '+E.goal+'\n\n'+Object.keys(last.files).map(k=>'Mon fichier '+CRS_F[k]+' :\n'+last.files[k]).join('\n\n')+(w?'\n\nErreurs dans la console :\n'+w:'')+'\n\nPoints ratés :\n'+last.ko.map(x=>'- '+x[0]).join('\n')+'\n\n'+question})}else chat.push({role:'user',content:question});
    const bub=el('div','crsbot');bub.append(el('div','who','🤖 Assistant · il te guide, sans donner la réponse'));const tx=el('div',null,'…');bub.append(tx);box.append(bub);
    try{const rr=await AI.call(SYS,chat);chat.push({role:'assistant',content:rr.text});tx.textContent='';String(rr.text).split(/\n{2,}/).forEach(par=>{const p=el('p');par.split(/(`[^`]+`)/).forEach(s=>{if(/^`[^`]+`$/.test(s))p.append(el('code',null,s.slice(1,-1)));else p.append(s.replace(/\*\*/g,''))});tx.append(p)});
     const rw=el('div','btns');[['Encore un indice','Donne-moi un indice un peu plus précis, toujours sans écrire la solution.'],['Je ne comprends pas','Je ne comprends pas. Réexplique plus simplement, avec une comparaison de la vie de tous les jours.']].forEach(([t,qq])=>{const b=el('button','chip',t);b.type='button';b.onclick=()=>{rw.remove();ask(box,qq)};rw.append(b)});bub.append(rw)}
@@ -5033,7 +5547,7 @@ function showHome(){out.textContent='';
   const w=el('div','homelk');ks.forEach(k=>{if(!document.querySelector('#tabs [data-t="'+k+'"]'))return;w.append(tabLink(k,tabLabel(k).trim()))});c.append(w);g.append(c)});
  out.append(g);
  // 4. l'Atelier mis en avant
- const at=el('section','homeatl');const at2=el('div','homert');at2.append(el('h3',null,'L\'Atelier de code'),el('p',null,'Ton projet comme dans un vrai éditeur : fichiers, mode Design, aperçu en direct, robot, GitHub.'));const ab=el('button','chip on pbig','Ouvrir l\'Atelier');ab.type='button';ab.onclick=()=>typeof openAtelier==='function'?openAtelier(ab):go('atelier');at.append(at2,ab);out.append(at);
+ const at=el('section','homeatl');const at2=el('div','homert');at2.append(el('h3',null,'L\'Atelier de code'),el('p',null,'Ton projet comme dans un vrai éditeur : fichiers, mode Design, aperçu en direct, agent IA, GitHub.'));const ab=el('button','chip on pbig','Ouvrir l\'Atelier');ab.type='button';ab.onclick=()=>typeof openAtelier==='function'?openAtelier(ab):go('atelier');at.append(at2,ab);out.append(at);
  // 5. pied de page
  const ft=el('div','homefoot');ft.append(el('span',null,'Tout reste dans ton navigateur'));[['set','Réglages']].forEach(([k,l])=>{ft.append(tabLink(k,l))});out.append(ft)}
 /* ---- recherche : dictionnaire d'intentions ----
@@ -5436,8 +5950,8 @@ const PS={ix:null,
    const cnt={};res.forEach(r=>{cnt[r.g]=(cnt[r.g]||0)+1});drawFb(cnt);cur=[];sel=0;
    const note=(S.fixed?'Aucun résultat pour « '+q+' » : voici « '+S.fixed+' ». ':'')+(S.intent&&S.intent.length?'Tu cherches : '+S.intent.map(x=>x.n).join(' · ')+'. ':'');
    if(!res.length){info.textContent='Aucun résultat'+(curOnly?' dans cet onglet':'')+'. Essaie un mot plus court, sans accent, ou un de ces mots :';const pw=el('div','psp');POP.forEach(x=>{const b=el('button','chip',x);b.type='button';b.onclick=()=>{inp.value=x;draw();inp.focus()};pw.append(b)});list.append(pw);
-    // pas trouvé : demander au robot, la question déjà écrite
-    if(document.getElementById('aiBtn')){const ab=el('button','chip on','🤖 Demander au robot : « '+q.slice(0,40)+' »');ab.type='button';ab.onclick=()=>{close();document.getElementById('aiBtn').click();setTimeout(()=>{const t=document.querySelector('#aiPanel .aiform textarea');if(t){t.value=q;t.focus()}},250)};list.append(ab)}return}
+    // pas trouvé : demander à l'agent, la question déjà écrite
+    if(document.getElementById('aiBtn')){const ab=el('button','chip on','🤖 Demander à l\'agent : « '+q.slice(0,40)+' »');ab.type='button';ab.onclick=()=>{close();document.getElementById('aiBtn').click();setTimeout(()=>{const t=document.querySelector('#aiPanel .aiform textarea');if(t){t.value=q;t.focus()}},250)};list.append(ab)}return}
    const add=r=>{list.append(row(r,toks,cur.length));cur.push(r)};
    if(flt!=='Tout'){const L=res.filter(r=>r.g===flt);info.textContent=note+L.length+' résultat'+(L.length>1?'s':'')+' dans « '+(FL.find(x=>x[0]===flt)||[0,flt])[1]+' »';if(!L.length)list.append(el('p','none','Rien dans ce groupe. Essaie « Tout ».'));L.slice(0,60).forEach(add);return}
    info.textContent=note+res.length+(res.length===200?'+':'')+' résultat'+(res.length>1?'s':'')+(res.length>=200?' (affine ta recherche)':'');
