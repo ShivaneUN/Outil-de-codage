@@ -1,8 +1,8 @@
 /* Service worker : garde une copie du site pour qu'il marche aussi sans connexion.
    Stratégie « réseau d'abord » : en ligne, on prend toujours la dernière version ; hors ligne, la copie gardée.
    La version change à chaque construction (construire.py), ce qui efface les vieilles copies. */
-const VERSION = 'codage-20261114082643'
-const FICHIERS = ['outil-de-codage.html', 'atelier.html', 'codemirror.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png']
+const VERSION = 'codage-20261129224821'
+const FICHIERS = ['outil-de-codage.html', 'style.css', 'app.js', 'atelier.html', 'codemirror.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png']
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => Promise.all(FICHIERS.map(f => c.add(f).catch(() => null)))).then(() => self.skipWaiting()))
 })

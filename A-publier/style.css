@@ -881,6 +881,163 @@ b>span.icol,strong>span.icol,b>span.icol span.icow{color:inherit!important;font-
 .xials{margin:8px 0;padding-left:18px}.xials li{margin:4px 0}
 .xiaold:not(:empty){margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 
+/* bouton clair / sombre de l'en-tête du menu */
+.side-h{position:relative}
+.thbtn{display:flex;align-items:center;gap:6px;margin-left:auto;padding:4px 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
+.thbtn:hover{border-color:var(--acc)}
+.thbtn .thic{font-size:14px;line-height:1}
+@media (max-width:420px){.thbtn .thtx{display:none}}
+
+/* fil d'Ariane des pages de section */
+.crumb{display:flex;align-items:center;flex-wrap:wrap;gap:1px;margin:0 0 10px}
+.crumb .crb{background:none;border:0;padding:5px 7px;min-height:28px;font:inherit;color:var(--mute);cursor:pointer;text-decoration:underline;text-underline-offset:2px;border-radius:7px}
+.crumb .crb:hover{background:var(--card)}
+.crumb .crb:hover{color:var(--acc)}
+.crumb .crs{margin:0 5px;color:var(--mute)}
+.crumb .crnow{color:var(--ink)}
+.crumb .crn{color:var(--mute)}
+
+/* exercices, version simplifiée (maquette « Exercice ») */
+.exoh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.exoh .exonext{margin-left:auto;font-size:.82rem}
+.exotag{padding:2px 8px;border:1px solid var(--line);border-radius:999px;font-size:.72rem;color:var(--mute);font-weight:400}
+.exotitre{font-size:1.05rem;font-weight:600;margin:10px 14px 0}
+.exolab{margin:12px 14px 4px;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.exoverif{margin:0 14px 10px;padding-left:18px;color:var(--mute);font-size:.92rem}
+.exoverif li{margin:2px 0}
+
+/* ======================================================================
+   MAQUETTE F3 (ordinateur ≥ 1025 px) : menu du haut, 6 portes colorées,
+   grand menu par porte, colonne de gauche = la porte en cours, accueil.
+   ====================================================================== */
+#f3bar{display:none}
+.f3mega[hidden]{display:none!important}
+:root[data-theme=dark] body{background:radial-gradient(900px 500px at 15% 0%,#0a84ff26,transparent),radial-gradient(800px 500px at 90% 8%,#bf5af224,transparent),var(--bg);background-attachment:fixed}
+:root[data-theme=light] body{background:radial-gradient(900px 500px at 15% 0%,#0a84ff14,transparent),radial-gradient(800px 500px at 90% 8%,#bf5af212,transparent),var(--bg);background-attachment:fixed}
+@media (min-width:1025px){
+ body.f3 #f3bar{display:flex;position:fixed;top:0;left:0;right:0;height:64px;z-index:40;align-items:center;gap:8px;padding:0 18px;
+  background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+ body.f3 #burger,body.f3 #page>header{display:none}
+ body.f3 #page{padding-top:64px}
+ body.f3 #side{top:64px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+ body.f3 #side .side-h{display:none}
+ body.f3.f3accueil #side{display:none}
+ body.f3.f3accueil #page{margin-left:0}
+ /* la colonne de gauche : seulement la porte où tu es */
+ body.f3 #tabs{display:flex;flex-direction:column;padding-top:14px}
+ body.f3 #tabs>.grp:not(.f3cur),body.f3 #tabs>.grpbody:not(.f3cur),body.f3 #tabs>.secctl,
+ body.f3 #tabs>[data-t=home],body.f3 #tabs>[data-t=atelier],body.f3 #tabs>[data-t=set]{display:none}
+ body.f3 #tabs>[data-t=about]{order:99;margin-top:auto}
+ body.f3 #tabs>.grp.f3cur .grph{pointer-events:none;background:none}
+ body.f3 #tabs>.grp.f3cur .grph .gt{color:var(--pc);text-transform:uppercase;letter-spacing:.05em;font-size:.78rem;font-weight:700}
+ body.f3 #tabs>.grp.f3cur .grph :is(.n,.chev){display:none}
+ body.f3 #tabs>.grpbody.f3cur{display:block!important}
+ body.f3 #tabs>.grpbody.f3cur [data-t][aria-current=page]{background:color-mix(in srgb,var(--pc) 20%,transparent);color:var(--ink);font-weight:600}
+}
+.f3logo{display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--ink);font:inherit;font-weight:700;font-size:1rem;cursor:pointer;padding:6px 8px;border-radius:10px;flex:none;margin-right:6px}
+.f3logo svg{width:32px;height:32px;border-radius:9px}
+.f3portes{display:flex;align-items:center;gap:2px;min-width:0}
+.f3p{display:flex;align-items:center;gap:7px;height:38px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--mute);font:inherit;font-size:.92rem;cursor:pointer;white-space:nowrap}
+.f3p:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.f3p[aria-current=page],.f3p[aria-expanded=true]{background:color-mix(in srgb,var(--pc,var(--acc)) 22%,transparent);color:var(--ink);font-weight:600}
+.f3home[aria-current=page]{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.f3dot{width:9px;height:9px;border-radius:50%;background:var(--pc);flex:none}
+.f3droite{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.f3cherche{display:flex;align-items:center;gap:8px;width:220px;height:38px;padding:0 10px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--mute);font:inherit;font-size:.9rem;cursor:pointer}
+.f3cherche .f3ct{flex:1;text-align:left}.f3cherche kbd{font:600 11px system-ui,sans-serif;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.f3cherche:hover{border-color:var(--acc)}
+.f3droite .thbtn{margin:0;height:38px;border-radius:10px}
+.f3ic{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.f3atl{height:38px;padding:0 16px;border:0;border-radius:10px;background:#00c7be;color:#00302d;font:inherit;font-weight:700;cursor:pointer}
+.f3atl:hover{background:#00b3ab}
+.f3moi{width:36px;height:36px;border-radius:50%;border:0;background:#ff9f0a;color:#2b1700;font:inherit;font-weight:700;cursor:pointer;display:grid;place-items:center}
+.f3moi.vide::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:radial-gradient(circle at 50% 32%,#000 26%,transparent 27%),radial-gradient(ellipse at 50% 110%,#000 45%,transparent 46%);mask:radial-gradient(circle at 50% 32%,#000 26%,transparent 27%),radial-gradient(ellipse at 50% 110%,#000 45%,transparent 46%)}
+@media (max-width:1400px){.f3nom{display:none}}
+@media (max-width:1320px){.f3cherche{width:auto}.f3cherche .f3ct,.f3cherche kbd{display:none}.f3droite .thbtn .thtx{display:none}}
+@media (max-width:1180px){.f3p{padding:0 9px;font-size:.88rem}.f3p .f3dot{display:none}}
+/* le grand menu d'une porte */
+.f3mega{position:fixed;top:70px;z-index:45;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px #0006;padding:16px 16px 12px}
+.f3mh{display:flex;align-items:center;gap:9px;padding:0 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.f3mh b{color:var(--ink);font-size:1rem}.f3mn{margin-left:auto;color:var(--mute);font-size:.82rem}
+.f3mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}.f3mg.large{grid-template-columns:repeat(3,minmax(0,1fr))}
+.f3mi{display:block;padding:8px 10px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:.93rem;line-height:1.3}
+.f3mi:hover,.f3mi:focus-visible{background:color-mix(in srgb,var(--pc) 18%,transparent)}
+.f3mi[aria-current=page]{background:color-mix(in srgb,var(--pc) 24%,transparent);font-weight:600}
+
+/* ---------- Accueil F3 ---------- */
+.hometop{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:stretch;margin:10px 0 30px}
+.hometop .homehero{align-items:flex-start;text-align:left;justify-content:center;padding:8px 0}
+.homehi{margin:0;color:var(--acc);font-weight:600}
+.hometop .homeh1{font-size:clamp(1.9rem,3.4vw,2.7rem);text-wrap:balance;max-width:20ch}
+.hometop .homesearch{width:100%;height:56px;border-radius:16px;font-size:16px}
+.hometop .homechips{justify-content:flex-start}
+.hometop .homeresume{flex-direction:column;align-items:stretch;justify-content:center;gap:12px;margin:0;border:0;border-radius:24px;padding:24px;
+ background:linear-gradient(155deg,#0a84ff,#5e5ce6);color:#fff}
+.homerh{display:flex;align-items:center;gap:14px}
+.hometop .homering{width:72px;height:72px;background:conic-gradient(#fff calc(var(--p)*1%),#ffffff40 0)}
+.hometop .homering b{width:58px;height:58px;background:#2f6ff0;color:#fff;font-weight:700}
+.hometop .homert small{color:#ffffffd9}.hometop .homert strong{display:block;font-size:1.15rem;margin-top:2px}
+.homerp{margin:0;color:#ffffffe0;font-size:.95rem;line-height:1.45}
+.hometop .homeresume .pbig{background:#fff;color:#2340c9;border-color:#fff;font-weight:700;height:46px;font-size:1rem}
+.homeh2{font-size:1.2rem;margin:0 0 12px}
+.homegrid{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 30px}
+.homegrid .homedoor{gap:12px;padding:18px 20px;border-radius:20px;background:color-mix(in srgb,var(--card) 88%,transparent)}
+.homegrid .homedoor:hover{border-color:color-mix(in srgb,var(--pc) 60%,var(--line))}
+.homedh{display:flex;align-items:center;gap:12px}
+.homedoor .homeic{width:38px;height:38px;border-radius:11px;background:var(--pc);display:grid;place-items:center;font-size:1.1rem;flex:none}
+.homedoor h3{font-size:1.08rem}
+.homedoor .homelk{display:flex;flex-direction:column;gap:2px}
+.homedoor .homelk a{color:var(--ink);text-decoration:none;padding:5px 8px;margin:0 -8px;border-radius:8px;font-size:.95rem;opacity:.86}
+.homedoor .homelk a:hover,.homedoor .homelk a:focus-visible{opacity:1;background:color-mix(in srgb,var(--pc) 16%,transparent)}
+.homebas{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;margin-bottom:24px}
+.homeaujg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.homecarte{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:96px;padding:16px;border:0;border-radius:18px;font:inherit;text-align:left;cursor:pointer;color:#fff}
+.homecarte small{opacity:.9;font-size:.82rem}.homecarte b{font-size:1.02rem}
+.homecv{background:linear-gradient(150deg,#30d158,#1f9e40);color:#03210c}
+.homecr{background:linear-gradient(150deg,#ff453a,#d0261c)}
+.homeco{background:linear-gradient(150deg,#ff9f0a,#e07b00);color:#2b1700}
+.homecarte:hover{filter:brightness(1.06)}
+.homevul{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:6px}
+.homevui{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 10px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.homevui small{color:var(--mute);font-size:.8rem}.homevui:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.homevide{margin:8px 10px;color:var(--mute);font-size:.9rem}
+@media (max-width:1100px){.hometop{grid-template-columns:1fr}.homegrid{grid-template-columns:repeat(2,minmax(0,1fr))}.homebas{grid-template-columns:1fr}}
+@media (max-width:700px){.homegrid,.homeaujg{grid-template-columns:1fr}.hometop .homeh1{font-size:1.7rem}}
+body.f3 #f3bar{max-width:none;margin:0;width:auto}
+#out .homedoor .homelk a{background:none;border:0;box-shadow:none}
+#out .homedoor .homelk a:hover,#out .homedoor .homelk a:focus-visible{background:color-mix(in srgb,var(--pc) 16%,transparent)}
+@media (min-width:1025px){body.f3 #tabs .ptools>.chip:first-child{display:none}}
+@media (max-width:1560px){.f3nom{display:none}.f3droite .thbtn .thtx{display:none}}
+@media (max-width:1320px){.f3cherche{width:auto}.f3cherche .f3ct,.f3cherche kbd{display:none}}
+
+/* Thèmes (sous-groupes) d'une porte : « Aller plus loin » rangé en 6 thèmes */
+#tabs .sgr{margin:2px 0}
+#tabs .sgr>summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;padding:6px 8px;border-radius:8px;font-weight:700;font-size:.86rem;color:var(--pc,var(--ink))}
+#tabs .sgr>summary::-webkit-details-marker{display:none}
+#tabs .sgr>summary::before{content:"▸";color:var(--mute);font-size:.8em;width:1em}
+#tabs .sgr[open]>summary::before{content:"▾"}
+#tabs .sgr>summary:hover{background:var(--hov,rgba(127,127,127,.12))}
+#tabs .sgr>summary:focus-visible{outline:2px solid var(--acc,#5e5ce6);outline-offset:1px}
+#tabs .sgr .sgt{flex:1}
+#tabs .sgr .sgc{font-size:.75rem;font-weight:600;color:var(--mute)}
+#tabs .sgr>[data-t]{padding-left:22px}
+#f3mega .f3mg.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 22px}
+#f3mega .f3mt{display:flex;flex-direction:column;gap:1px;min-width:0}
+#f3mega .f3mth{font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--pc);margin:0 0 4px;padding:0 8px}
+@media (max-width:900px){#f3mega .f3mg.themes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Onglet « Exemples » : les 4 vues en haut, et l'étiquette de sorte sur chaque fiche (vue Tout) */
+.exvues{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.exvues .chip .pill{margin-left:2px}
+.exk{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.02em;border-radius:6px;padding:1px 7px;margin-right:8px;vertical-align:1px;background:#fde7dc;color:#9a3412}
+.exk-exc{background:#dbeafe;color:#1e40af}.exk-ex{background:#ede9fe;color:#5b21b6}
+[data-theme=dark] .exk,html.dark .exk{background:#3b1f12;color:#ffb38a}
+[data-theme=dark] .exk-exc,html.dark .exk-exc{background:#12263b;color:#8cc4ff}
+[data-theme=dark] .exk-ex,html.dark .exk-ex{background:#2a1e3d;color:#d4b0ff}
+/* Téléphone : la barre du bas (Accueil, Chercher, Atelier, Menu) n'a pas de bouton IA,
+   alors la bulle de l'assistant reste visible, juste au-dessus de la barre (sinon l'IA serait introuvable). */
+@media(max-width:700px){#aiBtn{display:block;bottom:84px;width:48px;height:48px;font-size:22px}#pgBtn{bottom:144px}}
+
 /* Atelier de code : feuille de style séparée de celle du site (outil de révision).
    Tout est préfixé .atl / .lay… ; la feuille est autonome : variables, boutons (.chip) et base typographique définis ici. */
 /* Base autonome : variables et boutons propres à l'Atelier (rien n'est pris à la feuille du site) */
@@ -934,7 +1091,8 @@ b>span.icol,strong>span.icol,b>span.icol span.icow{color:inherit!important;font-
  .atlfx,.atled,.atlpv{display:none;border-right:0}
  .atl[data-v=files] .atlfx,.atl[data-v=code] .atled,.atl[data-v=prev] .atlpv{display:flex}
  .atlnav{display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
- .atlnav button{flex:1;background:none;border:0;color:var(--mute);font:inherit;padding:12px 4px;cursor:pointer}
+ .atlnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--mute);font:inherit;padding:7px 2px 6px;cursor:pointer}
+ .atlnav .navi{font-size:1.1rem;line-height:1.1}.atlnav .navl{font-size:.66rem}
  .atlnav button[aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 2px var(--acc)}
  .atlbar select{max-width:34vw}
 }
@@ -1406,8 +1564,8 @@ div.atldsec{padding:6px 10px}
 @media (min-width:901px){.atlpv{container-type:inline-size;container-name:atlpv}.atled{container-type:inline-size;container-name:atled}}
 @container atlpv (min-width:380px){.atlph{flex-wrap:nowrap}}
 @container atlpv (max-width:560px){.atlph>b{display:none}.atlph select{max-width:7.5em}.atlph .chip{padding:4px 6px}}
-@container atled (max-width:640px){.atlsbs .atlsbl{display:none}}
-@container atled (max-width:600px){.atlsbl{display:none}}
+@container atled (max-width:600px){.atlsbs .atlsbl{display:none}}
+@container atled (max-width:555px){.atlsbl{display:none}}
 @container atled (max-width:420px){.atlsb>span:first-child{display:none}}
 /* soucis : barre fine (téléphone, tablette) + petite liste ; onglet « Problèmes » du panneau du bas (ordinateur) */
 .atlpbb{display:flex;align-items:center;gap:8px;width:100%;border:0;padding:7px 12px;min-height:36px;background:color-mix(in srgb,#ff9800 14%,var(--card));color:var(--ink);font:inherit;cursor:pointer;text-align:left}
@@ -1520,3 +1678,328 @@ b>span.icol,strong>span.icol,b>span.icol span.icow{color:inherit!important;font-
 .atlagend{border-top:1px solid var(--line);padding-top:6px;display:grid;gap:4px;justify-items:start}.atlagend p{margin:0}
 .atlaiq.atlagoff{display:none!important}
 @media (max-width:520px){.atlagd{display:none}.atlags{gap:6px}.atlagm,.atlags{padding-top:4px}}
+
+/* bouton clair / sombre de la barre du haut */
+.atl .atlth{min-width:34px;text-align:center;font-size:14px}
+
+/* liste des projets (panneau de gauche) */
+.atl .atlpjl{display:flex;flex-direction:column;gap:1px;padding:0 4px 6px}
+.atl .atlpjr{display:flex;align-items:center;border-radius:7px}
+.atl .atlpjr:hover{background:var(--hov,rgba(127,127,127,.12))}
+.atl .atlpjr.on{background:var(--hov,rgba(127,127,127,.18))}
+.atl .atlpjn{flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;font:inherit;
+ padding:5px 6px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atl .atlpjr.on .atlpjn{font-weight:600}
+.atl .atlpjm{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:5px 8px;
+ border-radius:7px;opacity:0;min-width:30px}
+.atl .atlpjr:hover .atlpjm,.atl .atlpjm:focus-visible{opacity:1}
+@media (pointer:coarse){.atl .atlpjm{opacity:1}}
+
+/* chat de l'agent : menus repliés de l'en-tête et de la zone d'écriture */
+.atl .atlaimn,.atl .atlagbox,.atl .atlaiplm{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;
+ border-bottom:1px solid var(--line);background:var(--card)}
+.atl .atlaimn{flex-direction:column;align-items:stretch}
+.atl .atlagb{white-space:nowrap}
+
+/* ===== Chat de l'agent : l'apparence des maquettes « Chat » ===== */
+/* Une SEULE boîte arrondie : le texte sur la première ligne, les boutons en dessous. */
+.atl .atlaif{display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+ background:var(--card);border:1px solid var(--line);border-radius:20px;
+ padding:10px 10px 8px 14px;margin:8px 10px 4px}
+.atl .atlaif textarea{flex:1 1 100%;order:-1;background:none;border:0;resize:none;
+ color:inherit;font:inherit;padding:2px 0;min-height:38px;outline:none}
+.atl .atlaif textarea:focus{outline:none}
+.atl .atlaif .chip{border:0;border-radius:999px;padding:5px 11px;min-height:30px}
+.atl .atlaif .chip:hover{background:var(--hov,rgba(127,127,127,.15))}
+.atl .atlaipl{font-size:17px;line-height:1;min-width:32px;padding:4px 8px}
+.atl .atlagb{margin-right:auto}            /* Envoyer et Stop partent à droite */
+.atl .atlaif:focus-within{border-color:var(--acc)}
+
+/* En-tête : le nom de la discussion prend la place, les boutons restent discrets. */
+.atl .atlaih b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}
+.atl .atlaih .chip{border:0;background:none;padding:4px 9px;border-radius:9px}
+.atl .atlaih .chip:hover{background:var(--hov,rgba(127,127,127,.15))}
+
+/* Les actions de l'agent : une coche verte, le texte en retrait. */
+.atl .atlagl{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13.5px}
+.atl .atlagl .atlags1{min-width:16px;text-align:center;font-weight:700}
+.atl .atlagl.ok .atlags1{color:#30d158}
+.atl .atlagl.err .atlags1,.atl .atlagl.no .atlags1{color:#ff453a}
+
+/* La carte « L'agent veut… » : le premier bouton plein, les autres en contour. */
+.atl .atlagask{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:var(--card)}
+.atl .atlagask .chip{height:32px;padding:0 14px;border-radius:8px}
+.atl .atlagask .chip:first-of-type{background:var(--ink);color:var(--bg);border:0;font-weight:500}
+
+/* Les menus repliés prennent la largeur, comme dans la maquette. */
+.atl .atlaimn .mnit{display:flex;align-items:center;gap:8px;text-align:left;width:100%}
+
+/* ===== Cockpit A4 : la recherche de la barre du haut ===== */
+.atl .atlk{display:flex;align-items:center;gap:8px;margin:0 auto;min-width:min(340px,30vw);
+ justify-content:flex-start;color:var(--mute);border-radius:10px}
+.atl .atlk .atlki{font-size:14px}
+.atl .atlk kbd{margin-left:auto;font:inherit;font-size:11px;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+@media (max-width:1100px){.atl .atlk .atlkt,.atl .atlk kbd{display:none}.atl .atlk{min-width:0;margin:0}}
+/* Rail : icônes seules sur ordinateur (le nom apparaît au survol), noms visibles sur tablette. */
+@media (min-width:1025px){.atl .atlrail .rt{display:none}.atl .atlrail button{padding:9px 6px}}
+
+/* ===== Telephone : barre du bas et rangee de touches (maquettes Atelier-tel-*) ===== */
+.atl .atlkb{display:none}
+@media (max-width:700px){
+ .atl[data-v=code] .atlkb{display:flex;gap:4px;padding:5px 6px;overflow-x:auto;
+  border-top:1px solid var(--line);background:var(--card)}
+ .atl .atlkb button{min-width:38px;height:34px;border:1px solid var(--line);border-radius:8px;
+  background:var(--bg);color:var(--ink);font:inherit;font-size:1rem;cursor:pointer}
+ .atl[data-v=ia] .atled,.atl[data-v=ia] .atlfx,.atl[data-v=ia] .atlpv{display:none}
+ .atl .atlvr{display:none}
+}
+
+/* ===== Tablette : l'agent sous l'apercu (maquettes Atelier-tablette) ===== */
+/* Le bouton n'a de sens qu'entre le telephone et l'ordinateur : ailleurs, les deux volets tiennent
+   deja cote a cote (ordinateur) ou il n'y a la place que pour un seul (telephone). */
+.atl .atlduo{display:none}
+@media (min-width:701px){
+ .atl .atlduo{display:inline-flex}
+ /* deux volets dans la MEME colonne : l'apercu en haut, l'agent en dessous */
+ .atl[data-duo=stack] .atlbody.x3{
+  grid-template-columns:58px min(var(--fxw,230px),30vw) 6px minmax(200px,var(--ew,1fr)) 6px minmax(240px,var(--pw,1fr));
+  grid-template-rows:1fr 1fr}
+ .atl[data-duo=stack] .atlbody.x3.notree{
+  grid-template-columns:58px minmax(200px,var(--ew,1fr)) 6px minmax(240px,var(--pw,1fr))}
+ .atl[data-duo=stack] .atlbody.x3>*{grid-row:1 / -1}
+ .atl[data-duo=stack] .atlbody.x3>.atlpv{grid-column:6;grid-row:1;min-height:0}
+ .atl[data-duo=stack] .atlbody.x3>.atlpx{grid-column:6;grid-row:2;min-height:0;border-top:1px solid var(--line)}
+ .atl[data-duo=stack] .atlbody.x3.notree>.atlpv{grid-column:4;grid-row:1}
+ .atl[data-duo=stack] .atlbody.x3.notree>.atlpx{grid-column:4;grid-row:2}
+ .atl[data-duo=stack] .atlbody.x3>.atlsp[data-k=x]{display:none}
+ /* plus besoin des onglets quand les deux sont visibles */
+ .atl[data-duo=stack] .atlpvt{display:none!important}
+}
+
+/* bouton GitHub de la barre du haut (maquette A4) */
+.atl .atlghbar{white-space:nowrap}
+/* (petit écran : le bouton garde son icône et son nom ; l'ancien « °1 » était un caractère cassé) */
+
+/* ======================================================================
+   MAQUETTE A4 « Cockpit + panneaux flottants »
+   Valeurs copiees telles quelles depuis maquettes/Atelier-A4.html.
+   ====================================================================== */
+.atl{--a4-fond:#0f0f13;--a4-carte:#1a1a20d9;--a4-bord:#ffffff12;--a4-actif:#5e5ce6;--a4-champ:#ffffff0d;--a4-champb:#ffffff14}
+.atl[data-th=light]{--a4-fond:#eceef3;--a4-carte:#ffffffe0;--a4-bord:#0000001a;--a4-champ:#00000008;--a4-champb:#00000014}
+.atl[data-th=sepia]{--a4-fond:#efe7d8;--a4-carte:#fbf6ecE0;--a4-bord:#00000018;--a4-champ:#0000000a;--a4-champb:#00000016}
+
+/* le corps devient un fond sur lequel flottent les panneaux */
+.atl .atlbody{background:var(--a4-fond);padding:10px}
+/* chaque panneau est une carte : coins 14px, fond translucide, bordure fine */
+.atl .atlbody>.atlrail,
+.atl .atlbody>.atlfx,
+.atl .atlbody>.atled,
+.atl .atlbody>.atlpv,
+.atl .atlbody>.atlpx{
+ border:1px solid var(--a4-bord)!important;border-radius:14px;background:var(--a4-carte);
+ margin:0 2px;overflow:hidden}
+/* les poignees de redimensionnement deviennent l'ecart de 10px entre les cartes */
+.atl .atlbody>.atlsp{background:transparent;border:0}
+
+/* le rail : 52px, boutons 38x38, l'actif en violet (maquette) */
+@media (min-width:1025px){
+ .atl .atlrail{width:52px;align-items:center;padding:10px 0 0;gap:6px}
+ .atl .atlrail button{width:38px;height:38px;padding:0;border-radius:10px;display:grid;place-items:center}
+ .atl .atlrail button[aria-pressed=true],.atl .atlrail button.on{background:var(--a4-actif);color:#fff;box-shadow:none}
+}
+/* la barre du haut et la barre d'etat sur le meme fond que le corps */
+.atl .atlbar,.atl .atlsb{background:var(--a4-fond);border-color:var(--a4-bord)}
+/* la recherche centrale : 360px, coins 9px, comme la maquette */
+.atl .atlk{height:32px;width:360px;max-width:34vw;border-radius:9px;background:var(--a4-champ);border:1px solid var(--a4-champb)}
+/* le segment Code / Design : fond discret, coins 10px, pastille active coins 8px */
+.atl .atldmode{background:var(--a4-champ);border-radius:10px;padding:3px;gap:3px;border:0}
+.atl .atldmode button{border-radius:8px;border:0}
+.atl .atldmode button[aria-pressed=true]{background:var(--a4-champb)}
+
+/* Maquette A4 : colonne de droite = 400px, Apercu en haut, Agent (290px) en dessous. */
+@media (min-width:1101px){
+ .atl[data-duo=stack] .atlbody.x3{
+  grid-template-columns:52px min(var(--fxw,220px),30vw) 6px minmax(260px,var(--ew,1fr)) 6px min(var(--pw,400px),34vw);
+  grid-template-rows:1fr 290px}
+ .atl[data-duo=stack] .atlbody.x3.notree{
+  grid-template-columns:52px minmax(260px,var(--ew,1fr)) 6px min(var(--pw,400px),34vw)}
+}
+
+/* ======================================================================
+   MAQUETTE A4 — finitions (fidèles à maquettes/Atelier-A4.html)
+   Fond coloré, barre du haut en carte, fil d'Ariane, « ▶ Voir » vert,
+   pastilles de couleur par type de fichier, barre d'état violette.
+   ====================================================================== */
+.atl[data-th=dark]{--bg:#0f0f13;--card:#1a1a20;--line:#2a2a31;--mute:#a1a1aa;--acc:#8e8cff;
+ --cm-bg:#16161b;--cm-gut:#16161b;--cm-gutfg:#5c5c66;--cm-act:#ffffff08;--cm-sel:#5e5ce655;
+ --cm-tag:#ff7a59;--cm-attr:#7fd0ff;--cm-str:#9ce38c;--a4-carte:#1a1a20e6}
+.atl:is([data-th=dark],[data-th=night]){background:radial-gradient(900px 500px at 0% 0%,#5e5ce638,transparent),radial-gradient(800px 600px at 100% 100%,#ff375f26,transparent),var(--a4-fond)}
+.atl[data-th=night]{--a4-fond:#0b1020;--a4-carte:#121a33e6}
+.atl:is([data-th=light],[data-th=sepia]){background:radial-gradient(900px 500px at 0% 0%,#5e5ce61c,transparent),radial-gradient(800px 600px at 100% 100%,#ff375f14,transparent),var(--a4-fond)}
+.atl[data-th=light]{--a4-actif:#5e5ce6}
+.atl .atlbody{background:transparent}
+
+/* barre du haut = une carte flottante */
+@media (min-width:701px){
+ .atl .atlbar{margin:10px 10px 0;border:1px solid var(--a4-bord);border-radius:14px;background:var(--a4-carte);
+  min-height:48px;padding:0 10px;gap:8px;flex-wrap:nowrap}
+ .atl .atlbar>*{order:8}
+ .atl .atlbar>.atlx0{order:0}.atl .atlbar>.atllogo{order:1}.atl .atlbar>.atlfil{order:2}
+ .atl .atlbar>.atlk{order:3;margin:0 auto}.atl .atlbar>.atldmode{order:4}
+ .atl .atlbar>.atlundo{order:5}.atl .atlbar>.atlsv{order:6}.atl .atlbar>.atlth{order:7}
+ .atl .atlbar>.atlst{order:8}.atl .atlbar>.atlghbar{order:9}.atl .atlbar>.atlprevb{order:10}
+ .atl .atlbar>:last-child{order:11}
+ .atl .atlbar .chip:not(.atlk):not(.atlprevb):not(.atlghbar){background:transparent;border-color:transparent}
+ .atl .atlbar .chip:not(.atlk):not(.atlprevb):not(.atlghbar):hover{background:var(--a4-champ)}
+ .atl .atlbar .atlghbar{background:var(--a4-champ);border:0;border-radius:9px}
+}
+.atl .atllogo svg{border-radius:8px}
+
+/* fil d'Ariane */
+.atl .atlfil{display:flex;align-items:center;gap:2px;min-width:0;flex:0 1 auto;font-size:.88rem;overflow:hidden}
+.atl .atlfilb{background:none;border:0;font:inherit;color:var(--mute);padding:4px 6px;border-radius:7px;cursor:pointer;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.atl .atlfilb:hover{background:var(--a4-champ);color:var(--ink)}
+.atl .atlfiln{color:var(--ink);font-weight:600}
+.atl .atlfils{color:var(--mute);opacity:.6}
+@media (max-width:1250px){.atl .atlfil>.atlfilb:first-child,.atl .atlfil>.atlfilb:first-child+.atlfils{display:none}}
+@media (max-width:1024px){.atl .atlfil{display:none}}
+
+/* « ▶ Voir » : le bouton vert de la maquette */
+.atl .atlbar .atlprevb,.atl .atlbar .atlprevb[aria-pressed=true]{background:#30d158;color:#06260f;border-color:#30d158;font-weight:600;border-radius:9px}
+.atl .atlbar .atlprevb:hover{background:#28c04f}
+
+/* rail : l'outil actif en violet */
+@media (min-width:1025px){
+ .atl .atlrail button:is([aria-pressed=true],.on,[aria-current=true]){background:var(--a4-actif)!important;color:#fff!important;box-shadow:none!important}
+}
+
+/* fichiers : une pastille de couleur par type (HTML orange, CSS bleu, JS jaune, image vert) */
+.atl .atlfile[data-t]::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;vertical-align:1px;background:#8e8e98}
+.atl .atlfile[data-t=html]::before{background:#ff6b3d}.atl .atlfile[data-t=css]::before{background:#0a84ff}
+.atl .atlfile[data-t=js]::before{background:#ffd60a}.atl .atlfile[data-t=img]::before{background:#30d158}
+.atl .atlfile[data-t] .icol{display:none}
+.atl .atlfile[aria-current=true]{background:color-mix(in srgb,var(--a4-actif) 22%,transparent)}
+
+/* onglets de fichiers : une pastille arrondie pour le fichier ouvert */
+.atl .atltabw,.atl .atltabs{background:transparent;border-bottom-color:var(--a4-bord)}
+.atl .atltabs{gap:4px;padding:6px 8px;align-items:center}
+.atl .atltab{border:0;border-radius:8px;background:transparent}
+.atl .atltab button{color:var(--mute);padding:5px 10px}
+.atl .atltab[aria-current=true],.atl .atltab.shown.act{background:color-mix(in srgb,#ff6b3d 16%,transparent);box-shadow:none}
+.atl .atltab[aria-current=true] button{color:var(--ink);font-weight:500}
+
+/* bas de l'éditeur : onglets Terminal / Console / Problèmes sans majuscules criardes */
+.atl .atlbot{border-top:1px solid var(--a4-bord)}
+
+/* barre d'état : tout en bas, violette (ordinateur) */
+@media (min-width:1101px){
+ .atl>.atlsb{margin:0 10px 10px;border:0;border-radius:9px;background:var(--a4-actif);color:#fff;min-height:26px;padding:2px 12px}
+ .atl>.atlsb button,.atl>.atlsb span{color:#fff}
+ .atl .atlbody{padding-bottom:10px}
+}
+
+/* aperçu + agent empilés : grille propre (l'aperçu en haut, l'agent dessous) */
+@media (min-width:701px){
+ .atl{--railw:58px}
+ .atl[data-duo=stack] .atlbody.x3{grid-template-columns:var(--railw) min(var(--fxw,230px),30vw) 10px minmax(260px,var(--ew,1fr)) 10px minmax(280px,var(--pw,1fr));
+  grid-template-rows:minmax(0,1fr) minmax(260px,42%);row-gap:10px}
+ .atl[data-duo=stack] .atlbody.x3.notree{grid-template-columns:var(--railw) minmax(260px,var(--ew,1fr)) 10px minmax(280px,var(--pw,1fr))}
+ .atl[data-duo=stack] .atlbody.x3>.atlrail{grid-column:1;grid-row:1 / -1}
+ .atl[data-duo=stack] .atlbody.x3>.atlfx{grid-column:2;grid-row:1 / -1}
+ .atl[data-duo=stack] .atlbody.x3>.atlsp[data-k=fx]{grid-column:3;grid-row:1 / -1}
+ .atl[data-duo=stack] .atlbody.x3>.atled{grid-column:4;grid-row:1 / -1}
+ .atl[data-duo=stack] .atlbody.x3>.atlsp[data-k=r]{grid-column:5;grid-row:1 / -1}
+ .atl[data-duo=stack] .atlbody.x3>.atlpv{grid-column:6;grid-row:1}
+ .atl[data-duo=stack] .atlbody.x3>.atlpx{grid-column:6;grid-row:2;border-top:1px solid var(--a4-bord)}
+ .atl[data-duo=stack] .atlbody.x3.notree>.atled{grid-column:2}
+ .atl[data-duo=stack] .atlbody.x3.notree>.atlsp[data-k=r]{grid-column:3}
+ .atl[data-duo=stack] .atlbody.x3.notree>:is(.atlpv,.atlpx){grid-column:4}
+}
+@media (min-width:1025px){.atl{--railw:52px}}
+/* A4 : réglages fins de la barre du haut (rien ne passe à la ligne) */
+@media (min-width:701px){
+ .atl .atlbar>*{white-space:nowrap;flex-shrink:0}
+ .atl .atlbar>.atlk{flex:0 1 340px;min-width:150px;width:auto}
+ .atl .atlbar>.atlfil{flex-shrink:1}
+ .atl .atlbar .atlst{font-size:.75rem}
+ .atl .atlbar .atlprevb .icol{display:none}
+}
+@media (max-width:1599px){.atl .atlbar .atlst{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* bas de l'éditeur et en-tête de l'aperçu : plus calmes */
+.atl .atlbot .atltermh :is(button,b){text-transform:none;letter-spacing:0}
+.atl .atlpv .atlduo{background:var(--a4-champ);color:var(--ink);border-color:transparent}
+@media (min-width:701px){.atl[data-duo=stack] .atlbody.x3{grid-template-rows:minmax(0,1fr) minmax(300px,48%)}}
+/* A4 : plus de couleur, comme la maquette */
+.atl[data-th=dark],.atl[data-th=night]{background:radial-gradient(1000px 560px at 0% 0%,#5e5ce655,transparent),radial-gradient(900px 640px at 100% 100%,#ff375f3d,transparent),radial-gradient(700px 420px at 70% 0%,#0a84ff22,transparent),var(--a4-fond)}
+.atl:is([data-th=light],[data-th=sepia]){background:radial-gradient(1000px 560px at 0% 0%,#5e5ce62e,transparent),radial-gradient(900px 640px at 100% 100%,#ff375f22,transparent),var(--a4-fond)}
+/* onglets : la couleur du type de fichier */
+.atl .atltab:has(button[data-f$=".css"])[aria-current=true]{background:color-mix(in srgb,#0a84ff 20%,transparent)}
+.atl .atltab:has(button[data-f$=".js"])[aria-current=true]{background:color-mix(in srgb,#ffd60a 18%,transparent)}
+.atl .atltab:has(button[data-f$=".css"]) button:first-child::before,.atl .atltab:has(button[data-f$=".js"]) button:first-child::before,.atl .atltab:has(button[data-f$=".html"]) button:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:7px;vertical-align:1px}
+.atl .atltab:has(button[data-f$=".html"]) button:first-child::before{background:#ff6b3d}
+.atl .atltab:has(button[data-f$=".css"]) button:first-child::before{background:#0a84ff}
+.atl .atltab:has(button[data-f$=".js"]) button:first-child::before{background:#ffd60a}
+/* en-tête de l'agent : la petite pastille dégradée de la maquette */
+.atl .atlaih>:first-child::before{content:"";display:inline-block;width:20px;height:20px;border-radius:6px;margin-right:8px;vertical-align:-4px;background:linear-gradient(135deg,#5e5ce6,#bf5af2)}
+/* aperçu : point vert « en direct » */
+.atl .atlpv .atlph::before{flex:none;content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#30d158;margin-right:7px}
+/* problèmes : rouge doux, comme la carte de la maquette */
+.atl .atlprob{background:color-mix(in srgb,#ff453a 12%,transparent);border:1px solid color-mix(in srgb,#ff453a 35%,transparent);border-radius:12px}
+/* recherche et boutons du haut : un léger reflet violet au survol */
+.atl .atlbar .atlk:hover{border-color:color-mix(in srgb,var(--a4-actif) 60%,transparent)}
+
+/* Téléphone : barre du haut sur une seule ligne (le reste est dans « ⋯ ») */
+.atlbar .atlmore{display:none}
+@media (max-width:700px){
+ .atlbar{flex-wrap:nowrap;gap:4px;padding:6px 8px;min-height:50px}
+ .atlbar>.atllogo,.atlbar>.atlfil,.atlbar>.atlk,.atlbar>.atlsv,.atlbar>.atlth,.atlbar>.atlghbar,.atlbar>.atlprevb,.atlbar>.atlobtn{display:none}
+ .atlbar .atlmore{display:inline-flex;order:20;margin-left:auto;font-size:1.2rem;line-height:1;padding:6px 12px}
+ .atlbar>.atldmode{order:2}.atlbar>.atlundo{order:3}
+}
+
+/* Chat de l'agent : accueil façon Claude/ChatGPT, réglages en carte par-dessus */
+.atlai{position:relative}
+.atlaiwel{margin:auto;max-width:420px;padding:18px 8px;text-align:center;display:grid;gap:8px;justify-items:center}
+.atlaiwic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:20px;background:linear-gradient(135deg,#5e5ce6,#bf5af2)}
+.atlaiwel h3{margin:2px 0 0;font-size:1.15rem}
+.atlaiwel>p{margin:0;color:var(--mute);font-size:.9rem;line-height:1.45}
+.atlaikey{margin-top:8px;text-align:left;border:1px solid color-mix(in srgb,#ff9f0a 45%,transparent);background:color-mix(in srgb,#ff9f0a 10%,var(--card));border-radius:14px;padding:12px 14px;display:grid;gap:6px;width:100%}
+.atlaikey p{margin:0;font-size:.88rem;line-height:1.45}
+.atlaikb{display:flex;gap:8px;flex-wrap:wrap}
+.atlaikb a.chip{text-decoration:none}
+.atlaim{display:flex;flex-direction:column}
+.atlais{position:absolute;left:8px;right:8px;top:52px;z-index:6;max-height:calc(100% - 64px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.atlaish{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.atlaish .chip{border:0;background:none}
+.atlaij select{border:0;background:transparent;color:var(--mute);font:inherit;font-size:.85rem;border-radius:999px;padding:5px 8px;cursor:pointer;max-width:170px}
+.atlaij select:hover{background:var(--hov,rgba(127,127,127,.15));color:var(--ink)}
+.atlaiwel.nokey>p,.atlaiwel.nokey>.atlaiwic,.atlaiwel.nokey>h3{display:none}
+.atlaiwel.nokey .atlaikey{margin-top:0}
+.atlaiwel.nokey{margin:0 auto auto;padding-top:8px}
+.atlaiwic{width:34px;height:34px;font-size:17px}
+.atl .atlaij select{max-width:120px;text-overflow:ellipsis}
+.atl .atlnokey>.atlaiq{display:none}
+/* Messages façon Claude/ChatGPT : ta question dans une bulle à droite, la réponse en texte simple (sans cadre). Les idées disparaissent dès qu'on discute. */
+.atl .atlhasmsg>.atlaiq{display:none}
+.atl .atlaim{gap:14px;padding:12px 14px}
+.atl .atlaib2:not(.user){border:0;background:none;padding:0;margin:0}
+.atl .atlaib2:not(.user)>b{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--mute)}
+.atl .atlaib2:not(.user)>b::before{content:"✦";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;color:#fff;font-size:11px;background:linear-gradient(135deg,#5e5ce6,#bf5af2)}
+.atl .atlaib2.user{align-self:flex-end;max-width:85%;margin:0;border:0;border-radius:18px 18px 4px 18px;padding:8px 14px;background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.atl .atlaib2.user>b{display:none}
+.atl .atlaib2 p{line-height:1.55}
+/* Tablette (701–900 px) : pas la place pour tout ; thème, GitHub et « ouvrir l'aperçu » passent dans « ⋯ » */
+@media (min-width:701px) and (max-width:900px){
+ .atlbar>.atlth,.atlbar>.atlghbar,.atlbar>.atlobtn{display:none}
+ .atlbar .atlmore{display:inline-flex;order:20;font-size:1.2rem;line-height:1;padding:6px 12px}
+}
+/* Téléphone : la barre de l'aperçu passe à la ligne au lieu de cacher des boutons hors de l'écran */
+@media (max-width:700px){.atl .atlph{flex-wrap:wrap;overflow-x:visible;row-gap:4px}.atl .atlph select{max-width:40vw}}
+/* Aperçu en mode Éditeur quand il manque de hauteur (agent dessous, petit écran) :
+   la barre du haut ne s'écrase plus, et les panneaux (règles, calques) défilent au lieu d'être coupés */
+.atl .atlpvm>.atlph,.atl .atlpvm>.atlurl{flex-shrink:0}
+.atl .atlpvm{overflow-y:auto;overscroll-behavior:contain}
+.atl .atlpvm>.atlfw{min-height:140px}
+/* 701–1100 px : le texte de la recherche est caché, donc le bouton devient une simple loupe (plus de grande barre vide) */
+@media (min-width:701px) and (max-width:1100px){.atl .atlbar .atlk{width:auto;min-width:0;max-width:none;padding:0 12px;flex:none}}
