@@ -1,5 +1,6 @@
 // Cloudflare Worker de « Outil de codage » (https://outil-de-codage.juvana.cc)
 // - /api/github/login et /api/github/callback : la connexion « Se connecter avec GitHub » de l'Atelier
+//   (/api/github/relais : l'application Windows reprend son jeton après une connexion faite dans le navigateur) ;
 //   (le secret GitHub reste ici, chez Cloudflare : il n'est jamais envoyé au navigateur) ;
 // - /api/cles et /api/parcours : les clés d'IA et la progression de chaque compte GitHub, gardées chiffrées
 //   (chaque personne ne lit que les siennes ; écrasées à chaque enregistrement) ;
@@ -24,6 +25,10 @@ function login(request, env) {
   const retour = url.searchParams.get('retour') || url.origin + '/'
   // le retour doit être sur CE site (sinon quelqu'un pourrait récupérer le jeton)
   if (!memeSite(retour, url.origin)) return refus('Adresse de retour refusée')
+  // Application Windows : la connexion se fait dans le navigateur habituel de la personne (elle y est souvent déjà connectée,
+  // et « Continuer avec Google » y marche). « app » = empreinte d'un secret gardé par l'application (voir relais plus bas).
+  const app = url.searchParams.get('app') || ''
+  if (app && !/^[A-Za-z0-9_-]{43}$/.test(app)) return refus('Demande refusée')
   const state = crypto.randomUUID()
   const auth = new URL('https://github.com/login/oauth/authorize')
   auth.searchParams.set('client_id', env.GITHUB_CLIENT_ID)
@@ -32,7 +37,7 @@ function login(request, env) {
   auth.searchParams.set('state', state)
   // GitHub montre quel compte va être utilisé (et permet d'en choisir un autre), au lieu de reconnecter sans rien dire
   auth.searchParams.set('prompt', 'select_account')
-  const cookie = COOKIE + '=' + encodeURIComponent(state + '|' + retour) + '; Path=/api/github; HttpOnly; Secure; SameSite=Lax; Max-Age=600'
+  const cookie = COOKIE + '=' + encodeURIComponent(state + '|' + app + '|' + retour) + '; Path=/api/github; HttpOnly; Secure; SameSite=Lax; Max-Age=600'
   return new Response(null, { status: 302, headers: { Location: auth.toString(), 'Set-Cookie': cookie, 'Cache-Control': 'no-store' } })
 }
 
@@ -42,7 +47,8 @@ async function callback(request, env) {
   const url = new URL(request.url)
   const code = url.searchParams.get('code'), state = url.searchParams.get('state')
   const m = new RegExp('(?:^|;\\s*)' + COOKIE + '=([^;]+)').exec(request.headers.get('Cookie') || '')
-  const [attendu, retour] = m ? decodeURIComponent(m[1]).split('|') : ['', '']
+  const morceaux = m ? decodeURIComponent(m[1]).split('|') : []
+  const attendu = morceaux[0] || '', app = morceaux[1] || '', retour = morceaux.slice(2).join('|')
   if (url.searchParams.get('error')) return refus('Connexion annulée sur GitHub. Tu peux fermer cette page et réessayer.')
   if (!code || !state || state !== attendu) return refus('Connexion refusée (essaie encore une fois).')
   if (!memeSite(retour, url.origin)) return refus('Adresse de retour refusée')
@@ -53,11 +59,39 @@ async function callback(request, env) {
   })
   const j = await r.json().catch(() => ({}))
   if (!j.access_token) return refus('GitHub n\'a pas donné de jeton (code expiré ?). Réessaie.', 502)
+  if (app) {
+    // le jeton est gardé 5 minutes au plus, sous l'empreinte : seule l'application qui a le secret peut le reprendre (une seule fois)
+    if (!env.CLES) return refus('La connexion depuis l\'application n\'est pas encore activée sur ce site.', 503)
+    await env.CLES.put('relais:' + app, j.access_token, { expirationTtl: 300 })
+    return new Response(PAGE_OK, { status: 200, headers: {
+      'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer',
+      'Set-Cookie': COOKIE + '=; Path=/api/github; Max-Age=0; HttpOnly; Secure; SameSite=Lax'
+    } })
+  }
   return new Response(null, { status: 302, headers: {
     Location: retour.split('#')[0] + '#gh=' + j.access_token,
     'Set-Cookie': COOKIE + '=; Path=/api/github; Max-Age=0; HttpOnly; Secure; SameSite=Lax',
     'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer'
   } })
+}
+
+const PAGE_OK = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connecté à GitHub</title>' +
+  '<body style="font-family:system-ui,sans-serif;background:#0e0e10;color:#eee;display:grid;place-items:center;min-height:90vh;margin:0;text-align:center">' +
+  '<div><div style="font-size:48px">✅</div><h1 style="font-size:22px">C\'est bon, tu es connecté(e) à GitHub !</h1>' +
+  '<p>Retourne dans l\'application <b>Outil de codage</b> : elle se connecte toute seule.</p><p style="opacity:.7">Tu peux fermer cette page.</p></div>'
+
+// 3. L'application Windows reprend son jeton : elle envoie son secret, on calcule l'empreinte, on donne le jeton puis on l'efface.
+async function relais(request, env) {
+  if (!env.CLES) return json({ erreur: 'pas-regle', message: 'La connexion depuis l\'application n\'est pas encore activée sur ce site.' }, 503)
+  const o = await request.json().catch(() => null)
+  const verif = o && typeof o.verif === 'string' ? o.verif : ''
+  if (!/^[A-Za-z0-9_-]{43,128}$/.test(verif)) return json({ erreur: 'format', message: 'Demande refusée.' }, 400)
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verif)))
+  const app = b64(h).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  const jeton = await env.CLES.get('relais:' + app)
+  if (!jeton) return json({ attente: true })
+  await env.CLES.delete('relais:' + app)
+  return json({ jeton })
 }
 
 // ===== « Se déconnecter de tous les appareils » =====
@@ -160,6 +194,7 @@ export default {
     const p = new URL(request.url).pathname
     if (p === '/api/github/login' && request.method === 'GET') return login(request, env)
     if (p === '/api/github/callback' && request.method === 'GET') return callback(request, env)
+    if (p === '/api/github/relais' && request.method === 'POST') return relais(request, env).catch(() => json({ erreur: 'panne', message: 'Le site n\'a pas pu répondre.' }, 500))
     if (p === '/api/github/deconnexion' && request.method === 'POST') return deconnexionPartout(request, env).catch(() => json({ erreur: 'panne', message: 'Le site n\'a pas pu répondre.' }, 500))
     if (p === '/api/cles' || p === '/api/parcours') return boiteDuCompte(request, env, p === '/api/cles' ? 'cles' : 'parcours').catch(() => json({ erreur: 'panne', message: 'Le site n\'a pas pu répondre. Réessaie dans un moment.' }, 500))
     if (p.startsWith('/api/')) return refus('Adresse inconnue', 404)
