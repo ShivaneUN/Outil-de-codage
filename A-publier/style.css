@@ -1038,6 +1038,139 @@ body.f3 #f3bar{max-width:none;margin:0;width:auto}
    alors la bulle de l'assistant reste visible, juste au-dessus de la barre (sinon l'IA serait introuvable). */
 @media(max-width:700px){#aiBtn{display:block;bottom:84px;width:48px;height:48px;font-size:22px}#pgBtn{bottom:144px}}
 
+/* Bas de chaque page : © Shivane, Mon site, Mon GitHub, À propos */
+#foot .footc{color:var(--mute)}
+#foot .footsep{color:var(--mute);opacity:.6}
+#foot .footlnk{color:var(--ink);text-decoration:none;font-weight:600;padding:6px 4px;border-radius:6px}
+#foot .footlnk:hover{text-decoration:underline}
+#foot .footlnk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body.f3 #foot{max-width:none;margin-top:40px}
+@media(max-width:700px){#foot{justify-content:flex-start;padding:16px 70px 100px 16px;row-gap:2px}#foot .footc{flex-basis:100%}#foot .footsep{display:none}#foot{column-gap:14px}}
+
+/* Accueil : l'Atelier mis en avant, sous la recherche */
+.homeatl{margin-top:16px;border-radius:18px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;color:#fff;background:linear-gradient(120deg,#0a6b47,#0b4f8f 60%,#4a2a9a);border:1px solid rgba(255,255,255,.12)}
+.homeatl h2{margin:0 0 4px;font-size:1.25rem;color:#fff}
+.homeatl p{margin:0;color:#e4f1ff;font-size:.95rem;line-height:1.45}
+.homeatlb{margin-top:12px;border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:800;background:#30d158;color:#04200f;cursor:pointer;min-height:44px}
+.homeatlb:hover{background:#4be070}.homeatlb:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.homeatlw{width:150px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.25);background:#0b0b0e}
+.homeatlw i{display:block;height:9px;background:#1a1a20;border-bottom:1px solid #2e2e38}
+.homeatlw div{display:grid;grid-template-columns:1fr 1fr;height:80px}
+.homeatlw span:first-child{background:repeating-linear-gradient(#0b0b0e 0 9px,#1c2a3a 9px 11px)}
+.homeatlw span:last-child{background:#fff}
+.homeatli{display:block;width:min(320px,40vw);height:auto;border-radius:12px;border:1px solid rgba(255,255,255,.22);box-shadow:0 12px 30px rgba(0,0,0,.35);cursor:pointer}
+@media(max-width:600px){.homeatl{grid-template-columns:minmax(0,1fr)}.homeatli{width:100%;order:-1}}
+
+/* « Voir la solution » : Mon code / Différences / Solution (ton code n'est jamais effacé) */
+.solp{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--card) 92%,var(--acc))}
+.solh{display:flex;align-items:center;gap:8px;padding:8px 12px}.solh b{flex:1}.solh .chip{border:0;background:none}
+.soltabs{display:flex;gap:4px;padding:0 10px;border-bottom:1px solid var(--line);overflow-x:auto}
+.soltab{border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:9px 12px;border-radius:8px 8px 0 0;cursor:pointer;min-height:40px}
+.soltab[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.soltab:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.solb{padding:10px 12px;display:grid;gap:6px}
+.solfn{font-size:.78rem;font-weight:700;color:var(--mute);margin-top:4px}
+.soldc{margin:0;padding:8px 0;border-radius:10px;background:#0b0b0e;color:#e5e5ea;font:13px/1.6 ui-monospace,Consolas,monospace;overflow-x:auto;max-height:340px}
+.soll{display:block;padding:0 12px 0 0;white-space:pre}
+.soln{display:inline-block;width:2.6em;padding-right:.8em;text-align:right;color:#5b5b6e;user-select:none}
+.soll.add{background:rgba(48,209,88,.16);box-shadow:inset 3px 0 0 #30d158}
+.soll.del{background:rgba(255,69,58,.15);box-shadow:inset 3px 0 0 #ff453a}.soll.del .solt{text-decoration:line-through;text-decoration-color:rgba(255,99,90,.7)}
+.solfr{width:100%;height:170px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.solnote{margin:4px 0 0;font-size:.88rem;color:var(--mute)}.solok{color:#30d158;font-weight:700}.solko{color:#ff6b62;font-weight:700}
+.solbar{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 12px}
+.chip.solprend{background:#30d158;border-color:#30d158;color:#062512;font-weight:700}
+
+/* Liens 📖 dans la consigne + petite fiche (exemple différent de la solution) */
+.exlk{all:unset;cursor:pointer;color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px;border-radius:4px}
+.exlk::after{content:" 📖";font-size:.8em}
+.exlk:hover{text-decoration-style:solid}.exlk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.exlk[aria-expanded=true]{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.exfiche{margin:8px 14px 4px;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;background:var(--card);display:grid;gap:6px;max-width:640px}
+.exfiche p{margin:0}
+.exfh{display:flex;align-items:center;gap:8px}.exfh b{flex:1}.exfh .chip{border:0;background:none}
+.exfex{display:grid;gap:3px}.exfl{font-size:.8rem;color:var(--mute)}
+.exfex code{font:13px ui-monospace,Consolas,monospace;background:#0b0b0e;color:#e5e5ea;border-radius:8px;padding:5px 9px;justify-self:start;overflow-wrap:anywhere}
+.exfex small{color:var(--mute)}
+.exfgo{font-weight:600;color:var(--acc);justify-self:start}
+
+/* Exemples au style des exercices : code à gauche (un onglet par fichier), résultat à droite */
+.exview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.exvcode{border-right:1px solid var(--line);min-width:0}
+.exvtabs{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,#000)}
+.exvtab{border:0;background:none;color:var(--mute);font:inherit;font-size:.88rem;font-weight:600;padding:9px 12px;cursor:pointer;min-height:40px}
+.exvtab[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.exvtab:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.exvcode .cw{margin:0;border-radius:0}
+.exvres{padding:10px;background:color-mix(in srgb,var(--card) 70%,#fff 0%);display:grid;gap:6px;align-content:start}
+.excard .exvbar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+.excard>details.more{margin:0 14px 12px}
+@media(max-width:700px){.exview{grid-template-columns:minmax(0,1fr)}.exvcode{border-right:0;border-bottom:1px solid var(--line)}}
+
+.exview{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 14px 12px}
+.excard .exview{border:0;border-top:1px solid var(--line);border-radius:0;margin:0}
+.exvcode .cw{margin:0;border-radius:0}
+.exvlab{font-size:.78rem;font-weight:700;color:var(--mute)}
+.exvhelp{padding:6px 10px;font-size:.85rem;color:var(--mute)}
+.exvcode .trybtn{padding:8px 10px}
+.fvstack{grid-template-columns:minmax(0,1fr)!important;margin:6px 0 0}.fvstack .exvcode{border-right:0;border-bottom:1px solid var(--line)}
+.grid.cmfv{display:block}
+
+/* Éditeur en direct : rapport de « Vérifier mon code » */
+.edrap{margin:10px 0;display:grid;gap:6px}
+.edraph{display:flex;align-items:center;gap:8px}.edraph b{flex:1}.edraph .chip{border:0;background:none}
+.edrf{border:1px solid var(--line);border-left:5px solid;border-radius:8px;padding:8px 12px;background:var(--card)}
+
+/* Vue « mini-atelier » en lecture (dictionnaire, exemples, erreurs, JavaScript) : même allure que les exercices */
+.mav{margin:10px 14px 12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.excard .mav,.fvcol .mav{margin:0;border-radius:0;border-width:1px 0 0}
+.fvcol .mav{border:1px solid var(--line);border-radius:12px;margin-top:6px}
+.mav .ma-body{height:auto;min-height:200px;grid-template-columns:136px minmax(0,1.25fr) minmax(0,1fr)}
+.mav .ma-host{overflow:visible}
+.mav .ma-tab[aria-selected=true]{color:var(--ink)}
+.mav-pane{position:relative;height:100%}
+.mav-code{position:relative;height:100%;background:var(--cm-bg);color:var(--cm-fg)}
+.mav-code pre{margin:0;padding:10px 0;display:flex;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-height:420px;min-height:100%;box-sizing:border-box}
+.mav-code pre:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.mav-gut{flex:none;padding:0 10px 0 12px;text-align:right;color:var(--cm-gutfg);background:var(--cm-gut);user-select:none;white-space:pre;margin:-10px 10px -10px 0;padding-top:10px;padding-bottom:10px}
+.mav-code code{white-space:pre;padding-right:14px}
+.mav-copy{position:absolute;top:6px;right:8px;z-index:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:600 12px Inter,system-ui,sans-serif;padding:4px 9px;cursor:pointer;opacity:.85}
+.mav-copy:hover{opacity:1}
+.hl-tag{color:var(--cm-tag)}.hl-attr{color:var(--cm-attr)}.hl-str{color:var(--cm-str)}.hl-kw{color:var(--cm-kw)}.hl-num{color:var(--cm-num)}.hl-com{color:var(--cm-com);font-style:italic}.hl-fn{color:var(--cm-fn)}.hl-pun{color:var(--cm-pun)}
+.mav .ma-pv{min-height:0}
+.mav-res{padding:10px;display:grid;gap:6px;align-content:start;background:var(--card)}
+.mav .exvhelp{padding:6px 10px;font-size:.85rem;color:var(--mute)}
+.mav .trybtn{padding:8px 10px;border-top:1px solid var(--line)}
+.fvstack .ma-body{grid-template-columns:minmax(0,1fr)}.fvstack .ma-files{display:none}.fvstack .ma-pv{border-left:0;border-top:1px solid var(--line)}
+@media(max-width:900px){.mav .ma-body{grid-template-columns:minmax(0,1fr)}.mav .ma-files{display:none}.mav .ma-pv{border-left:0;border-top:1px solid var(--line)}}
+.mav .cmlive{margin:0;border-radius:0;background:var(--cm-bg);color:var(--cm-fg)}
+.mav .cmlive pre{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace}
+
+/* Agent du site : même style que l'Atelier (accueil, carte « clé », bulles) */
+#aiPanel .aiwel{margin:auto;max-width:330px;text-align:center;display:grid;gap:8px;justify-items:center;padding:12px 4px}
+#aiPanel .aiwel.nokey{margin:0 auto auto;max-width:none;width:100%}
+#aiPanel .aiwic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:19px;background:linear-gradient(135deg,#0a84ff,#30d158)}
+#aiPanel .aiwel h3{margin:0;font-size:1.12rem}
+#aiPanel .aiwel>p{margin:0;color:var(--mute);font-size:.9rem;line-height:1.45}
+#aiPanel .aiwidea{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px;width:100%}
+#aiPanel .aikey{text-align:left;border:1px solid color-mix(in srgb,#ff9f0a 45%,transparent);background:color-mix(in srgb,#ff9f0a 10%,var(--card));border-radius:14px;padding:12px 14px;display:grid;gap:6px;max-width:100%}
+#aiPanel .aikey p{margin:0;font-size:.9rem;line-height:1.45}#aiPanel .aikey small{color:var(--mute)}
+#aiPanel .aikeyb{display:flex;gap:8px;flex-wrap:wrap}#aiPanel .aikeyb a{text-decoration:none}
+#aiPanel .aimsgs{gap:14px}
+#aiPanel .aim.user{border-radius:18px 18px 4px 18px;padding:8px 14px;max-width:85%}
+#aiPanel .aim.ai[data-keep]{background:none;border:0;padding:0;max-width:100%}
+#aiPanel .aim.ai[data-keep]::before{content:"✦ Agent";display:block;font-size:.78rem;font-weight:700;color:var(--mute);margin-bottom:4px}
+#aiPanel .aim.ai pre{background:var(--cm-bg);color:var(--cm-fg);border-radius:10px}
+#aiPanel .aiwidea .chip{flex:none;white-space:nowrap}
+#aiPanel .aiwel~.aiwarn{text-align:center}
+.edrap[hidden]{display:none}
+.exfiche[hidden]{display:none}
+.mav-code pre,.mav .cmlive pre{background:var(--cm-bg);color:var(--cm-fg)}
+/* code « en direct » du dictionnaire : couleurs de l'éditeur (lisibles en clair comme en sombre) */
+.mav .cmlive .cmlp{color:var(--cm-attr)}
+.mav .cmlive .cmval{color:var(--cm-num);border-color:color-mix(in srgb,var(--cm-num) 45%,transparent);background:color-mix(in srgb,var(--cm-num) 10%,transparent)}
+.mav .cmlive .cmval span{color:var(--cm-num)}
+.soldc{background:var(--cm-bg);color:var(--cm-fg)}
+
 /* Atelier de code : feuille de style séparée de celle du site (outil de révision).
    Tout est préfixé .atl / .lay… ; la feuille est autonome : variables, boutons (.chip) et base typographique définis ici. */
 /* Base autonome : variables et boutons propres à l'Atelier (rien n'est pris à la feuille du site) */
