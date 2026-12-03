@@ -163,6 +163,16 @@ export default {
     if (p === '/api/github/deconnexion' && request.method === 'POST') return deconnexionPartout(request, env).catch(() => json({ erreur: 'panne', message: 'Le site n\'a pas pu répondre.' }, 500))
     if (p === '/api/cles' || p === '/api/parcours') return boiteDuCompte(request, env, p === '/api/cles' ? 'cles' : 'parcours').catch(() => json({ erreur: 'panne', message: 'Le site n\'a pas pu répondre. Réessaie dans un moment.' }, 500))
     if (p.startsWith('/api/')) return refus('Adresse inconnue', 404)
-    return env.ASSETS.fetch(request)
+    return avecSecurite(await env.ASSETS.fetch(request))
   }
+}
+
+// Règles de sécurité envoyées au navigateur avec chaque fichier du site :
+// - nosniff : un fichier est lu seulement comme ce qu'il est (une image n'est jamais exécutée comme du code) ;
+// - Referrer-Policy : quand on clique un lien vers un autre site, il ne reçoit que l'adresse du site, pas la page exacte.
+function avecSecurite(r) {
+  const h = new Headers(r.headers)
+  h.set('X-Content-Type-Options', 'nosniff')
+  h.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h })
 }

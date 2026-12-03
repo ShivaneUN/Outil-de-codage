@@ -3,7 +3,7 @@
 <title>Outil de codage</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4f46e5"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Codage">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%232b3a67'/%3E%3Cstop offset='1' stop-color='%23121a33'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='23' fill='url%28%23f%29'/%3E%3Cpath d='M35 31 17 50l18 19' fill='none' stroke='%23ff8a4c' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M65 31l18 19-18 19' fill='none' stroke='%23ffd34d' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='45' y='27' width='10' height='46' rx='5' fill='%235ab0ff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=157aa78650"></head><body>
+<link rel="stylesheet" href="style.css?v=a0fd6268e2"></head><body>
 <script>(function(){var n=0;function show(m){if(n++>2)return;var d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;z-index:99999;left:8px;right:8px;top:8px;background:#7a1010;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:10px 12px;border-radius:10px;box-shadow:0 4px 18px #0008;user-select:text;-webkit-user-select:text';d.textContent='Erreur de l\'outil : '+m+'  (envoie-moi une capture de ce message)';var b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','Fermer');b.style.cssText='float:right;margin-left:8px;background:none;border:0;color:#fff;font-size:18px';b.onclick=function(){d.remove()};d.prepend(b);(document.body||document.documentElement).appendChild(d)}
 window.addEventListener('error',function(e){var m=String(e.message||'');if(/ResizeObserver/.test(m)||/codemirror/.test(String(e.filename||'')))return;show(m+(e.lineno?' [ligne '+e.lineno+(e.colno?':'+e.colno:'')+']':''))});
 window.addEventListener('unhandledrejection',function(e){show('promesse refusée : '+String(e.reason&&e.reason.message||e.reason))})})()</script>
@@ -15,12 +15,12 @@ window.addEventListener('unhandledrejection',function(e){show('promesse refusée
 <a data-t="faire" href="#faire"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M14.7 6.3a4 4 0 0 0 5 5l-9.2 9.2a2.1 2.1 0 0 1-3-3L16.7 8.3a4 4 0 0 1-2-2z'/></svg>Comment faire…</a>
 <a data-t="road" href="#road"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z'/><path d='M9 4v14M15 6v14'/></svg>Feuille de route</a>
 <a data-t="projets" href="#projets"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'/></svg>Projets à construire</a>
-<a data-t="gloss" href="#gloss"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z'/><path d='M4 19V5M8 7h7'/></svg>Glossaire A–Z</a>
 <a data-t="home" href="#home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M4 11l8-7 8 7v9H4z'/></svg>Accueil</a>
 <a data-t="par" href="#par"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='9'/><path d='M15.5 8.5l-2 5-5 2 2-5z'/></svg>Mon parcours</a>
+<a data-t="formations" href="#formations"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M2 9l10-5 10 5-10 5z'/><path d='M6 11v5c3 2.5 9 2.5 12 0v-5'/><path d='M22 9v6'/></svg>Formations</a>
 
 <div class="grp">Méthode et outils</div>
-<a data-t="lex" href="#lex"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z'/><path d='M9 4v14M15 6v14'/></svg>Lexique par étape</a>
+<a data-t="lex" href="#lex"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z'/><path d='M9 4v14M15 6v14'/></svg>Mots du code</a>
 <a data-t="tools" href="#tools"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M14.5 6.5a4 4 0 0 0-5 5L3 18l3 3 6.5-6.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z'/></svg>Outils gratuits</a>
 <a data-t="ia" href="#ia"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M21 12a8 8 0 0 1-11.6 7.1L3 20l1-4.6A8 8 0 1 1 21 12z'/></svg>Bien utiliser une IA</a>
 <a data-t="debug" href="#debug"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M3 12h4l2-6 4 12 2-6h6'/></svg>Méthode de débogage</a>
@@ -33,7 +33,8 @@ window.addEventListener('unhandledrejection',function(e){show('promesse refusée
 <a data-t="cm" href="#cm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z'/><path d='M4 19V5M8 7h7'/></svg>Commandes (dictionnaire)</a>
 <a data-t="ch" href="#ch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='9'/><path d='M14.5 9.5a3.5 3.5 0 1 0 0 5'/></svg>Caractères spéciaux</a>
 <a data-t="co" href="#co"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M18 3l3 3-9 9-3-3z'/><path d='M9 12c-3 0-4 2-4 4 0 2-1 3-2 4 4 1 8 0 8-4'/></svg>Couleurs</a>
-<a data-t="er" href="#er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x='8' y='7' width='8' height='12' rx='4'/><path d='M12 7V4M8 12H4M16 12h4M8 17l-3 2M16 17l3 2M9 4l3 2 3-2'/></svg>Erreurs courantes</a>
+<a data-t="bloque" href="#bloque"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='9'/><path d='M12 7v6M12 16.5v.5'/></svg>Je suis bloqué</a>
+<a data-t="er" href="#er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x='8' y='7' width='8' height='12' rx='4'/><path d='M12 7V4M8 12H4M16 12h4M8 17l-3 2M16 17l3 2M9 4l3 2 3-2'/></svg>Messages d'erreur</a>
 <a data-t="a11y" href="#a11y"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='5' r='2'/><path d='M4 9l8 1.5L20 9M12 10.5V15l-3 6M12 15l3 6'/></svg>Accessibilité</a>
 <a data-t="perf" href="#perf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M3 17l6-6 4 4 8-8M15 7h6v6'/></svg>SEO et performance</a>
 <div class="grp">S'entraîner</div>
@@ -69,9 +70,7 @@ window.addEventListener('unhandledrejection',function(e){show('promesse refusée
 <a data-t="gitpro" href="#gitpro"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx='6' cy='5' r='2'/><circle cx='6' cy='19' r='2'/><circle cx='18' cy='9' r='2'/><path d='M6 7v10M18 11c0 4-6 3-12 6'/></svg>Git avancé et équipe</a>
 <a data-t="ux" href="#ux"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1'/></svg>UX/UI et design</a>
 <div class="grp">Aller plus loin</div>
-<a data-t="js3" href="#js3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14'/></svg>JavaScript avancé</a>
 <a data-t="jsref" href="#jsref"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z'/><path d='M4 19V5M8 7h7'/></svg>Référence JavaScript</a>
-<a data-t="css3" href="#css3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M18 3l3 3-9 9-3-3z'/><path d='M9 12c-3 0-4 2-4 4 0 2-1 3-2 4 4 1 8 0 8-4'/></svg>CSS avancé</a>
 <a data-t="cssref" href="#cssref"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z'/><path d='M4 19V5M8 7h7'/></svg>Référence CSS</a>
 <a data-t="cssfw" href="#cssfw"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d='M12 3l9 5-9 5-9-5z'/><path d='M3 13l9 5 9-5'/></svg>Tailwind, Bootstrap, Web Components</a>
 <a data-t="baas" href="#baas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx='12' cy='6' rx='8' ry='3'/><path d='M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6'/></svg>Firebase et Supabase</a>
@@ -100,4 +99,4 @@ window.addEventListener('unhandledrejection',function(e){show('promesse refusée
 <nav id="tabbar" aria-label="Navigation rapide"><button type="button" data-tb="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg><span>Accueil</span></button><button type="button" data-tb="chercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Chercher</span></button><button type="button" data-tb="atelier"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M9 4v16M3 9h6'/></svg><span>Atelier</span></button><button type="button" data-tb="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button></nav>
 <div id="page"><header><h1>Outil de codage</h1></header>
 <main id="out" tabindex="-1"></main><div id="split"></div><footer id="foot"></footer></div>
-<script src="app.js?v=f6f0f4eb9f"></script></body></html>
+<script src="app.js?v=4bbaea7b91"></script></body></html>
