@@ -3616,14 +3616,16 @@ function openAtelier(from){if(ATL)return;const atlDeja=atlVie.autre();let vieDit
   const mo=n=>Math.round((n||0)/1048576)+' Mo';let tm=null;
   const suivre=()=>{clearTimeout(tm);atlApp.telechargement().then(d=>{if(!box.isConnected||!d)return;res.textContent='';
    if(d.etat==='cours'){const pc=d.total?Math.round(100*d.recu/d.total):0;const pb=atlEl('progress');pb.max=100;pb.value=pc;pb.setAttribute('aria-label','Téléchargement de la nouvelle version');res.append(atlEl('p',null,'⬇ Téléchargement de la '+(d.version||'nouvelle version')+' : '+pc+' % ('+mo(d.recu)+' sur '+mo(d.total)+')…'),pb);tm=setTimeout(suivre,500);return}
+   if(d.etat==='pret'){res.append(atlEl('p',null,'✅ La '+(d.version||'nouvelle version')+' est téléchargée. Elle s\'installera quand tu fermeras l\'application, ou tout de suite :'));
+    const bI=atlEl('button','chip on','🔄 Redémarrer et installer');bI.type='button';bI.onclick=()=>{bI.disabled=true;bI.textContent='Installation…';atlApp.installer&&atlApp.installer()};res.append(bI,atlEl('p','none','L\'application se ferme, la nouvelle version s\'installe puis se rouvre toute seule. Tes projets et réglages sont gardés.'));return}
    if(d.etat==='fini'){res.append(atlEl('p',null,'✅ La '+(d.version||'nouvelle version')+' est téléchargée dans ton dossier « Téléchargements » : '+d.nom));
     const bO=atlEl('button','chip on','📂 Ouvrir le dossier');bO.type='button';bO.onclick=()=>atlApp.montrer();res.append(bO);
-    const ol=atlEl('ol','atlappsteps');['Ferme cette application (tes projets sont gardés).','Lance le nouveau fichier '+d.nom+'.','Tu peux ensuite supprimer l\'ancien .exe.'].forEach(t=>ol.append(atlEl('li',null,t)));res.append(ol);return}
+    const ol=atlEl('ol','atlappsteps');['Ferme cette application (tes projets sont gardés).','Lance le fichier '+d.nom+' : il installe la nouvelle version (avec un raccourci sur le bureau).','Tu peux ensuite supprimer l\'ancien .exe et ce fichier.'].forEach(t=>ol.append(atlEl('li',null,t)));res.append(ol);return}
    res.append(atlEl('p',null,'❌ '+(d.err||'Le téléchargement n\'a pas marché.')));const bR=atlEl('button','chip','Ouvrir la page des versions sur GitHub');bR.type='button';bR.onclick=()=>atlApp.ouvrirMaj();res.append(bR)}).catch(()=>{})};
   const verifier=()=>{bV.disabled=true;res.textContent='';res.append(atlEl('p','none','Vérification…'));
    atlApp.maj().then(r=>{bV.disabled=false;res.textContent='';ver.textContent='Version installée : '+(r.installee||'sans numéro')+(r.fab?' (fabriquée le '+jour(r.fab)+')':'');
     if(r.aJour===false){res.append(atlEl('p',null,'✨ Nouvelle version disponible : '+(r.version||'?')+(r.publiee?' (publiée le '+jour(r.publiee)+')':'')+'.'));
-     if(r.lien){const bT=atlEl('button','chip on','⬇ Télécharger la '+(r.version||'nouvelle version')+(r.taille?' ('+mo(r.taille)+')':''));bT.type='button';bT.onclick=()=>{bT.disabled=true;atlApp.telecharger().then(()=>suivre())};res.append(bT)}
+     if(r.lien||r.auto){const bT=atlEl('button','chip on',(r.auto?'⬇ Télécharger et installer la ':'⬇ Télécharger la ')+(r.version||'nouvelle version')+(r.taille?' ('+mo(r.taille)+')':''));bT.type='button';bT.onclick=()=>{bT.disabled=true;atlApp.telecharger().then(()=>suivre())};res.append(bT)}
      else{const bR=atlEl('button','chip on','Ouvrir la page des versions sur GitHub');bR.type='button';bR.onclick=()=>atlApp.ouvrirMaj();res.append(bR)}}
     else if(r.aJour===true)res.append(atlEl('p',null,'✓ Ton application est à jour'+(r.version?' (dernière version publiée : '+r.version+')':'')+'.'));
     else res.append(atlEl('p',null,'Impossible de vérifier ('+(r.err||'?')+'). Réessaie plus tard.'))}).catch(()=>{bV.disabled=false;res.textContent='Impossible de vérifier.'})};
