@@ -1275,6 +1275,8 @@ a.chip,a.crscta{text-decoration:none}
 .atlrail button:hover{background:var(--bg);color:var(--ink)}.atlrail button[aria-pressed=true]{color:var(--ink);box-shadow:inset 2px 0 var(--acc)}
 .atlrail .ri{font-size:1.15rem;line-height:1.2}.atlrail .rt{font-size:.64rem}
 .atlrail button[data-r=github]:last-child{margin-top:auto}
+/* ⚙ Réglages tout en bas, juste au-dessus de ☁ GitHub (les deux collés, quelle que soit la taille d'écran) */
+.atlrail button[data-r=reglages]{margin-top:auto}.atlrail button[data-r=reglages]+button[data-r=github]{margin-top:0}
 .atlsb{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:4px 10px;border-top:1px solid var(--line);background:var(--card);font-size:.76rem;color:var(--mute)}
 .atlsb button{background:none;border:0;color:var(--mute);font:inherit;cursor:pointer;padding:3px 4px;border-radius:6px;text-decoration:underline dotted}.atlsb button:hover{color:var(--ink)}.atlsb .atlsbp.bad{color:#b45309}.atlsb .atlsbs{margin-left:auto}
 .atlsz{max-width:60vw}
@@ -2226,3 +2228,7 @@ b>span.icol,strong>span.icol,b>span.icol span.icow{color:inherit!important;font-
 .atl.atlnowrap .cm-content.cm-lineWrapping{white-space:pre!important;word-wrap:normal!important;overflow-wrap:normal!important;flex-shrink:0}
 .atl.atlnowrap .cm-scroller{overflow-x:auto}
 .atl .atlpbx{padding:2px 8px;font-size:12px;min-height:0;flex-shrink:0}
+/* Réglages → Application Windows (mises à jour) */
+.atlappmaj{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.atlappmaj h3{margin:0 0 6px;font-size:1rem}.atlappmaj p{margin:6px 0}.atlappmaj progress{width:100%;height:10px}
+.atlappsteps{margin:6px 0 0 18px;padding:0}
